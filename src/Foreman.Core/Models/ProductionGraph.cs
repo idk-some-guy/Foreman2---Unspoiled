@@ -1,6 +1,7 @@
 ﻿using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using Foreman.Models.Solver;
@@ -128,6 +129,117 @@ namespace Foreman {
                 UpdateNodeValues();
             }
         } = ResearchState.None;
+
+        public event EventHandler? LogisticsUpdated;
+        internal DataCache? LogisticsCache { get; private set; }
+
+        private IBelt? defaultBelt;
+        private IInserter? defaultInserter;
+        private IPump? defaultPump;
+        private TransportKind defaultFluidTransport = TransportKind.Pipeline;
+        private IBelt? seededBelt;
+        private IInserter? seededInserter;
+        private IPump? seededPump;
+        private TransportKind seededFluid = TransportKind.Pipeline;
+
+        public IBelt? DefaultBelt {
+            get => defaultBelt;
+            set {
+                if (defaultBelt == value)
+                    return;
+                defaultBelt = value;
+                NotifyDefaultChanged(LinkEndsWhere(l => l.Belt is null && l.HasFixed));
+            }
+        }
+
+        public IInserter? DefaultInserter {
+            get => defaultInserter;
+            set {
+                if (defaultInserter == value)
+                    return;
+                defaultInserter = value;
+                NotifyDefaultChanged(nodes.OfType<RecipeNode>().Where(n => n.UsesDefaultInserterWithFixedCount()));
+            }
+        }
+
+        public IPump? DefaultPump {
+            get => defaultPump;
+            set {
+                if (defaultPump == value)
+                    return;
+                defaultPump = value;
+                NotifyDefaultChanged(LinkEndsWhere(l => l.Pump is null && l.HasFixed));
+            }
+        }
+
+        public TransportKind DefaultFluidTransport {
+            get => defaultFluidTransport;
+            set {
+                RequireFluidTransport(value);
+                if (defaultFluidTransport == value)
+                    return;
+                defaultFluidTransport = value;
+                NotifyDefaultChanged(LinkEndsWhere(l => l.Transport is null && l.Item.Item is IFluid && l.FixedPumps is not null));
+            }
+        }
+
+        public void SeedLogisticsDefaults(DataCache cache, string? belt, string? inserter, string? pump, TransportKind fluid) {
+            ArgumentNullException.ThrowIfNull(cache);
+            RequireFluidTransport(fluid);
+            LogisticsCache = cache;
+            defaultBelt = belt is not null && cache.Belts.TryGetValue(belt, out IBelt? b) ? b : LogisticsMath.Slowest(cache.Belts.Values);
+            defaultInserter = inserter is not null && cache.Inserters.TryGetValue(inserter, out IInserter? i) ? i : LogisticsMath.Slowest(cache.Inserters.Values);
+            defaultPump = pump is not null && cache.Pumps.TryGetValue(pump, out IPump? p) ? p : LogisticsMath.Slowest(cache.Pumps.Values);
+            defaultFluidTransport = fluid;
+            (seededBelt, seededInserter, seededPump, seededFluid) = (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport);
+        }
+
+        internal void RecomputeLogistics() => LogisticsUpdated?.Invoke(this, EventArgs.Empty);
+
+        internal void NotifyLogisticsChanged(bool affectsSolve, params IEnumerable<BaseNode> touched) {
+            NotifyNodeMutated();
+            if (!affectsSolve) {
+                RecomputeLogistics();
+                return;
+            }
+            foreach (BaseNode node in touched)
+                node.UpdateState();
+            UpdateNodeValues();
+        }
+
+        internal void SetLogisticsDefaults(IBelt? belt, IInserter? inserter, IPump? pump, TransportKind fluid) {
+            RequireFluidTransport(fluid);
+            if (defaultBelt == belt && defaultInserter == inserter && defaultPump == pump && defaultFluidTransport == fluid)
+                return;
+            bool beltChanged = defaultBelt != belt, pumpChanged = defaultPump != pump, inserterChanged = defaultInserter != inserter, fluidChanged = defaultFluidTransport != fluid;
+            defaultBelt = belt;
+            defaultInserter = inserter;
+            defaultPump = pump;
+            defaultFluidTransport = fluid;
+            List<BaseNode> fixedUsers = [];
+            if (beltChanged)
+                fixedUsers.AddRange(LinkEndsWhere(l => l.Belt is null && l.HasFixed));
+            if (pumpChanged)
+                fixedUsers.AddRange(LinkEndsWhere(l => l.Pump is null && l.HasFixed));
+            if (inserterChanged)
+                fixedUsers.AddRange(nodes.OfType<RecipeNode>().Where(n => n.UsesDefaultInserterWithFixedCount()));
+            if (fluidChanged)
+                fixedUsers.AddRange(LinkEndsWhere(l => l.Transport is null && l.Item.Item is IFluid && l.FixedPumps is not null));
+            NotifyDefaultChanged(fixedUsers);
+        }
+
+        private IEnumerable<BaseNode> LinkEndsWhere(Func<NodeLink, bool> predicate) =>
+            nodeLinks.Where(predicate).SelectMany(l => new[] { l.SupplierNode, l.ConsumerNode });
+
+        private void NotifyDefaultChanged(IEnumerable<BaseNode> fixedUsers) {
+            BaseNode[] users = [.. fixedUsers.Distinct()];
+            NotifyLogisticsChanged(users.Length > 0, users);
+        }
+
+        private static void RequireFluidTransport(TransportKind kind) {
+            if (kind is not (TransportKind.Pipeline or TransportKind.Pumped))
+                throw new ArgumentException($"{kind} is not a fluid transport.", nameof(kind));
+        }
 
         public long Version { get; private set; }
         private void Bump() => Version++;
@@ -315,6 +427,7 @@ namespace Foreman {
                 DeleteNode(node);
 
             Research = ResearchState.None;
+            (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport) = (seededBelt, seededInserter, seededPump, seededFluid);
             SerializeNodeIdSet = null;
             lastNodeID = 0;
             Bump();

@@ -1,9 +1,12 @@
-﻿using Foreman.DataCaching.DataTypes;
+﻿using Foreman.DataCaching;
+using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 
 namespace Foreman.Graph {
     internal sealed class ProductionGraphEditor(ProductionGraph graph, GraphEntityRegistry registry) : IProductionGraphEditor {
@@ -62,6 +65,65 @@ namespace Foreman.Graph {
         public void SetLinkWaypoints(LinkId id, IReadOnlyList<Point> waypoints) {
             if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
                 link.Controller.SetWaypoints(waypoints);
+        }
+
+        public void SetLinkTransport(LinkId id, TransportKind? transport) {
+            if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
+                link.Controller.SetTransport(transport);
+        }
+
+        public void SetLinkBelt(LinkId id, string? beltName) {
+            if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
+                link.Controller.SetBelt(beltName is not null && link.Item.Item?.Owner.Belts.TryGetValue(beltName, out IBelt? belt) == true ? belt : null);
+        }
+
+        public void SetLinkPump(LinkId id, string? pumpName) {
+            if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
+                link.Controller.SetPump(pumpName is not null && link.Item.Item?.Owner.Pumps.TryGetValue(pumpName, out IPump? pump) == true ? pump : null);
+        }
+
+        public void SetLinkOwnBelt(LinkId id, bool ownBelt) {
+            if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
+                link.Controller.SetOwnBelt(ownBelt);
+        }
+
+        public void SetLinkStacked(LinkId id, bool stacked) {
+            if (_registry.TryGetLink(id, out NodeLink? link) && link is not null)
+                link.Controller.SetStacked(stacked);
+        }
+
+        public void SetLinkFixedCount(LinkId id, int? count) {
+            if (!_registry.TryGetLink(id, out NodeLink? link) || link is null)
+                return;
+            switch (link.EffectiveTransport) {
+                case TransportKind.Belt:
+                    link.Controller.SetFixedLanes(count);
+                    break;
+                case TransportKind.Pumped:
+                    link.Controller.SetFixedPumps(count);
+                    break;
+            }
+        }
+
+        public void SetInputInserter(NodeId id, ItemQualityPair item, string? inserterName) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is RecipeNode recipe)
+                ((RecipeNodeController)recipe.Controller).SetInputInserter(item, inserterName is not null && recipe.RecipeDefinition.Owner.Inserters.TryGetValue(inserterName, out IInserter? inserter) ? inserter : null);
+        }
+
+        public void SetInputFixedInserters(NodeId id, ItemQualityPair item, int? count) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is RecipeNode recipe)
+                ((RecipeNodeController)recipe.Controller).SetInputFixedInserters(item, count);
+        }
+
+        public void SetLogisticsDefaults(string? belt, string? inserter, string? pump, TransportKind fluid) {
+            DataCache? cache = _graph.LogisticsCache ?? _graph.Nodes.OfType<RecipeNode>().Select(n => n.RecipeDefinition.Owner).FirstOrDefault();
+            if (cache is null)
+                return;
+            _graph.SetLogisticsDefaults(
+                belt is not null && cache is not null && cache.Belts.TryGetValue(belt, out IBelt? b) ? b : null,
+                inserter is not null && cache is not null && cache.Inserters.TryGetValue(inserter, out IInserter? i) ? i : null,
+                pump is not null && cache is not null && cache.Pumps.TryGetValue(pump, out IPump? p) ? p : null,
+                fluid);
         }
 
         public void SetLocation(NodeId id, Point location) =>

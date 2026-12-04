@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -156,6 +157,15 @@ namespace Foreman.Graph {
         void SetLocation(NodeId id, Point location);
         void SetDirection(NodeId id, NodeDirection direction);
         BaseNodeController? RequestNodeController(NodeId id);
+        void SetLinkTransport(LinkId id, TransportKind? transport);
+        void SetLinkBelt(LinkId id, string? beltName);
+        void SetLinkPump(LinkId id, string? pumpName);
+        void SetLinkOwnBelt(LinkId id, bool ownBelt);
+        void SetLinkStacked(LinkId id, bool stacked);
+        void SetLinkFixedCount(LinkId id, int? count);
+        void SetInputInserter(NodeId id, ItemQualityPair item, string? inserterName);
+        void SetInputFixedInserters(NodeId id, ItemQualityPair item, int? count);
+        void SetLogisticsDefaults(string? belt, string? inserter, string? pump, TransportKind fluid);
     }
 
     public interface IProductionGraphSession {

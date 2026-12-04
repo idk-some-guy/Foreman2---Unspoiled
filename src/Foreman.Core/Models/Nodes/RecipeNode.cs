@@ -1,6 +1,7 @@
 ﻿using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -133,6 +134,25 @@ namespace Foreman {
         public override IEnumerable<ItemQualityPair> Inputs { get { if (ioUpdateRequired) { UpdateInputsAndOutputs(); } return inputList; } }
         private readonly Dictionary<ItemQualityPair, double> inputSet;
         private readonly List<ItemQualityPair> inputList;
+
+        private readonly Dictionary<string, InputLogistics> inputLogistics = [];
+
+        public IEnumerable<ItemQualityPair> ItemInputs => Inputs.Where(i => i.Item is not IFluid);
+
+        public InputLogistics GetInputLogistics(ItemQualityPair item) =>
+            item.Item is not null && inputLogistics.TryGetValue(item.Item.Name, out InputLogistics? value) ? value : InputLogistics.Auto;
+
+        public IInserter? EffectiveInserter(ItemQualityPair item) => GetInputLogistics(item).Inserter ?? MyGraph.DefaultInserter;
+
+        internal bool UsesDefaultInserterWithFixedCount() =>
+            inputLogistics.Values.Any(v => v.Inserter is null && v.FixedInserters is not null);
+
+        internal void StoreInputLogistics(ItemQualityPair item, InputLogistics value) {
+            if (value == InputLogistics.Auto)
+                inputLogistics.Remove(item.Item!.Name);
+            else
+                inputLogistics[item.Item!.Name] = value;
+        }
 
         public override IEnumerable<ItemQualityPair> Outputs { get { if (ioUpdateRequired) { UpdateInputsAndOutputs(); } return outputList; } }
         private readonly Dictionary<ItemQualityPair, double> outputSet;
@@ -537,6 +557,30 @@ namespace Foreman {
         private readonly RecipeNode MyNode;
 
         internal RecipeNodeController(RecipeNode myNode) : base(myNode) { MyNode = myNode; }
+
+        public void SetInputInserter(ItemQualityPair item, IInserter? inserter) {
+            RequireItemInput(item);
+            InputLogistics current = MyNode.GetInputLogistics(item);
+            ChangeInput(item, current, current with { Inserter = inserter });
+        }
+
+        public void SetInputFixedInserters(ItemQualityPair item, int? count) {
+            RequireItemInput(item);
+            InputLogistics current = MyNode.GetInputLogistics(item);
+            ChangeInput(item, current, current with { FixedInserters = count is int n ? Math.Clamp(n, 1, 99) : null });
+        }
+
+        private static void RequireItemInput(ItemQualityPair item) {
+            if (item.Item is null || item.Item is IFluid)
+                throw new ArgumentException("Inserter settings apply to item inputs only.", nameof(item));
+        }
+
+        private void ChangeInput(ItemQualityPair item, InputLogistics before, InputLogistics after) {
+            if (before == after)
+                return;
+            MyNode.StoreInputLogistics(item, after);
+            MyNode.MyGraph.NotifyLogisticsChanged(before.FixedInserters is not null || after.FixedInserters is not null, MyNode);
+        }
 
         //------------------------------------------------------------------------ warning / errors functions
 
