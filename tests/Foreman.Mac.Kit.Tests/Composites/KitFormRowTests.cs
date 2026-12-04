@@ -457,6 +457,25 @@ namespace Foreman.Mac.Kit.Tests.Composites {
         }
 
         [AvaloniaFact]
+        public void ErrorGlyphKey_SwapsTheErrorGlyph_AndDefaultsToAlert() {
+            using var fixture = new KitFixture();
+            FormRow row = Themed("Per machine");
+            row.Error = "Short.";
+            fixture.Window.Content = row;
+            Dispatcher.UIThread.RunJobs();
+            Path glyph = row.GetVisualDescendants().OfType<Path>().Single(p => p.Name == "PART_ErrorGlyph");
+            Application.Current!.TryGetResource("Kit.Glyph.Alert.12", null, out object? alert);
+            Application.Current.TryGetResource("Kit.Glyph.Node.Short.12", null, out object? shortGlyph);
+            Assert.Same(alert, glyph.Data);
+
+            row.ErrorGlyphKey = "Kit.Glyph.Node.Short.12";
+            Assert.Same(shortGlyph, glyph.Data);
+
+            row.ErrorGlyphKey = null;
+            Assert.Same(alert, glyph.Data);
+        }
+
+        [AvaloniaFact]
         public void NoErrorIsWarning_ErrorRendersInErrorColour_Unchanged() {
             using var fixture = new KitFixture();
             FormRow row = Themed("Beacon count");

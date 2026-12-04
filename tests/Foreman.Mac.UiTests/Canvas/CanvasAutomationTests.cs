@@ -264,5 +264,23 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.Contains("warning, Selected recipe can only be crafted at Normal quality", node.AutomationName);
             Assert.DoesNotContain(">", node.AutomationName);
         }
+
+        [AvaloniaFact]
+        public void InputTab_WithAnInserter_StillAnnouncesShortOfSupply() {
+            using LogisticsRig rig = LogisticsRig.CreateWithInserters();
+            RecipeNodeElement node = rig.Recipe("pipe", "assembling-machine-3", new Point(0, 0));
+            ItemQualityPair plate = rig.Pair("iron-plate");
+            rig.Viewer.Session.Editor.SetInputInserter(node.ViewModel.Id, plate, InserterNodes.FastInserter);
+            RecipeNodeController controller = InserterNodes.Controller(rig.Viewer.Session.Editor, node.ViewModel.Id);
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(8);
+            rig.Solve(node, 4);
+            rig.Paint().Dispose();
+
+            ItemTabElement tab = node.ItemTabs.Single(t => t.LinkType == LinkType.Input && t.Item == plate);
+            Assert.True(node.FlowUndersupplied);
+            Assert.False(rig.RecipeDomain(node).IsInserterShort);
+            Assert.Equal("Iron plate, 10/s in, 1 per machine, 4 in total, Fast inserter, short of supply", tab.AutomationName);
+        }
     }
 }

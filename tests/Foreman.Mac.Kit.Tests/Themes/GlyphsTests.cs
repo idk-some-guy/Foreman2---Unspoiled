@@ -72,6 +72,18 @@ namespace Foreman.Mac.Kit.Tests.Themes {
                 }
         }
 
+        [AvaloniaFact]
+        public void Glyphs_NodeShort12_IsTheTwentyPathScaledByThreeFifths() {
+            MergeKitIntoApplication();
+            Rect twenty = ResourceGeometry("Kit.Glyph.Node.Short.20").Bounds;
+            Rect twelve = ResourceGeometry("Kit.Glyph.Node.Short.12").Bounds;
+
+            Assert.Equal(twenty.Left * 0.6, twelve.Left, 0.01);
+            Assert.Equal(twenty.Top * 0.6, twelve.Top, 0.01);
+            Assert.Equal(twenty.Right * 0.6, twelve.Right, 0.01);
+            Assert.Equal(twenty.Bottom * 0.6, twelve.Bottom, 0.01);
+        }
+
         [AvaloniaTheory]
         [InlineData(10)]
         [InlineData(12)]

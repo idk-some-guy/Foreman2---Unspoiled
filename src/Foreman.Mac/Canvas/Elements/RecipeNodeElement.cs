@@ -5,6 +5,8 @@ using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.KitSkia;
 using Foreman.Serialization;
+using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using SkiaSharp;
 using System;
@@ -64,6 +66,18 @@ namespace Foreman.Mac.Canvas.Elements {
 
             Height = Context.LevelOfDetail == LevelOfDetail.Low ? BaseSimpleHeight : BaseRecipeHeight;
             base.UpdateState();
+        }
+
+        internal InputInserterCount? InserterCountFor(ItemQualityPair item) =>
+            item.Item?.Owner.HasLogisticsData == true && Context.DomainNodeLookup?.Invoke(RecipeViewModel.Id) is RecipeNode node ? Context.LogisticsLookup?.Invoke().For(node, item) : null;
+
+        protected override int InserterSignature {
+            get {
+                int hash = 0;
+                foreach (ItemTabElement tab in InputTabs)
+                    hash = HashCode.Combine(hash, tab.InserterSignature());
+                return hash;
+            }
         }
 
         protected override int ComputeWidth() => WidthForTabs(Math.Max(TabSpan(InputTabs), TabSpan(OutputTabs)));

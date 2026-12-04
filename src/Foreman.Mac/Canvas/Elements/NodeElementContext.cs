@@ -41,6 +41,7 @@ namespace Foreman.Mac.Canvas.Elements {
         public bool PillDetailAllowed { get; set; } = true;
         public Func<LogisticsReport>? LogisticsLookup { get; set; }
         public Func<LinkId, NodeLink?>? DomainLinkLookup { get; set; }
+        public Func<NodeId, BaseNode?>? DomainNodeLookup { get; set; }
         public Func<LinkElement, LinkElement?>? PartnerLookup { get; set; }
 
         public bool IsLogisticsLayerShown => ShowLogistics || LogisticsFade is > 0;

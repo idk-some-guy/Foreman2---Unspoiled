@@ -125,6 +125,7 @@ namespace Foreman.Mac.Canvas {
                 AutoconnectSelectionOutputs = AutoconnectSelectionOutputs,
                 LogisticsLookup = () => Graph.Logistics,
                 DomainLinkLookup = id => Session.TryGetDomainLink(id, out NodeLink? domain) ? domain : null,
+                DomainNodeLookup = id => Session.TryGetDomainNode(id, out BaseNode? domain) ? domain : null,
                 PartnerLookup = PartnerOf,
             };
             Context.EnableExtraProductivityForNonMiners = Graph.EnableExtraProductivityForNonMiners;

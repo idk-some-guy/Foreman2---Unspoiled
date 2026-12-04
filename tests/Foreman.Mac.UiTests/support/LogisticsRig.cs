@@ -28,6 +28,19 @@ namespace Foreman.Mac.UiTests.support {
             return new LogisticsRig { Fx = fx };
         }
 
+        public static LogisticsRig CreateWithInserters() {
+            CanvasFixture fx = CanvasFixture.WithVanilla();
+            fx.Viewer.Graph.SeedLogisticsDefaults(fx.Cache, "transport-belt", "inserter", "pump", TransportKind.Pipeline);
+            return new LogisticsRig { Fx = fx };
+        }
+
+        public RecipeNodeElement Recipe(string recipe, string assembler, Point at) =>
+            (RecipeNodeElement)Viewer.NodeElementDictionary[InserterNodes.Create(Viewer.Session.Editor, Cache, recipe, assembler, at)];
+
+        public RecipeNode RecipeDomain(RecipeNodeElement element) => InserterNodes.Domain(Viewer.Session, element.ViewModel.Id);
+
+        public void Solve(RecipeNodeElement element, double buildings) => InserterNodes.Solve(Graph, RecipeDomain(element), buildings);
+
         public ItemQualityPair Pair(string item) => new(Cache.Items[item], Cache.DefaultQuality!);
 
         public LinkElement Link(string item, Point supplierAt, Point consumerAt, double ratePerSec = 3, LinkRouting routing = LinkRouting.Rounded) {

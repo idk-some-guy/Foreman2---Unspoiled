@@ -40,6 +40,9 @@ namespace Foreman.Mac.Kit.Composites {
         public static readonly StyledProperty<string?> NoteSuffixProperty =
             AvaloniaProperty.Register<FormRow, string?>(nameof(NoteSuffix));
 
+        public static readonly StyledProperty<string?> ErrorGlyphKeyProperty =
+            AvaloniaProperty.Register<FormRow, string?>(nameof(ErrorGlyphKey));
+
         public static readonly StyledProperty<bool> ErrorIsWarningProperty =
             AvaloniaProperty.Register<FormRow, bool>(nameof(ErrorIsWarning));
 
@@ -92,6 +95,11 @@ namespace Foreman.Mac.Kit.Composites {
             set => SetValue(NoteSuffixProperty, value);
         }
 
+        public string? ErrorGlyphKey {
+            get => GetValue(ErrorGlyphKeyProperty);
+            set => SetValue(ErrorGlyphKeyProperty, value);
+        }
+
         public bool ErrorIsWarning {
             get => GetValue(ErrorIsWarningProperty);
             set => SetValue(ErrorIsWarningProperty, value);
@@ -133,9 +141,19 @@ namespace Foreman.Mac.Kit.Composites {
             LabelColumnProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyLabelColumnWidth());
             NoteIsValueProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyRowState());
             ErrorIsWarningProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyRowState());
+            ErrorGlyphKeyProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyErrorGlyph());
             NoteIsWarningProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyRowState());
             IsEmphasizedProperty.Changed.AddClassHandler<FormRow>((r, _) => r.ApplyRowState());
             NoteSuffixProperty.Changed.AddClassHandler<FormRow>((r, _) => { r.BeginHeightReflow(); r.ApplyNoteSuffixText(); });
+        }
+
+        private Avalonia.Controls.Shapes.Path? errorGlyph;
+
+        private void ApplyErrorGlyph() {
+            if (errorGlyph is null)
+                return;
+            if (this.TryFindResource(ErrorGlyphKey ?? "Kit.Glyph.Alert.12", ActualThemeVariant, out object? geometry) && geometry is Geometry data)
+                errorGlyph.Data = data;
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e) {
@@ -148,6 +166,8 @@ namespace Foreman.Mac.Kit.Composites {
             label = e.NameScope.Find<TextBlock>("PART_Label");
             noteText = e.NameScope.Find<TextBlock>("PART_Note");
             noteSuffixText = e.NameScope.Find<TextBlock>("PART_NoteSuffix");
+            errorGlyph = e.NameScope.Find<Avalonia.Controls.Shapes.Path>("PART_ErrorGlyph");
+            ApplyErrorGlyph();
 
             if (label is not null) {
                 labelPressed = OnLabelPressed;

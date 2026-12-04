@@ -61,7 +61,7 @@ namespace Foreman.Mac.Views.Research {
         private static readonly (string Title, bool IsStored, ResearchField[] Fields)[] Layout = [
             ("Production", false, [ResearchField.MiningProductivity]),
             ("Labs", true, [ResearchField.LabSpeed, ResearchField.LabProductivity]),
-            ("Inserters and belts", true, [ResearchField.InserterStackBonus, ResearchField.BulkInserterCapacityBonus, ResearchField.BeltStackBonus]),
+            ("Inserters and belts", false, [ResearchField.InserterStackBonus, ResearchField.BulkInserterCapacityBonus, ResearchField.BeltStackBonus]),
             ("Robots", true, [ResearchField.RobotSpeed, ResearchField.RobotCargo, ResearchField.RobotBattery]),
             ("Trains", true, [ResearchField.TrainBrakingForce]),
         ];
