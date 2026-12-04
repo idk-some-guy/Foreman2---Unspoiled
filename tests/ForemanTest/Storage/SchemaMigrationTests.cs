@@ -364,5 +364,33 @@ namespace ForemanTest.Storage {
             Assert.IsTrue(row.ShowLogistics);
             Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
+
+        [TestMethod]
+        public void Open_V7Db_AddsEveryLogisticsColumn_ReadsDefaults() {
+            string dbPath = StoragePaths.DbPath(tempRoot);
+            using (ForemanDbContext fresh = ForemanDbContext.Open(dbPath)) {
+                fresh.Settings.Add(new SettingsRow { Id = 1, CurrentPresetName = "pre-migration-preset" });
+                fresh.SaveChanges();
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN ShowLogistics");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultBelt");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultInserter");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultPump");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultFluidTransport");
+                fresh.Database.ExecuteSqlRaw("UPDATE SchemaVersions SET Version = 7");
+            }
+
+            using ForemanDbContext context = ForemanDbContext.Open(dbPath);
+
+            string[] columns = SettingsColumns(context);
+            foreach (string column in new[] { "ShowLogistics", "DefaultBelt", "DefaultInserter", "DefaultPump", "DefaultFluidTransport" })
+                CollectionAssert.Contains(columns, column);
+            SettingsRow row = context.Settings.Single();
+            Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
+            Assert.IsNull(row.DefaultBelt);
+            Assert.IsNull(row.DefaultInserter);
+            Assert.IsNull(row.DefaultPump);
+            Assert.AreEqual(1, row.DefaultFluidTransport);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+        }
     }
 }

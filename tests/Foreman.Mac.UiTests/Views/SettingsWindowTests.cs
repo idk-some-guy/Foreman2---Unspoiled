@@ -217,6 +217,10 @@ namespace Foreman.Mac.UiTests.Views {
                 [nameof(AppSettings.DefaultNodeDirection)] = general.NodeDirectionSegmentedControl,
                 [nameof(AppSettings.SmartNodeDirection)] = general.SmartNodeDirectionSwitchControl,
                 [nameof(AppSettings.SimplePassthroughNodes)] = general.SimplePassthroughNodesSwitchControl,
+                [nameof(AppSettings.DefaultBelt)] = general.DefaultBeltPopUpControl,
+                [nameof(AppSettings.DefaultInserter)] = general.DefaultInserterPopUpControl,
+                [nameof(AppSettings.DefaultPump)] = general.DefaultPumpPopUpControl,
+                [nameof(AppSettings.DefaultFluidTransport)] = general.DefaultFluidLinkSegmentedControl,
 
                 [nameof(AppSettings.EnableExtraProductivityForNonMiners)] = advanced.ShowProductivityBonusOnAllSwitchControl,
                 [nameof(AppSettings.ShowUnavailable)] = advanced.ShowUnavailablesSwitchControl,
@@ -489,7 +493,7 @@ namespace Foreman.Mac.UiTests.Views {
 
         private static void AssertThePaneScrollsAsOnePage(SettingsWindow window, UserControl pane, int index) {
             (string[] titles, Control belowFold) = index switch {
-                2 => (new[] { "New nodes", "Counts" }, (Control)window.GeneralTabControl.QualityStepsStepperControl),
+                2 => (new[] { "New nodes", "Logistics", "Counts" }, (Control)window.GeneralTabControl.QualityStepsStepperControl),
                 3 => (new[] { "Calculations", "Data", "Solver" }, window.AdvancedTabControl.PullConsumerNodesPowerStepperControl),
                 4 => (new[] { "Guide arrows" }, window.AnnotationsTabControl.FlagOUSupplyNodesSwitchControl),
                 _ => (new[] { "Appearance", "Links", "Nodes" }, window.AppearanceTabControl.AbbreviateSciPacksSwitchControl),

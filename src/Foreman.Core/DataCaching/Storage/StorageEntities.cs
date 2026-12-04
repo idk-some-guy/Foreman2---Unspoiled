@@ -82,6 +82,10 @@ namespace Foreman.DataCaching.Storage {
         public int ResearchSegment { get; set; }
         public int ResearchTechnologyFilter { get; set; }
         public bool ShowLogistics { get; set; } = true;
+        public string? DefaultBelt { get; set; }
+        public string? DefaultInserter { get; set; }
+        public string? DefaultPump { get; set; }
+        public int DefaultFluidTransport { get; set; } = 1;
     }
 
     public sealed class PresetDataRow {

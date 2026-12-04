@@ -139,6 +139,10 @@ namespace Foreman.DataCaching.Storage {
 
         private static readonly (string Column, string Definition)[] V8AddedColumns = [
             ("ShowLogistics", "INTEGER NOT NULL DEFAULT 1"),
+            ("DefaultBelt", "TEXT NULL"),
+            ("DefaultInserter", "TEXT NULL"),
+            ("DefaultPump", "TEXT NULL"),
+            ("DefaultFluidTransport", "INTEGER NOT NULL DEFAULT 1"),
         ];
 
         private static void MigrateToV8(ForemanDbContext context) {

@@ -801,6 +801,7 @@ namespace Foreman.Mac {
             GraphCanvas.Viewer.Graph.AssemblerSelector.DefaultSelectionStyle = settings.DefaultAssemblerOption;
             GraphCanvas.Viewer.Graph.ModuleSelector.DefaultSelectionStyle = settings.DefaultModuleOption;
             GraphCanvas.Viewer.Graph.DefaultToSimplePassthroughNodes = settings.SimplePassthroughNodes;
+            ApplyLogisticsDefaults(settings);
 
             //Ports the Advanced (Solver options) group box's live half (reference §5, upstream MainForm.cs
             //446/494-496): these 4 fields have no Properties.Settings.Default counterpart upstream either -
@@ -1129,6 +1130,7 @@ namespace Foreman.Mac {
             loadingGraph = true;
             GraphLoadResult result;
             try {
+                SeedLogisticsDefaults(cache);
                 result = GraphCanvas.LoadDocument(cache, document);
             } finally {
                 loadingGraph = false;
@@ -1288,6 +1290,21 @@ namespace Foreman.Mac {
             return presetErrors;
         }
 
+        private void ApplyLogisticsDefaults(AppSettings settings) {
+            if (DataCache is not Foreman.DataCaching.DataCache cache)
+                return;
+            ProductionGraph graph = GraphCanvas.Viewer.Graph;
+            if (graph.LogisticsCache != cache)
+                LogisticsDefaults.Seed(graph, cache, settings);
+            else if (cache.HasLogisticsData)
+                LogisticsDefaults.Apply(GraphCanvas.Viewer.Session.Editor, cache, settings);
+        }
+
+        private void SeedLogisticsDefaults(Foreman.DataCaching.DataCache cache) {
+            if (Settings is AppSettings settings)
+                LogisticsDefaults.Seed(GraphCanvas.Viewer.Graph, cache, settings);
+        }
+
         internal void ApplyLoadedGraphUiState(string name) {
             ViewModel.DocumentName = name;
             ViewModel.IsDirty = false;
@@ -1300,6 +1317,8 @@ namespace Foreman.Mac {
                 settings.DefaultAssemblerOption = GraphCanvas.Viewer.Graph.AssemblerSelector.DefaultSelectionStyle;
                 settings.DefaultModuleOption = GraphCanvas.Viewer.Graph.ModuleSelector.DefaultSelectionStyle;
                 settings.DefaultNodeDirection = GraphCanvas.Viewer.Graph.DefaultNodeDirection;
+                if (DataCache is Foreman.DataCaching.DataCache cache)
+                    LogisticsDefaults.Capture(GraphCanvas.Viewer.Graph, cache, settings);
             }
         }
 
@@ -1314,6 +1333,8 @@ namespace Foreman.Mac {
             ViewModel.Inspector.SetLinkSelection([]);
             loadingGraph = true;
             try {
+                if (DataCache is Foreman.DataCaching.DataCache current)
+                    SeedLogisticsDefaults(current);
                 GraphCanvas.Viewer.Graph.ClearGraph();
             } finally {
                 loadingGraph = false;
@@ -1894,6 +1915,7 @@ namespace Foreman.Mac {
         }
 
         private async Task RemapOntoCacheAsync(Foreman.DataCaching.DataCache newCache, string graphJson) {
+            SeedLogisticsDefaults(newCache);
             GraphLoadResult result = GraphCanvas.LoadDocument(newCache, graphJson, setEnablesFromJson: false);
             if (!result.Success)
                 await Dialogs.ShowWarningAsync(this, $"Couldn’t open “{Dialogs.MiddleTruncate(ViewModel.DocumentTitle)}”.", result.ErrorMessage ?? UnreadableGraphSentence).ConfigureAwait(true);
