@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Sync research from a Factorio save (⌘R). Recipe and mining productivity follow the save's research, every bonus can be edited by hand in the new Research window, and the graph keeps what it synced, so it solves without the save.
+- Logistics: every link shows the belts, lanes or pumps it needs and every recipe input the inserters per machine, following the graph's research. Pick belts, inserters and pumps per link and input or set graph defaults in Settings, and fix a count to make the solver respect it. Re-import custom presets from Factorio to count belts in them.
 
 ### Changed
 
