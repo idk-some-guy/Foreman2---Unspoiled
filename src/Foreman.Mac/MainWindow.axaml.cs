@@ -54,7 +54,14 @@ namespace Foreman.Mac {
         public ContentControl GraphViewerHost { get; }
         public GraphCanvasControl GraphCanvas { get; }
         public InspectorView Inspector { get; }
-        public Foreman.DataCaching.DataCache? DataCache { get; set; }
+        private Foreman.DataCaching.DataCache? dataCache;
+        public Foreman.DataCaching.DataCache? DataCache {
+            get => dataCache;
+            set {
+                dataCache = value;
+                UpdateLogisticsAvailability();
+            }
+        }
         public AppSettings? Settings {
             get => settings;
             set {
@@ -96,6 +103,8 @@ namespace Foreman.Mac {
         private PopUp rateOptionsPopUp = null!;
         private CheckBox iconViewCheckBox = null!;
         private CheckBox pauseUpdatesCheckBox = null!;
+        private CheckBox showLogisticsCheckBox = null!;
+        private TextBlock logisticsNote = null!;
         private bool documentEdited;
         private int searchMatchIndex = -1;
         private List<BaseNodeElement> searchMatches = [];
@@ -339,6 +348,7 @@ namespace Foreman.Mac {
             GraphCanvas.Viewer.Session.GraphMutated += (_, _) => RecomputeSearchMatchesOnGraphChange();
             GraphCanvas.Announced += (_, text) => Announce(text);
             GraphCanvas.InspectorRequested += (_, _) => FocusInspector();
+            GraphCanvas.LinkInspectorRequested += (_, _) => ShowInspectorFromLink();
             GraphCanvas.PropertyChanged += (_, e) => {
                 if (e.Property == InputElement.IsFocusedProperty)
                     UpdateSelectNodeMenuItems();
@@ -366,6 +376,9 @@ namespace Foreman.Mac {
             return new Avalonia.Point(under.X, Math.Max(0, under.Y));
         }
 
+        internal const string LogisticsLayerHelp = "Shows belts, pumps and inserters on the canvas.";
+        internal const string LogisticsLayerNote = "No belt data in this preset.";
+
         private void BuildViewOptionsPopover() {
             minorGridlinesPopUp = new PopUp { Name = "MinorGridlinesDropDown", Theme = KitTheme("Kit.PopUp") };
             majorGridlinesPopUp = new PopUp { Name = "MajorGridlinesDropDown", Theme = KitTheme("Kit.PopUp") };
@@ -388,13 +401,18 @@ namespace Foreman.Mac {
 
             iconViewCheckBox = new CheckBox { Name = "IconViewCheckBox", Theme = KitTheme("Kit.CheckBox"), Content = "Icon view" };
             pauseUpdatesCheckBox = new CheckBox { Name = "PauseUpdatesCheckbox", Theme = KitTheme("Kit.CheckBox"), Content = "Pause all calculations" };
+            showLogisticsCheckBox = new CheckBox { Name = "ShowLogisticsCheckBox", Theme = KitTheme("Kit.CheckBox"), Content = "Show logistics", IsChecked = true };
+            AutomationProperties.SetName(showLogisticsCheckBox, "Show logistics");
+            AutomationProperties.SetHelpText(showLogisticsCheckBox, LogisticsLayerHelp);
+            logisticsNote = new TextBlock { Name = "ShowLogisticsNote", Text = LogisticsLayerNote, IsVisible = false, TextWrapping = TextWrapping.Wrap };
+            LiveBrush.Bind(logisticsNote, TextBlock.ForegroundProperty, "Foreman.Color.TextSecondary");
 
             var gridlinesGroup = new FormGroup { Theme = KitTheme("Kit.FormGroup"), Title = "Gridlines" };
             gridlinesGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Show", LabelColumn = FormRowLabelColumn.Popover, Content = gridlinesCheckBox });
             gridlinesGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Minor", LabelColumn = FormRowLabelColumn.Popover, Content = minorGridlinesPopUp });
             gridlinesGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Major", LabelColumn = FormRowLabelColumn.Popover, Content = majorGridlinesPopUp });
 
-            var display = new StackPanel { Spacing = 6, Children = { iconViewCheckBox, pauseUpdatesCheckBox } };
+            var display = new StackPanel { Spacing = 6, Children = { iconViewCheckBox, showLogisticsCheckBox, logisticsNote, pauseUpdatesCheckBox } };
             var graphGroup = new FormGroup { Theme = KitTheme("Kit.FormGroup"), Title = "Graph", TrailingGap = 0 };
             graphGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Rate unit", LabelColumn = FormRowLabelColumn.Popover, Content = rateOptionsPopUp });
             graphGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Display", LabelColumn = FormRowLabelColumn.Popover, Content = display });
@@ -481,6 +499,11 @@ namespace Foreman.Mac {
             selectPreviousNodeItem.IsEnabled = enabled;
             selectNextNodeCommand.NotifyCanExecuteChanged();
             selectPreviousNodeCommand.NotifyCanExecuteChanged();
+        }
+
+        private void ShowInspectorFromLink() {
+            ViewModel.Inspector.ShowOverride = true;
+            ResyncNativeMenuCheckedStates();
         }
 
         private void FocusInspector() {
@@ -829,6 +852,7 @@ namespace Foreman.Mac {
             gridlinesCheckBox.IsChecked = settings.AltGridlines;
             ResyncRateOptionsDropDown();
             iconViewCheckBox.IsChecked = GraphCanvas.Viewer.IconsOnly;
+            showLogisticsCheckBox.IsChecked = settings.ShowLogistics;
             pauseUpdatesCheckBox.IsChecked = GraphCanvas.Viewer.Graph.PauseUpdates;
 
             GraphCanvas.Grid.CurrentGridUnit = GridUnitFromIndex(Array.IndexOf(GridlineLabels, minorGridlinesPopUp.SelectedItem));
@@ -842,6 +866,8 @@ namespace Foreman.Mac {
             rateOptionsPopUp.IsEnabled = true;
             iconViewCheckBox.IsEnabled = true;
             pauseUpdatesCheckBox.IsEnabled = true;
+            ApplyShowLogistics(settings.ShowLogistics, instant: true);
+            UpdateLogisticsAvailability();
 
             if (viewOptionControlsBound)
                 return;
@@ -858,6 +884,14 @@ namespace Foreman.Mac {
                 GraphCanvas.Viewer.IconsOnly = iconViewCheckBox.IsChecked == true;
                 if (Settings is AppSettings current)
                     current.IconsOnlyView = iconViewCheckBox.IsChecked == true;
+                ResyncNativeMenuCheckedStates();
+                GraphCanvas.InvalidateVisual();
+            };
+            showLogisticsCheckBox.IsCheckedChanged += (_, _) => {
+                bool shown = showLogisticsCheckBox.IsChecked == true;
+                if (Settings is AppSettings current)
+                    current.ShowLogistics = shown;
+                ApplyShowLogistics(shown, instant: false);
                 ResyncNativeMenuCheckedStates();
                 GraphCanvas.InvalidateVisual();
             };
@@ -1892,6 +1926,7 @@ namespace Foreman.Mac {
 
         private NativeMenuItem showGridlinesMenuItem = null!;
         private NativeMenuItem iconViewMenuItem = null!;
+        private NativeMenuItem showLogisticsMenuItem = null!;
         private NativeMenuItem pauseCalculationsMenuItem = null!;
         private NativeMenuItem showInspectorMenuItem = null!;
         private NativeMenuItem pinInspectorMenuItem = null!;
@@ -1902,6 +1937,7 @@ namespace Foreman.Mac {
         private void ResyncNativeMenuCheckedStates() {
             showGridlinesMenuItem.IsChecked = gridlinesCheckBox.IsChecked == true;
             iconViewMenuItem.IsChecked = iconViewCheckBox.IsChecked == true;
+            showLogisticsMenuItem.IsChecked = showLogisticsCheckBox.IsChecked == true;
             pauseCalculationsMenuItem.IsChecked = pauseUpdatesCheckBox.IsChecked == true;
             showInspectorMenuItem.IsChecked = ViewModel.Inspector.ShowOverride;
             pinInspectorMenuItem.IsChecked = ViewModel.Inspector.IsPinned;
@@ -1982,6 +2018,36 @@ namespace Foreman.Mac {
                 settings.IconsOnlyView = GraphCanvas.Viewer.IconsOnly;
             ResyncNativeMenuCheckedStates();
             GraphCanvas.InvalidateVisual();
+        }
+
+        private bool HasLogisticsData => DataCache?.HasLogisticsData ?? true;
+
+        private void ApplyShowLogistics(bool shown, bool instant) {
+            bool effective = shown && HasLogisticsData;
+            if (instant) {
+                GraphCanvas.Viewer.Context.LogisticsFade = null;
+                GraphCanvas.Viewer.Context.ShowLogistics = effective;
+                return;
+            }
+            GraphCanvas.SetShowLogistics(effective);
+        }
+
+        private void UpdateLogisticsAvailability() {
+            if (showLogisticsCheckBox is null || showLogisticsMenuItem is null)
+                return;
+            bool available = HasLogisticsData;
+            showLogisticsCheckBox.IsEnabled = available;
+            logisticsNote.IsVisible = !available;
+            if (isDocumentOpen)
+                showLogisticsMenuItem.IsEnabled = available;
+            else
+                enabledBeforeNoDocument[showLogisticsMenuItem] = available;
+            ApplyShowLogistics(showLogisticsCheckBox.IsChecked == true, instant: true);
+            GraphCanvas.RequestRedraw();
+        }
+
+        private void MenuToggleShowLogistics() {
+            showLogisticsCheckBox.IsChecked = showLogisticsCheckBox.IsChecked != true;
         }
 
         private void MenuTogglePauseCalculations() {
@@ -2254,6 +2320,13 @@ namespace Foreman.Mac {
                 IsChecked = iconViewCheckBox.IsChecked == true,
                 Command = new DeferredMenuCommand(new RelayCommand(MenuToggleIconView)),
             };
+            showLogisticsMenuItem = new NativeMenuItem("Show Logistics") {
+                ToggleType = MenuItemToggleType.CheckBox,
+                IsChecked = showLogisticsCheckBox.IsChecked == true,
+                IsEnabled = HasLogisticsData,
+                Gesture = new KeyGesture(Key.L, PlatformModifiers.Primary | KeyModifiers.Alt),
+                Command = new DeferredMenuCommand(new RelayCommand(MenuToggleShowLogistics)),
+            };
             pauseCalculationsMenuItem = new NativeMenuItem("Pause All Calculations") {
                 ToggleType = MenuItemToggleType.CheckBox,
                 IsChecked = pauseUpdatesCheckBox.IsChecked == true,
@@ -2307,6 +2380,7 @@ namespace Foreman.Mac {
                 new NativeMenuItem("Rate Unit") { Menu = SubmenuFrom(rateUnitMenuItems) },
                 new NativeMenuItem("Link Routing") { Menu = linkRoutingMenu },
                 iconViewMenuItem,
+                showLogisticsMenuItem,
                 pauseCalculationsMenuItem,
                 new NativeMenuItemSeparator(),
                 showInspectorMenuItem,

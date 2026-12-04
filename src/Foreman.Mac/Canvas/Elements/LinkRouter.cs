@@ -191,6 +191,28 @@ namespace Foreman.Mac.Canvas.Elements {
 
         internal static float AlongLength(IReadOnlyList<SKPoint> polyline, SKPoint point) => NearestOnPolyline(polyline, point).AlongLength;
 
+        internal static float Length(IReadOnlyList<SKPoint> polyline) {
+            float total = 0;
+            for (int i = 0; i < polyline.Count - 1; i++)
+                total += Distance(polyline[i], polyline[i + 1]);
+            return total;
+        }
+
+        internal static SKPoint PointAt(IReadOnlyList<SKPoint> polyline, float along) {
+            if (polyline.Count == 0)
+                return default;
+            float remaining = Math.Max(along, 0);
+            for (int i = 0; i < polyline.Count - 1; i++) {
+                float segment = Distance(polyline[i], polyline[i + 1]);
+                if (remaining <= segment && segment > 0) {
+                    float t = remaining / segment;
+                    return new SKPoint(polyline[i].X + ((polyline[i + 1].X - polyline[i].X) * t), polyline[i].Y + ((polyline[i + 1].Y - polyline[i].Y) * t));
+                }
+                remaining -= segment;
+            }
+            return polyline[^1];
+        }
+
         internal static SKPoint Closest(SKPoint a, SKPoint b, SKPoint point) {
             float dx = b.X - a.X, dy = b.Y - a.Y;
             float lengthSquared = (dx * dx) + (dy * dy);

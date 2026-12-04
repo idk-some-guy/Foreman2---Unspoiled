@@ -100,6 +100,7 @@ namespace Foreman.Mac.UiTests {
             ResearchHeight = 520,
             ResearchSegment = 1,
             ResearchTechnologyFilter = 2,
+            ShowLogistics = false,
         };
 
         [Fact]
@@ -128,6 +129,7 @@ namespace Foreman.Mac.UiTests {
             Assert.False(settings.PullConsumerNodes);
             Assert.Equal(1m, settings.PullConsumerNodesPower);
             Assert.Equal(1.0, settings.UiScale);
+            Assert.True(settings.ShowLogistics);
             Assert.Equal(300, settings.InspectorWidth);
         }
 

@@ -265,7 +265,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             fx.Viewer.Session.TryGetDomainNode(supplier.ViewModel.Id, out BaseNode? domain);
             domain!.OutputLinks.Single().ThroughputPerSec = 90;
 
-            Assert.Equal("Iron plate link, Iron plate to Iron plate, 90 per second, Orthogonal", link.AutomationName);
+            Assert.Equal("Iron plate link from Iron plate to Iron plate, 90 per second, Orthogonal", link.AutomationName);
 
             fx.Viewer.SetWaypoints(link, [new Point(10, 0), new Point(20, 0)]);
             Assert.EndsWith(", Orthogonal, 2 waypoints", link.AutomationName);

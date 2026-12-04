@@ -81,6 +81,7 @@ namespace Foreman.DataCaching.Storage {
         public double? ResearchHeight { get; set; }
         public int ResearchSegment { get; set; }
         public int ResearchTechnologyFilter { get; set; }
+        public bool ShowLogistics { get; set; } = true;
     }
 
     public sealed class PresetDataRow {

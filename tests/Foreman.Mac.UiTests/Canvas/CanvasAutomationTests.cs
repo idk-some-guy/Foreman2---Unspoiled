@@ -54,7 +54,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.StartsWith("Copper cable, recipe, ", children[0].GetName());
             Assert.EndsWith(", overproducing", children[0].GetName());
             Assert.Equal("Copper plate, source, 90 per second, fixed", children[1].GetName());
-            Assert.StartsWith("Copper plate link, Copper plate to Copper plate, 90 per second", children[3].GetName());
+            Assert.StartsWith("Copper plate link from Copper plate to Copper plate, 90 per second", children[3].GetName());
 
             ISelectionItemProvider selection = children[0].GetProvider<ISelectionItemProvider>()!;
             Assert.False(selection.IsSelected);
@@ -210,7 +210,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             fx.Viewer.Session.Editor.CreateLink(source.ViewModel.Id, sink.ViewModel.Id, new ItemQualityPair(fx.Cache.Items["iron-plate"], fx.Cache.DefaultQuality!));
             AutomationPeer link = ControlAutomationPeer.CreatePeerForElement(fx.Control).GetChildren()[2];
 
-            Assert.Equal("Iron plate link, Iron plate to Iron plate, 0 per second, Rounded", link.GetName());
+            Assert.Equal("Iron plate link from Iron plate to Iron plate, 0 per second, Rounded", link.GetName());
             Assert.Equal("Actions: Delete, Rounded, Orthogonal, Clear Waypoints", link.GetHelpText());
             ISelectionItemProvider selection = link.GetProvider<ISelectionItemProvider>()!;
             selection.Select();

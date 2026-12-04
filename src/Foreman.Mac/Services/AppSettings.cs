@@ -87,6 +87,8 @@ namespace Foreman.Mac.Services {
         public int ResearchSegment { get; set; }
         public int ResearchTechnologyFilter { get; set; }
 
+        public bool ShowLogistics { get; set; } = true;
+
         public LinkRouting DefaultLinkRouting { get; set; } = LinkRouting.Rounded;
 
         public bool ShowToolbar { get; set; } = true;

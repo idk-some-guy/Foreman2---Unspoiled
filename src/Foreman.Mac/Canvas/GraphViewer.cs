@@ -100,6 +100,8 @@ namespace Foreman.Mac.Canvas {
 
         public event EventHandler? PausedChanged;
 
+        public event EventHandler? LogisticsChanged;
+
         public string PausedValueSuffix => IsPaused ? ", calculations paused" : "";
 
         internal static Action<ProductionGraph> AttachSolveContext { get; set; } = graph => graph.SolveContext = new AvaloniaSynchronizationContext(Dispatcher.UIThread, DispatcherPriority.Default);
@@ -121,6 +123,9 @@ namespace Foreman.Mac.Canvas {
                 FlipSelectedNodes = FlipSelectedNodes,
                 AutoconnectSelectionInputs = AutoconnectSelectionInputs,
                 AutoconnectSelectionOutputs = AutoconnectSelectionOutputs,
+                LogisticsLookup = () => Graph.Logistics,
+                DomainLinkLookup = id => Session.TryGetDomainLink(id, out NodeLink? domain) ? domain : null,
+                PartnerLookup = PartnerOf,
             };
             Context.EnableExtraProductivityForNonMiners = Graph.EnableExtraProductivityForNonMiners;
             ArrowRenderer = new PointingArrowRenderer(viewport);
@@ -131,6 +136,7 @@ namespace Foreman.Mac.Canvas {
             Session.LinkViewModelAdded += OnLinkViewModelAdded;
             Session.LinkViewModelRemoved += OnLinkViewModelRemoved;
             Session.NodeValuesUpdated += (_, _) => UpdateNodeVisuals();
+            Graph.LogisticsUpdated += (_, _) => LogisticsChanged?.Invoke(this, EventArgs.Empty);
             Session.GraphCleared += OnGraphCleared;
             Session.Attach();
 
@@ -476,13 +482,24 @@ namespace Foreman.Mac.Canvas {
 
                 UpdateLinkWidths();
 
-                foreach (GraphElement element in GetPaintingOrder(draggedLink))
-                    element.PrePaint();
-
                 int visibleElements = GetPaintingOrder(draggedLink).Count(e => e.Visible && e is BaseNodeElement);
                 NodeDrawingStyle style = StyleFor(visibleElements, Viewport.ViewScale, fullGraph);
+                Context.PillDetailAllowed = style is NodeDrawingStyle.Regular or NodeDrawingStyle.PrintStyle;
+
                 foreach (GraphElement element in GetPaintingOrder(draggedLink))
+                    element.PrePaint();
+                LayoutPills();
+
+                bool pillsPainted = false;
+                foreach (GraphElement element in GetPaintingOrder(draggedLink)) {
+                    if (!pillsPainted && element is BaseNodeElement) {
+                        PaintPills(canvas);
+                        pillsPainted = true;
+                    }
                     element.Paint(canvas, style);
+                }
+                if (!pillsPainted)
+                    PaintPills(canvas);
 
                 if (!fullGraph && SelectionZone is Rectangle zone && zone.Width > 0 && zone.Height > 0) {
                     KitSkia.CanvasTokens tokens = KitSkia.TokenBridge.Current;
@@ -534,6 +551,53 @@ namespace Foreman.Mac.Canvas {
             LassoStrokePaint.Dispose();
             LassoFillPaint.Dispose();
             Grid.Dispose();
+        }
+
+        [ThreadStatic] private static List<LinkElement>? pillCandidatesScratch;
+        [ThreadStatic] private static List<PillSlot>? pillSlotsScratch;
+        [ThreadStatic] private static List<SKRect>? pillPlacedScratch;
+        [ThreadStatic] private static Dictionary<NodeLink, LinkElement>? elementsByDomainLinkScratch;
+        [ThreadStatic] private static PillPlacement[]? pillPlacementsScratch;
+
+        private static List<LinkElement> pillCandidates => pillCandidatesScratch ??= [];
+        private static List<PillSlot> pillSlots => pillSlotsScratch ??= [];
+        private static List<SKRect> pillPlaced => pillPlacedScratch ??= [];
+        private static Dictionary<NodeLink, LinkElement> elementsByDomainLink => elementsByDomainLinkScratch ??= [];
+
+        private static readonly Comparison<LinkElement> ByLinkId = (a, b) => a.ViewModel.Id.Value.CompareTo(b.ViewModel.Id.Value);
+
+        private void LayoutPills() {
+            pillCandidates.Clear();
+            pillSlots.Clear();
+            elementsByDomainLink.Clear();
+            foreach (LinkElement link in LinkElements) {
+                if (link.DomainLink is { } domain)
+                    elementsByDomainLink[domain] = link;
+                link.Pill.Refresh();
+                if (link.Pill.Wanted)
+                    pillCandidates.Add(link);
+            }
+            pillCandidates.Sort(ByLinkId);
+            foreach (LinkElement link in pillCandidates)
+                pillSlots.Add(new PillSlot(link.Pill.Path!, link.Pill.Along, link.Pill.Size));
+            PillPlacement[] placements = pillPlacementsScratch ?? [];
+            if (placements.Length < pillSlots.Count)
+                pillPlacementsScratch = placements = new PillPlacement[Math.Max(pillSlots.Count, placements.Length * 2)];
+            LinkPill.Resolve(pillSlots, placements, pillPlaced);
+            for (int i = 0; i < pillCandidates.Count; i++)
+                pillCandidates[i].Pill.Apply(placements[i]);
+        }
+
+        private void PaintPills(SKCanvas canvas) {
+            foreach (LinkElement link in LinkElements)
+                if (link.Visible)
+                    link.Pill.Paint(canvas);
+        }
+
+        private LinkElement? PartnerOf(LinkElement link) {
+            if (link.Count?.SharesWith is not { } partner)
+                return null;
+            return elementsByDomainLink.GetValueOrDefault(partner);
         }
 
         private void UpdateLinkWidths() {

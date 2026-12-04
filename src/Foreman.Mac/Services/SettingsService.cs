@@ -196,6 +196,7 @@ namespace Foreman.Mac.Services {
             ResearchHeight = settings.ResearchHeight,
             ResearchSegment = settings.ResearchSegment,
             ResearchTechnologyFilter = settings.ResearchTechnologyFilter,
+            ShowLogistics = settings.ShowLogistics,
         };
 
         private static AppSettings ToAppSettings(SettingsRow row) => new() {
@@ -270,6 +271,7 @@ namespace Foreman.Mac.Services {
             ResearchHeight = row.ResearchHeight,
             ResearchSegment = row.ResearchSegment,
             ResearchTechnologyFilter = row.ResearchTechnologyFilter,
+            ShowLogistics = row.ShowLogistics,
         };
     }
 }

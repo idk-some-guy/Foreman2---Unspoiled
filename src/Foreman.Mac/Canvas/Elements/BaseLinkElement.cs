@@ -35,6 +35,8 @@ namespace Foreman.Mac.Canvas.Elements {
         protected virtual bool IsHaloShown => false;
         protected virtual bool IsCasingShown => false;
         protected virtual bool IsUndersupplied => false;
+        protected virtual bool IsOverConstrained => false;
+        public virtual bool IsPartnerHaloShown => false;
         protected virtual void DrawWaypoints(SKCanvas canvas, CanvasTokens tokens) { }
 
         private LinkRouting routedRouting;
@@ -342,13 +344,15 @@ namespace Foreman.Mac.Canvas.Elements {
             UpdateCurve();
 
             CanvasTokens tokens = TokenBridge.Current;
-            bool undersupplied = IsUndersupplied;
+            bool undersupplied = IsUndersupplied || IsOverConstrained;
             SKColor color = StrokeColor(tokens, undersupplied);
             bool drawArrow = Context.ArrowsOnLinks && !Context.DynamicLinkWidth && !iconOnlyDraw;
 
             SKPath path = GraphicsStuff.RentPath();
             FillPath(path, out SKPoint arrowTangentAnchor);
 
+            if (IsPartnerHaloShown)
+                canvas.DrawPath(path, ConfigureHalo(GraphicsStuff.RentStrokePaint(tokens.Accent, LinkWidth, SKStrokeCap.Round), tokens.Accent));
             if (IsHaloShown)
                 canvas.DrawPath(path, ConfigureHalo(GraphicsStuff.RentStrokePaint(color, LinkWidth, SKStrokeCap.Round), color));
             if (IsCasingShown)
@@ -392,11 +396,11 @@ namespace Foreman.Mac.Canvas.Elements {
             return paint;
         }
 
-        public SKPaint StrokePaint => ConfigureStroke(NewStrokePaint(), StrokeColor(TokenBridge.Current, IsUndersupplied), IsUndersupplied);
+        public SKPaint StrokePaint => ConfigureStroke(NewStrokePaint(), StrokeColor(TokenBridge.Current, IsUndersupplied || IsOverConstrained), IsUndersupplied || IsOverConstrained);
 
         public SKPaint CasingPaint => ConfigureCasing(NewStrokePaint(), TokenBridge.Current);
 
-        public SKPaint HaloPaint => ConfigureHalo(NewStrokePaint(), StrokeColor(TokenBridge.Current, IsUndersupplied));
+        public SKPaint HaloPaint => ConfigureHalo(NewStrokePaint(), StrokeColor(TokenBridge.Current, IsUndersupplied || IsOverConstrained));
 
         private static SKPaint NewStrokePaint() => new() { Style = SKPaintStyle.Stroke, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
 

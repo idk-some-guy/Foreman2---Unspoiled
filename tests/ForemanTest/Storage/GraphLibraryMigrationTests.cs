@@ -75,7 +75,7 @@ namespace ForemanTest.Storage {
 
             using ForemanDbContext context = ForemanDbContext.Open(dbPath);
 
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
             List<string> tables = Names(context, "SELECT name FROM sqlite_master WHERE type = 'table'");
             CollectionAssert.Contains(tables, "Graphs");
             CollectionAssert.Contains(tables, "GraphVersions");
@@ -136,7 +136,7 @@ namespace ForemanTest.Storage {
 
             using ForemanDbContext context = ForemanDbContext.Open(dbPath);
 
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
             CollectionAssert.AreEquivalent(
                 typeof(SettingsRow).GetProperties().Select(p => p.Name).ToArray(),
                 Names(context, "SELECT name FROM pragma_table_info('Settings')"));
@@ -159,7 +159,7 @@ namespace ForemanTest.Storage {
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
 
-            Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
             SettingsRow row = reopened.Settings.Single();
             Assert.AreEqual("v5-preset", row.CurrentPresetName);
             Assert.AreEqual(120, row.GraphSummaryLeft);
@@ -181,7 +181,7 @@ namespace ForemanTest.Storage {
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
 
-            Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
             SettingsRow row = reopened.Settings.Single();
             Assert.AreEqual("v6-preset", row.CurrentPresetName);
             Assert.AreEqual(2, row.ResearchSegment);
@@ -199,7 +199,7 @@ namespace ForemanTest.Storage {
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
 
-            Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
             Assert.AreEqual("v5-preset", reopened.Settings.Single().CurrentPresetName);
             Assert.AreEqual(333, reopened.Settings.Single().InspectorWidth);
             CollectionAssert.Contains(

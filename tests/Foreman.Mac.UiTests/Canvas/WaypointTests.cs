@@ -236,7 +236,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             fx.Window!.MouseUp(fx.ToScreen(new Point(0, 0)), MouseButton.Right, RawInputModifiers.None);
 
             IReadOnlyList<MenuEntry> menu = fx.Control.LastContextMenuEntries!;
-            Assert.Equal<string?>(["Rounded", "Orthogonal", null, "Add Waypoint", "Clear Waypoints", null, "Delete Link"], menu.Select(e => e.Caption));
+            Assert.Equal<string?>(["Rounded", "Orthogonal", null, "Add Waypoint", "Clear Waypoints", null, "Delete Link", null, "Show Inspector"], menu.Select(e => e.Caption));
             Assert.True(menu[0].Selected);
             Assert.False(menu[1].Selected);
             Assert.Same(link, Assert.Single(fx.Viewer.SelectedLinks));

@@ -135,6 +135,10 @@ namespace Foreman.Mac.Canvas {
             emptyState = BuildEmptyState();
             IsTabStop = false;
             Viewer.ElementsChanged += OnElementsChanged;
+            Viewer.LogisticsChanged += (_, _) => {
+                Viewer.Context.LabelValuesChanged?.Invoke();
+                RequestRedraw();
+            };
             Viewer.NodeReplaced += OnNodeReplaced;
             Child = new Panel { Children = { overlay, emptyState, pausedCapsule, paletteHost, radialFallbackPopup } };
             FloatingPanelHost = new FloatingPanelHost(overlay, Viewport, this);
@@ -554,7 +558,7 @@ namespace Foreman.Mac.Canvas {
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
             base.OnAttachedToVisualTree(e);
-            if (labelFade is not null || alignTween is not null)
+            if (labelFade is not null || alignTween is not null || layerFade is not null)
                 QueueMotionFrame();
         }
 
@@ -574,6 +578,7 @@ namespace Foreman.Mac.Canvas {
             TrackHoverTarget(null);
             FinishAlign();
             EndLabelFade();
+            EndLayerFade();
             Viewer.Dispose();
             foreach (Bitmap bitmap in addIconCache.Values)
                 bitmap.Dispose();
@@ -1181,6 +1186,7 @@ namespace Foreman.Mac.Canvas {
 
         private ProgressTween? labelFade;
         private ProgressTween? alignTween;
+        private ProgressTween? layerFade;
         private bool motionFrameQueued;
 
         internal bool MotionFrameQueued => motionFrameQueued;
@@ -1195,6 +1201,34 @@ namespace Foreman.Mac.Canvas {
             Viewer.Context.LabelFadeGeneration++;
             Viewer.Context.LabelFadeProgress = 0;
             QueueMotionFrame();
+        }
+
+        public void SetShowLogistics(bool shown) {
+            NodeElementContext context = Viewer.Context;
+            if (context.ShowLogistics == shown)
+                return;
+            float from = context.LogisticsFade ?? (shown ? 0f : 1f);
+            context.ShowLogistics = shown;
+            if (KitMotion.ReduceMotion) {
+                context.LogisticsFade = null;
+                layerFade = null;
+                RequestRedraw();
+                return;
+            }
+            layerFadeFrom = from;
+            layerFadeTo = shown ? 1f : 0f;
+            context.LogisticsFade = from;
+            layerFade = new ProgressTween(MotionClock, KitMotion.EntranceDuration, KitMotion.EntranceEasing);
+            QueueMotionFrame();
+            RequestRedraw();
+        }
+
+        private float layerFadeFrom, layerFadeTo;
+
+        private void EndLayerFade() {
+            layerFade = null;
+            Viewer.Context.LogisticsFade = null;
+            RequestRedraw();
         }
 
         private void EndLabelFade() {
@@ -1233,6 +1267,12 @@ namespace Foreman.Mac.Canvas {
                 if (fade.Done)
                     EndLabelFade();
             }
+            if (layerFade is { } layer) {
+                Viewer.Context.LogisticsFade = layerFadeFrom + ((layerFadeTo - layerFadeFrom) * (float)layer.Progress);
+                RequestRedraw();
+                if (layer.Done)
+                    EndLayerFade();
+            }
             if (alignTween is { } tween && alignMoves is { } moves) {
                 if (tween.Done)
                     FinishAlign();
@@ -1241,7 +1281,7 @@ namespace Foreman.Mac.Canvas {
                     RequestRedraw();
                 }
             }
-            if (labelFade is not null || alignTween is not null)
+            if (labelFade is not null || alignTween is not null || layerFade is not null)
                 QueueMotionFrame();
         }
 

@@ -42,6 +42,7 @@ namespace Foreman {
 
         private RateUnit selectedRateUnit;
         public RateUnit SelectedRateUnit { get => selectedRateUnit; set { selectedRateUnit = value; Bump(); } }
+        public static float RateMultiplierFor(RateUnit unit) => RateMultiplier[(int)unit];
         public float GetRateMultipler() { return RateMultiplier[(int)SelectedRateUnit]; } //the amount of assemblers required will be multipled by the rate multipler when displaying.
         public string GetRateName() { return RateUnitNames[(int)SelectedRateUnit]; }
 
