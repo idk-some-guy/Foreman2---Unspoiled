@@ -147,11 +147,15 @@ namespace Foreman {
         internal bool UsesDefaultInserterWithFixedCount() =>
             inputLogistics.Values.Any(v => v.Inserter is null && v.FixedInserters is not null);
 
-        internal void StoreInputLogistics(ItemQualityPair item, InputLogistics value) {
+        internal IReadOnlyDictionary<string, InputLogistics> InputLogisticsByItemName => inputLogistics;
+
+        internal void StoreInputLogistics(ItemQualityPair item, InputLogistics value) => StoreInputLogistics(item.Item!.Name, value);
+
+        internal void StoreInputLogistics(string itemName, InputLogistics value) {
             if (value == InputLogistics.Auto)
-                inputLogistics.Remove(item.Item!.Name);
+                inputLogistics.Remove(itemName);
             else
-                inputLogistics[item.Item!.Name] = value;
+                inputLogistics[itemName] = value;
         }
 
         public override IEnumerable<ItemQualityPair> Outputs { get { if (ioUpdateRequired) { UpdateInputsAndOutputs(); } return outputList; } }

@@ -183,6 +183,14 @@ namespace Foreman {
             }
         }
 
+        internal void ApplyLoadedLogisticsDefaults(IBelt? belt, IInserter? inserter, IPump? pump, TransportKind? fluid) {
+            defaultBelt = belt ?? defaultBelt;
+            defaultInserter = inserter ?? defaultInserter;
+            defaultPump = pump ?? defaultPump;
+            if (fluid is TransportKind.Pipeline or TransportKind.Pumped)
+                defaultFluidTransport = fluid.Value;
+        }
+
         public void SeedLogisticsDefaults(DataCache cache, string? belt, string? inserter, string? pump, TransportKind fluid) {
             ArgumentNullException.ThrowIfNull(cache);
             RequireFluidTransport(fluid);

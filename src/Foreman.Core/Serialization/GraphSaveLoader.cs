@@ -1,10 +1,12 @@
 ﻿using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Foreman.Serialization {
     /// <summary>Applies parsed save documents to <see cref="ProductionGraph"/> and related UI state.</summary>
@@ -34,6 +36,9 @@ namespace Foreman.Serialization {
                 if (applySolverSettings && document.Solver is not null)
                     ApplySolverSettings(graph, document.Solver, import);
 
+                if (applySolverSettings)
+                    ApplyLogisticsDefaults(graph, cache, document);
+
                 foreach (GraphNodeSaveData nodeData in document.Nodes) {
                     BaseNode? newNode = CreateNode(graph, cache, import, nodeData, newNodeCollection);
                     if (newNode is not null)
@@ -55,6 +60,7 @@ namespace Foreman.Serialization {
                     if (LinkChecker.IsPossibleConnection(item, supplier, consumer)) {
                         NodeLink created = graph.CreateLink(supplier, consumer, item, link.Routing ?? defaultLinkRouting);
                         created.Waypoints = [.. link.Waypoints];
+                        ApplyLinkLogistics(created, cache, link);
                         newNodeCollection.NewLinks.Add(created);
                     }
                 }
@@ -93,6 +99,40 @@ namespace Foreman.Serialization {
             graph.MaxQualitySteps = solver.MaxQualitySteps;
             if (import.QualityLinks.TryGetValue(solver.DefaultQualityName, out IQuality? defaultQuality))
                 graph.DefaultAssemblerQuality = defaultQuality;
+        }
+
+        private static void ApplyLogisticsDefaults(ProductionGraph graph, DataCache cache, ProductionGraphSaveDocument document) {
+            IBelt? belt = null;
+            IInserter? inserter = null;
+            IPump? pump = null;
+            if (document.DefaultBeltName is not null)
+                cache.Belts.TryGetValue(document.DefaultBeltName, out belt);
+            if (document.DefaultInserterName is not null)
+                cache.Inserters.TryGetValue(document.DefaultInserterName, out inserter);
+            if (document.DefaultPumpName is not null)
+                cache.Pumps.TryGetValue(document.DefaultPumpName, out pump);
+            graph.ApplyLoadedLogisticsDefaults(belt, inserter, pump, document.DefaultFluidTransport);
+        }
+
+        private static void ApplyLinkLogistics(NodeLink link, DataCache cache, GraphLinkSaveData data) {
+            if (data.Transport is TransportKind transport && TransportKinds.AllowedFor(link.Item).Contains(transport))
+                link.Transport = transport;
+            if (data.BeltName is not null && cache.Belts.TryGetValue(data.BeltName, out IBelt? belt))
+                link.Belt = belt;
+            if (data.PumpName is not null && cache.Pumps.TryGetValue(data.PumpName, out IPump? pump))
+                link.Pump = pump;
+            link.OwnBelt = data.OwnBelt;
+            link.Stacked = data.Stacked;
+            link.FixedLanes = data.FixedLanes is int lanes ? Math.Clamp(lanes, 1, 999) : null;
+            link.FixedPumps = data.FixedPumps is int pumps ? Math.Clamp(pumps, 1, 99) : null;
+        }
+
+        private static void ApplyInputLogistics(RecipeNode node, DataCache cache, RecipeNodeSaveData data) {
+            foreach ((string itemName, InputLogisticsSaveData input) in data.Inputs) {
+                IInserter? inserter = input.InserterName is not null && cache.Inserters.TryGetValue(input.InserterName, out IInserter? found) ? found : null;
+                int? fixedInserters = input.FixedInserters is int count ? Math.Clamp(count, 1, 99) : null;
+                node.StoreInputLogistics(itemName, new InputLogistics(inserter, fixedInserters));
+            }
         }
 
         private static ResearchState ReadResearch(ResearchSaveData? data) {
@@ -253,6 +293,7 @@ namespace Foreman.Serialization {
             graph.CreateRecipeNodeWithSetup(new RecipeQualityPair(recipe, recipeQuality), data.Location, rNode => {
                 var rNodeController = (RecipeNodeController)rNode.Controller;
                 rNode.LowPriority = data.LowPriority;
+                ApplyInputLogistics(rNode, cache, data);
                 rNode.NeighbourCount = data.NeighbourCount;
                 rNode.ExtraProductivityBonus = data.ExtraProductivityBonus;
 

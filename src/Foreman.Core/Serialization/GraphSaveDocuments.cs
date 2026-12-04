@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Research;
 using System;
 using System.Collections.Generic;
@@ -18,7 +19,16 @@ namespace Foreman.Serialization {
         public string QualityName { get; } = qualityName;
         public LinkRouting? Routing { get; init; }
         public IReadOnlyList<Point> Waypoints { get; init; } = [];
+        public TransportKind? Transport { get; init; }
+        public string? BeltName { get; init; }
+        public string? PumpName { get; init; }
+        public bool OwnBelt { get; init; }
+        public bool Stacked { get; init; }
+        public int? FixedLanes { get; init; }
+        public int? FixedPumps { get; init; }
     }
+
+    public sealed record InputLogisticsSaveData(string? InserterName, int? FixedInserters);
 
     public abstract class GraphNodeSaveData {
         public required int NodeId { get; init; }
@@ -85,6 +95,7 @@ namespace Foreman.Serialization {
         public double BeaconCount { get; init; }
         public double BeaconsPerAssembler { get; init; }
         public double BeaconsConst { get; init; }
+        public IReadOnlyDictionary<string, InputLogisticsSaveData> Inputs { get; init; } = new Dictionary<string, InputLogisticsSaveData>();
     }
 
     public sealed class ProductionGraphSolverSaveData {
@@ -120,6 +131,10 @@ namespace Foreman.Serialization {
         public IReadOnlyList<string> IncludedBeacons { get; init; } = [];
         public ProductionGraphSolverSaveData? Solver { get; init; }
         public ResearchSaveData? Research { get; init; }
+        public string? DefaultBeltName { get; init; }
+        public string? DefaultInserterName { get; init; }
+        public string? DefaultPumpName { get; init; }
+        public TransportKind? DefaultFluidTransport { get; init; }
         public IReadOnlyList<GraphNodeSaveData> Nodes { get; init; } = [];
         public IReadOnlyList<GraphLinkSaveData> Links { get; init; } = [];
     }
