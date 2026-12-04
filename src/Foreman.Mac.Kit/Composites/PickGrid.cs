@@ -444,7 +444,7 @@ namespace Foreman.Mac.Kit.Composites {
         private void ApplyCellAutomation(PickCell cell, PickSlot slot, int index) {
             string content = slot.IsEmpty && !IsChoiceMode ? "Empty" : slot.Name ?? "Empty";
             string position = !IsChoiceMode && NamesSlots ? $"slot {index + 1} of {Slots.Count}" : $"{index + 1} of {Slots.Count}";
-            AutomationProperties.SetName(cell, $"{content}, {position}");
+            AutomationProperties.SetName(cell, slot.SpokenName ?? $"{content}, {position}");
             AutomationProperties.SetHelpText(cell, IsChoiceMode ? BuildChoiceCellHelpText(slot)
                 : !NamesSlots ? BuildOptionCellHelpText()
                 : BuildCellHelpText());

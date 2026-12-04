@@ -108,6 +108,7 @@ namespace Foreman.Mac.Canvas {
             Viewport = new Viewport(Bounds.Width, Bounds.Height);
             Grid = new GridManager();
             Viewer = new GraphViewer(Viewport, Grid);
+            Viewer.SelectionChanged += (_, _) => linkToRestore = null;
             //The Skia surface paints via our own Render(DrawingContext) override below (Decorator.Render
             //stays open, unlike the sealed Panel.Render an overlay-hosting Canvas base would need); the
             //floating panel host owns this separate, real Decorator.Child instead, so it gets genuine
@@ -654,6 +655,7 @@ namespace Foreman.Mac.Canvas {
             }
 
             Focus();
+            linkToRestore = null;
             HideKeyboardFocus();
             mouseDownStartScreenPoint = screenPoint;
             DrawingPoint graphPoint = Viewport.ScreenToGraph(screenPoint);

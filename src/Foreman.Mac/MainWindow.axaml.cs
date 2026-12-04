@@ -233,6 +233,7 @@ namespace Foreman.Mac {
                 canExecuteResearchWindow: () => isDocumentOpen);
             Inspector.AddRecipeCommand = Commands.AddRecipeCommand;
             Inspector.OpenPresetsRequested += (_, _) => ShowSettings(selectPresetsPane: true);
+            Inspector.ShowLinkRequested += (_, partner) => GraphCanvas.ShowLink(partner);
             Inspector.PickAnotherRecipeRequested += (_, node) =>
                 OpenBrowser(new AddRequest(node.Location, AddScope.Recipes, SeedText: node.BaseRecipe.FriendlyName ?? ""));
             Inspector.RateUnitChanged += (_, unit) => SetRateUnit(unit);
@@ -243,8 +244,10 @@ namespace Foreman.Mac {
             ViewModel = new MainWindowViewModel();
             DataContext = ViewModel;
 
-            GraphCanvas.Viewer.SelectionChanged += (_, _) =>
+            GraphCanvas.Viewer.SelectionChanged += (_, _) => {
                 ViewModel.Inspector.SetSelection([.. GraphCanvas.Viewer.SelectedNodes.Select(n => n.ViewModel)]);
+                ViewModel.Inspector.SetLinkSelection([.. GraphCanvas.Viewer.SelectedLinks.Select(l => l.ViewModel)]);
+            };
             Inspector.IsVisible = ViewModel.IsInspectorVisible;
             Inspector.WidthCommitted += (_, value) => {
                 if (Settings is AppSettings inspectorSettings) {
@@ -349,6 +352,10 @@ namespace Foreman.Mac {
             GraphCanvas.Announced += (_, text) => Announce(text);
             GraphCanvas.InspectorRequested += (_, _) => FocusInspector();
             GraphCanvas.LinkInspectorRequested += (_, _) => ShowInspectorFromLink();
+            GraphCanvas.LinkInspectorFocusRequested += (_, _) => {
+                Inspector.UpdateLayout();
+                Inspector.FocusLinkKind();
+            };
             GraphCanvas.PropertyChanged += (_, e) => {
                 if (e.Property == InputElement.IsFocusedProperty)
                     UpdateSelectNodeMenuItems();
@@ -1117,6 +1124,7 @@ namespace Foreman.Mac {
 
             //LoadDocument is about to dispose every current node view model.
             ViewModel.Inspector.SetSelection([]);
+            ViewModel.Inspector.SetLinkSelection([]);
             Library?.Detach();
             loadingGraph = true;
             GraphLoadResult result;
@@ -1303,6 +1311,7 @@ namespace Foreman.Mac {
             Library?.Detach();
             GraphCanvas.ClosePanels();
             ViewModel.Inspector.SetSelection([]);
+            ViewModel.Inspector.SetLinkSelection([]);
             loadingGraph = true;
             try {
                 GraphCanvas.Viewer.Graph.ClearGraph();
@@ -1362,6 +1371,7 @@ namespace Foreman.Mac {
                     "This save file is too old or corrupt. Try opening it in the previous Foreman release and saving it again, then open the new file here.");
                 System.Drawing.Point origin = GraphCanvas.Viewport.ScreenToGraph(new Avalonia.Point(GraphCanvas.Viewport.Width / 2, GraphCanvas.Viewport.Height / 2));
                 ViewModel.Inspector.SetSelection([]);
+                ViewModel.Inspector.SetLinkSelection([]);
                 GraphCanvas.Viewer.ImportNodesFromDocument(cache, document, origin, applySolverSettings: true);
                 GraphCanvas.RequestRedraw();
             } catch (Exception exception) {
@@ -1614,6 +1624,7 @@ namespace Foreman.Mac {
             //unconditional-close-on-major-UI-change precedent.
             GraphCanvas.ClosePanels();
             ViewModel.Inspector.SetSelection([]);
+            ViewModel.Inspector.SetLinkSelection([]);
 
             if (settingsWindow is { } existing) {
                 if (selectPresetsPane)

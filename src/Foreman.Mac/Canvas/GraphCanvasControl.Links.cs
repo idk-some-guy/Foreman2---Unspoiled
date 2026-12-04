@@ -60,6 +60,25 @@ namespace Foreman.Mac.Canvas {
         }
 
         internal event EventHandler<LinkElement>? LinkInspectorRequested;
+        internal event EventHandler<LinkElement>? LinkInspectorFocusRequested;
+
+        internal void ShowLink(Foreman.Graph.LinkId id) {
+            if (!Viewer.LinkElementDictionary.TryGetValue(id, out LinkElement? link))
+                return;
+            Viewer.SelectLink(link, additive: false);
+            PanIntoView(link.CalculatedBounds, FindPanMargin);
+            linkToRestore = link;
+            linkOwnerToRestore = null;
+            RequestRedraw();
+        }
+
+        internal void InvokeLink(LinkElement link) {
+            if (!Viewer.SelectedLinks.Contains(link))
+                Viewer.SelectLink(link, additive: false);
+            linkToRestore = link;
+            linkOwnerToRestore = linkOwner;
+            LinkInspectorFocusRequested?.Invoke(this, link);
+        }
 
         private void RequestLinkInspector(LinkElement link) {
             if (!Viewer.SelectedLinks.Contains(link))

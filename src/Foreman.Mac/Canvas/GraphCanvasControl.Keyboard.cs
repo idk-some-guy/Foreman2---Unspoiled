@@ -16,6 +16,8 @@ namespace Foreman.Mac.Canvas {
     public sealed partial class GraphCanvasControl {
         public BaseNodeElement? FocusedNode { get; private set; }
         public LinkElement? FocusedLink { get; private set; }
+        private LinkElement? linkToRestore;
+        private BaseNodeElement? linkOwnerToRestore;
 
         internal event EventHandler<string>? Announced;
         internal event EventHandler<BaseNodeElement>? InspectorRequested;
@@ -90,6 +92,7 @@ namespace Foreman.Mac.Canvas {
         }
 
         internal void FocusNode(BaseNodeElement node, bool showRing = true) {
+            linkToRestore = null;
             ClearFocusMarks();
             FocusedNode = node;
             linkOwner = null;
@@ -136,6 +139,11 @@ namespace Foreman.Mac.Canvas {
             base.OnGotFocus(e);
             if (!ReferenceEquals(e.Source, this) || e.NavigationMethod is not (NavigationMethod.Tab or NavigationMethod.Directional) || NodeElements.Count == 0)
                 return;
+            if (linkToRestore is LinkElement restore && LinkElements.Contains(restore) && (linkOwnerToRestore ?? restore.SupplierElement) is BaseNodeElement restoreOwner && NodeElements.Contains(restoreOwner)) {
+                linkToRestore = null;
+                FocusLink(restore, restoreOwner);
+                return;
+            }
             BaseNodeElement node = ValidFocusedNode() ?? CanvasTraversal.ReadingOrder(NodeElements)[0];
             FocusNode(node);
             PanIntoView(CanvasTraversal.WorldBounds(node), FindPanMargin);
@@ -240,6 +248,10 @@ namespace Foreman.Mac.Canvas {
         }
 
         private bool InvokeFocusedNode() {
+            if (FocusedLink is LinkElement link) {
+                InvokeLink(link);
+                return true;
+            }
             if (Anchor() is not BaseNodeElement node)
                 return false;
             InvokeNode(node);

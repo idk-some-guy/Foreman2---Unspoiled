@@ -1,8 +1,62 @@
+using Foreman.Graph;
 using Foreman.Mac.ViewModels;
+using Foreman.Models;
+using System.Collections.Generic;
+using System.Drawing;
 using Xunit;
 
 namespace Foreman.Mac.UiTests.Inspector {
     public class InspectorViewModelTests {
+        private sealed class FakeLink(int value) : INodeLinkViewModel {
+            public LinkId Id { get; } = new(value, 1);
+            public NodeId SupplierId => default;
+            public NodeId ConsumerId => default;
+            public ItemQualityPair Item => default;
+            public double Throughput => 0;
+            public NodeDirection SupplierDirection => NodeDirection.Up;
+            public NodeDirection ConsumerDirection => NodeDirection.Up;
+            public bool IsValid => true;
+            public LinkRouting Routing => LinkRouting.Rounded;
+            public IReadOnlyList<Point> Waypoints => [];
+        }
+
+        [Fact]
+        public void SingleLink_SelectsLinkSegmentAndShows() {
+            var vm = new InspectorViewModel();
+            var link = new FakeLink(1);
+            vm.SetLinkSelection([link]);
+            Assert.Same(link, vm.Link);
+            Assert.True(vm.HasLink);
+            Assert.False(vm.HasNode);
+            Assert.Equal(InspectorSegment.Link, vm.Segment);
+            Assert.True(vm.IsVisible);
+            Assert.False(vm.ShowsEmpty);
+            Assert.False(vm.ShowsSeveralLinks);
+            vm.SetLinkSelection([]);
+            Assert.False(vm.IsVisible);
+            Assert.True(vm.ShowsEmpty);
+        }
+
+        [Fact]
+        public void SeveralLinks_ShowTheCount() {
+            var vm = new InspectorViewModel();
+            vm.SetLinkSelection([new FakeLink(1), new FakeLink(2), new FakeLink(3)]);
+            Assert.Null(vm.Link);
+            Assert.True(vm.ShowsSeveralLinks);
+            Assert.Equal("3 links selected", vm.SeveralLinksText);
+            Assert.False(vm.ShowsEmpty);
+            Assert.True(vm.IsVisible);
+        }
+
+        [Fact]
+        public void LinkAndNodeTogether_KeepTheNodeSegment() {
+            var vm = new InspectorViewModel();
+            vm.SetSelection([FakeNodes.Recipe()]);
+            vm.SetLinkSelection([new FakeLink(1)]);
+            Assert.Null(vm.Link);
+            Assert.Equal(InspectorSegment.Recipe, vm.Segment);
+        }
+
         [Fact]
         public void EmptySelection_HasNoNodeAndIsHidden() {
             var vm = new InspectorViewModel();

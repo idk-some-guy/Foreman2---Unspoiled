@@ -40,6 +40,7 @@ namespace Foreman.Mac.Views.Inspector {
         private readonly SplitDivider widthDivider;
         private readonly FlowSegmentView flowSegmentView;
         private readonly RecipeSegmentView recipeSegmentView;
+        private readonly LinkSegmentView linkSegmentView;
         private InspectorViewModel? boundViewModel;
 
         public GraphViewer? Viewer { get; set; }
@@ -51,6 +52,7 @@ namespace Foreman.Mac.Views.Inspector {
         public event EventHandler<double>? WidthCommitted;
 
         public event EventHandler? OpenPresetsRequested;
+        public event EventHandler<LinkId>? ShowLinkRequested;
         public event EventHandler<IRecipeNodeViewModel>? PickAnotherRecipeRequested;
 
         public event EventHandler<ProductionGraph.RateUnit>? RateUnitChanged;
@@ -86,6 +88,10 @@ namespace Foreman.Mac.Views.Inspector {
                 FocusFirstControl();
             };
             flowSegmentView.RateUnitChanged += (_, unit) => RateUnitChanged?.Invoke(this, unit);
+            linkSegmentView = new LinkSegmentView { Name = "LinkSegment" };
+            linkSegmentView.OpenPresetsRequested += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
+            linkSegmentView.ShowLinkRequested += (_, partner) => ShowLinkRequested?.Invoke(this, partner);
+            linkSegmentView.Refreshed += (_, _) => UpdateLinkIdentity();
             var scope = new NameScope();
             scope.Register("IdentityRow", identityRow);
             scope.Register("IdentityIcon", identityIcon);
@@ -96,8 +102,10 @@ namespace Foreman.Mac.Views.Inspector {
             scope.Register("SegmentHost", segmentHost);
             scope.Register("EmptyState", emptyState);
             scope.Register("InspectorScroller", this.FindControl<Control>("InspectorScroller")!);
+            scope.Register("SeveralLinksState", this.FindControl<Control>("SeveralLinksState")!);
             scope.Register("FlowSegment", flowSegmentView);
             scope.Register("RecipeSegment", recipeSegmentView);
+            scope.Register("LinkSegment", linkSegmentView);
             NameScope.SetNameScope(this, scope);
 
             DataContextChanged += (_, _) => BindViewModel();
@@ -131,11 +139,16 @@ namespace Foreman.Mac.Views.Inspector {
         }
 
         private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e) {
-            if (e.PropertyName is nameof(InspectorViewModel.Node) or nameof(InspectorViewModel.Segment))
+            if (e.PropertyName is nameof(InspectorViewModel.Node) or nameof(InspectorViewModel.Segment) or nameof(InspectorViewModel.Link))
                 Refresh();
         }
 
         private void Refresh() {
+            if (boundViewModel?.Link is INodeLinkViewModel link) {
+                RefreshLink(link);
+                return;
+            }
+            linkSegmentView.Unbind();
             INodeViewModel? node = boundViewModel?.Node;
             if (node is null) {
                 identityIcon.Source = null;
@@ -169,6 +182,27 @@ namespace Foreman.Mac.Views.Inspector {
                 segmentHost.Content = null;
                 SetQualityMiniSelect(null);
             }
+        }
+
+        private void RefreshLink(INodeLinkViewModel link) {
+            SetQualityMiniSelect(null);
+            if (Viewer is not GraphViewer viewer) {
+                segmentHost.Content = null;
+                return;
+            }
+            linkSegmentView.Bind(link.Id, viewer);
+            segmentHost.Content = linkSegmentView;
+            UpdateLinkIdentity();
+        }
+
+        private void UpdateLinkIdentity() {
+            if (linkSegmentView.ViewModel is not LinkSegmentViewModel vm)
+                return;
+            identityIcon.Source = vm.ItemIcon is null ? null : GetOrBakeIcon(vm.ItemIcon);
+            identityName.Text = vm.Title;
+            identitySubtitle.Text = vm.Subtitle;
+            AutomationProperties.SetName(identityRow, vm.AccessibleLabel);
+            identityRow.AccessibleValue = vm.Subtitle;
         }
 
         private void UpdateIdentityText(INodeViewModel node) {
@@ -217,11 +251,15 @@ namespace Foreman.Mac.Views.Inspector {
             return first?.Focus(NavigationMethod.Tab) == true;
         }
 
+        public bool FocusLinkKind() => segmentHost.Content == linkSegmentView && linkSegmentView.FocusKind();
+
         public void RefreshSegment() {
             if (segmentHost.Content == flowSegmentView)
                 flowSegmentView.Refresh();
             else if (segmentHost.Content == recipeSegmentView)
                 recipeSegmentView.Refresh();
+            else if (segmentHost.Content == linkSegmentView)
+                linkSegmentView.Refresh();
         }
 
         private static (string Name, string Subtitle, SKBitmap? Icon) Describe(INodeViewModel node) => node switch {
