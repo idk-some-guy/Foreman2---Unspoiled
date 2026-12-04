@@ -121,7 +121,7 @@ Minimum `Info.plist` keys:
 </dict>
 </plist>
 ```
-`CFBundleExecutable` must match the actual output filename `dotnet publish` produces (`Foreman.Mac`, from the `.csproj`'s implicit assembly name — not renamed anywhere in the current project). `LSMinimumSystemVersion` of `11.0` is a reasonable floor for a modern self-contained .NET 10 + Avalonia 11 app; there's no evidence in this repo of a lower target being tested. `FactorioInstallValidator.TryValidateExecutable`'s own `Contents/Info.plist` reader (`docs/upstream-divergences.md` — `CFBundleShortVersionString` read, cited there) is unrelated: that's reading *Factorio's* Info.plist, not Foreman's own.
+`CFBundleExecutable` must match the actual output filename `dotnet publish` produces (`Foreman.Mac`, from the `.csproj`'s implicit assembly name — not renamed anywhere in the current project). `LSMinimumSystemVersion` of `11.0` is a reasonable floor for a modern self-contained .NET 11 + Avalonia 12 app; there's no evidence in this repo of a lower target being tested. `FactorioInstallValidator.TryValidateExecutable`'s own `Contents/Info.plist` reader (`docs/upstream-divergences.md` — `CFBundleShortVersionString` read, cited there) is unrelated: that's reading *Factorio's* Info.plist, not Foreman's own.
 
 ### 3c. Icon: `.icns` from upstream's original `.ico`
 
