@@ -145,7 +145,7 @@ namespace ForemanTest.Logistics {
             rig.Drain();
             Assert.AreEqual(999, rig.Link.FixedLanes);
             Assert.AreEqual(2, rig.Solves);
-            Assert.AreEqual(0, rig.Updated);
+            Assert.AreEqual(rig.Solves, rig.Updated);
         }
 
         [TestMethod]
@@ -172,7 +172,7 @@ namespace ForemanTest.Logistics {
             rig.Drain();
 
             Assert.AreEqual(solves + 1, rig.Solves);
-            Assert.AreEqual(0, rig.Updated);
+            Assert.AreEqual(rig.Solves, rig.Updated);
         }
 
         [TestMethod]
@@ -228,7 +228,7 @@ namespace ForemanTest.Logistics {
 
             Assert.AreEqual(99, rig.Recipe.GetInputLogistics(ore).FixedInserters);
             Assert.AreEqual(1, rig.Solves);
-            Assert.AreEqual(0, rig.Updated);
+            Assert.AreEqual(rig.Solves, rig.Updated);
         }
 
         [TestMethod]

@@ -202,7 +202,12 @@ namespace Foreman {
             (seededBelt, seededInserter, seededPump, seededFluid) = (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport);
         }
 
-        internal void RecomputeLogistics() => LogisticsUpdated?.Invoke(this, EventArgs.Empty);
+        public LogisticsReport Logistics { get; private set; } = LogisticsReport.Empty;
+
+        internal void RecomputeLogistics() {
+            Logistics = LogisticsReport.Compute(this);
+            LogisticsUpdated?.Invoke(this, EventArgs.Empty);
+        }
 
         internal void NotifyLogisticsChanged(bool affectsSolve, params IEnumerable<BaseNode> touched) {
             NotifyNodeMutated();
@@ -523,10 +528,14 @@ namespace Foreman {
                     ErrorLogging.LogException(ex, "OptimizeGraphNodeValues overflow");
                 }
             }
+            RecomputeLogistics();
             NodeValuesUpdated?.Invoke(this, EventArgs.Empty); //called even if no changes have been made in order to re-draw the graph (since something required a node value update - link deletion? node addition? whatever)
         }
 
-        internal void RaiseNodeValuesUpdated() => NodeValuesUpdated?.Invoke(this, EventArgs.Empty);
+        internal void RaiseNodeValuesUpdated() {
+            RecomputeLogistics();
+            NodeValuesUpdated?.Invoke(this, EventArgs.Empty);
+        }
 
         private static void LinkChangeUpdateImpactedNodeStates(NodeLink link, LinkType direction) //helper function to update all the impacted nodes after addition/removal of a given link. Basically we want to update any node connected to this link through passthrough nodes (or directly).
                 {
