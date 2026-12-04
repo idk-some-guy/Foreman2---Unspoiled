@@ -125,7 +125,7 @@ namespace Foreman.Mac.Kit.Tests.Composites {
         [AvaloniaFact]
         public void Stretched_GivesItsRowsTheRemainingHeight_BelowTheTitleAndItsGap() {
             using var fixture = new KitFixture();
-            var rows = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), VerticalAlignment = VerticalAlignment.Stretch };
+            var rows = new Grid { RowDefinitions = RowDefinitions.Parse("Auto,*"), VerticalAlignment = VerticalAlignment.Stretch };
             var fill = new Border { MinHeight = 10 };
             Grid.SetRow(fill, 1);
             rows.Children.Add(new Border { Height = 20 });

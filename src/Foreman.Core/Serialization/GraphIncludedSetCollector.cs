@@ -12,9 +12,9 @@ namespace Foreman.Serialization {
         public HashSet<string> Modules { get; } = [];
         public HashSet<string> Beacons { get; } = [];
         public HashSet<IRecipe> Recipes { get; } = [];
-        public HashSet<IRecipe> MissingRecipes { get; } = new(new RecipeNaInPrComparer());
+        public HashSet<IRecipe> MissingRecipes { get; } = [with(new RecipeNaInPrComparer())];
         public HashSet<IPlantProcess> PlantProcesses { get; } = [];
-        public HashSet<IPlantProcess> MissingPlantProcesses { get; } = new(new PlantNaInPrComparer());
+        public HashSet<IPlantProcess> MissingPlantProcesses { get; } = [with(new PlantNaInPrComparer())];
         public HashSet<KeyValuePair<string, int>> Qualities { get; } = [];
 
         public void IncludeQuality(IQuality? quality) {

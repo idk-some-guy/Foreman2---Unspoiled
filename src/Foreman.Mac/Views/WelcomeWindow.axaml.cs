@@ -104,7 +104,7 @@ namespace Foreman.Mac.Views {
                 caption.FontFeatures = FontFeatureCollection.Parse("tnum");
                 AutomationProperties.SetAccessibilityView(caption, AccessibilityView.Raw);
                 PresetCaption.SetPreset(caption, preset);
-                var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+                var row = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("*,Auto") };
                 Grid.SetColumn(caption, 1);
                 row.Children.Add(label);
                 row.Children.Add(caption);
@@ -200,7 +200,7 @@ namespace Foreman.Mac.Views {
             shortcut.Classes.Add("caption");
             shortcut.Classes.Add("tertiary");
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
+            var grid = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto") };
             Grid.SetColumn(name, 1);
             Grid.SetColumn(shortcut, 2);
             grid.Children.Add(box);

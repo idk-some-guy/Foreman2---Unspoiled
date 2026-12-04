@@ -55,7 +55,7 @@ namespace Foreman.Mac.Views.Research {
         public ResearchRecipesView(ResearchViewModel viewModel, Func<DataCache?> cache, PopoverHost popoverHost) {
             this.viewModel = viewModel;
             this.cache = cache;
-            RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto");
+            RowDefinitions = RowDefinitions.Parse("Auto,Auto,*,Auto");
             HeaderRow = new Grid { Height = 20 };
             header = new ResearchTableHeader(HeaderRow, "RecipesHeader", ["Recipe", "Productivity"], [HorizontalAlignment.Left, HorizontalAlignment.Right], 1, Render);
 
@@ -70,7 +70,7 @@ namespace Foreman.Mac.Views.Research {
             AddButton = new Button { Theme = ResearchTableKit.KitTheme("Kit.Button"), Content = "Add Recipe…", VerticalAlignment = VerticalAlignment.Center };
             AddButton.Click += (_, _) => OpenPopover(AddButton);
 
-            var controls = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 12, 0, 10), Children = { Filter, AddButton } };
+            var controls = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"), Margin = new Thickness(0, 12, 0, 10), Children = { Filter, AddButton } };
             Grid.SetColumn(AddButton, 2);
             Children.Add(controls);
 
@@ -231,7 +231,7 @@ namespace Foreman.Mac.Views.Research {
             return row;
         }
 
-        private static ColumnDefinitions Columns() => new("10,*,96,20");
+        private static ColumnDefinitions Columns() => ColumnDefinitions.Parse("10,*,96,20");
 
         private void Commit(ResearchRecipeRow row) {
             viewModel.SetRecipe(row.Name, row.Stepper.Value);

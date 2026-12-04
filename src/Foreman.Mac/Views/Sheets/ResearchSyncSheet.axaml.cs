@@ -318,7 +318,7 @@ namespace Foreman.Mac.Views.Sheets {
         private static string RecipeValue(double? value) => value is { } known ? ResearchText.Percent(known) : "none";
 
         private static Grid BuildRow(string name, ResearchChange change) {
-            var row = new Grid { Height = 24, ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+            var row = new Grid { Height = 24, ColumnDefinitions = ColumnDefinitions.Parse("*,Auto") };
             var label = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
             label.Children.Add(Text(name, "callout"));
             if (change.ReplacedEdit) {

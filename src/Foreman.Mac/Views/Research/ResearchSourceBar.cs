@@ -64,7 +64,7 @@ namespace Foreman.Mac.Views.Research {
             var column = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { nameText, metaRow, warningText, editsRow } };
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center, Children = { ChooseButton, SyncButton } };
 
-            var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), ColumnSpacing = 12 };
+            var grid = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"), ColumnSpacing = 12 };
             Grid.SetColumn(column, 1);
             Grid.SetColumn(buttons, 2);
             grid.Children.Add(box);

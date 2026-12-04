@@ -31,7 +31,7 @@ namespace Foreman.Mac.UiTests.support {
 
             TitleBarRow = new Grid {
                 Name = "TitleBarRow",
-                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
+                ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"),
                 Height = ExtendClientAreaTitleBarHeightHint,
                 ClipToBounds = true,
             };
@@ -41,7 +41,7 @@ namespace Foreman.Mac.UiTests.support {
             var canvasHost = new Border();
             Grid.SetRow(canvasHost, 1);
 
-            var root = new Grid { RowDefinitions = new RowDefinitions("Auto,*") };
+            var root = new Grid { RowDefinitions = RowDefinitions.Parse("Auto,*") };
             root.Children.Add(TitleBarRow);
             root.Children.Add(canvasHost);
             Content = root;
