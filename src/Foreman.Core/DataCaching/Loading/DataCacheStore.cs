@@ -24,7 +24,7 @@ namespace Foreman.DataCaching.Loading {
         public Dictionary<string, IAssembler> MissingAssemblers { get; } = [];
         public Dictionary<string, IModule> MissingModules { get; } = [];
         public Dictionary<string, IBeacon> MissingBeacons { get; } = [];
-        public Dictionary<RecipeShort, IRecipe> MissingRecipes { get; } = new(new RecipeShortNaInPrComparer());
+        public Dictionary<RecipeShort, IRecipe> MissingRecipes { get; } = [with(new RecipeShortNaInPrComparer())];
         public Dictionary<PlantShort, IPlantProcess> MissingPlantProcesses { get; } = [];
 
         public GroupPrototype? ExtraFormanGroup { get; set; }

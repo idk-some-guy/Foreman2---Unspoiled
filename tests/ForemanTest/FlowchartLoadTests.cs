@@ -34,7 +34,7 @@ namespace ForemanTest {
             var preset = new Preset(FlowchartSample.PresetName, true, true);
             PresetErrorPackage errors = await PresetProcessor.TestPreset(
                 preset,
-                new Dictionary<string, string>(saveDocument.IncludedMods),
+                saveDocument.IncludedMods.ToDictionary(),
                 [.. productionGraph.IncludedItems],
                 [.. productionGraph.IncludedQualities.Select(q => q.Key)],
                 [.. productionGraph.IncludedRecipes],

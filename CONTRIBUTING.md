@@ -23,7 +23,7 @@ Anything else related to Unspoiled (bugs, ideas, questions about `main`) stays h
 
 ## Building and testing
 
-Requires the .NET 10 SDK.
+Requires the .NET 11 SDK.
 
 ```
 dotnet build ForemanMac.slnx

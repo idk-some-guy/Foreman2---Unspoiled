@@ -116,7 +116,7 @@ namespace Foreman.Mac.Views.Research {
             titleText.Bind(TextBlock.FontSizeProperty, titleText.GetResourceObservable("Foreman.Type.SectionHeader.FontSize"));
             titleText.Bind(TextBlock.FontWeightProperty, titleText.GetResourceObservable("Foreman.Type.SectionHeader.FontWeight"));
             LiveBrush.Bind(titleText, TextBlock.ForegroundProperty, "Foreman.Color.TextSecondary");
-            var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 14, 0, 8), Children = { titleText } };
+            var header = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("*,Auto"), Margin = new Thickness(0, 14, 0, 8), Children = { titleText } };
             AutomationProperties.SetName(header, title);
             if (caption is not null) {
                 var captionText = new TextBlock { Theme = KitTheme("Kit.Text"), Classes = { "caption", "tertiary" }, Text = caption, VerticalAlignment = VerticalAlignment.Center };

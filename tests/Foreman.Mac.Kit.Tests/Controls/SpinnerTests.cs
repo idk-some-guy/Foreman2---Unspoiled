@@ -165,8 +165,10 @@ namespace Foreman.Mac.Kit.Tests.Controls {
 
             var group = Assert.IsType<TransformGroup>(Head(spinner).RenderTransform);
             var rotate = Assert.Single(group.Children.OfType<RotateTransform>());
-            rotate.SetCurrentValue(RotateTransform.AngleProperty, angle);
+            spinner.Classes.Set("animating", false);
             Dispatcher.UIThread.RunJobs();
+            rotate.Angle = angle;
+            AnimationClock.Settle(50);
 
             Assert.Equal(angle, rotate.Angle);
             AssertHeadStaysInsideTheSpinner(spinner);

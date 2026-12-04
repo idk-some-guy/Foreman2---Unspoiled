@@ -19,6 +19,6 @@ namespace Foreman.DataCaching.Loading {
         public List<IRecipe> MiningWithFluidRecipes { get; } = [];
 
         /// <summary>IRecipe category → entity names that can craft it (from export or entity crafting_categories).</summary>
-        public Dictionary<string, HashSet<string>> CraftingCategoryMachines { get; } = new(StringComparer.Ordinal);
+        public Dictionary<string, HashSet<string>> CraftingCategoryMachines { get; } = [with(StringComparer.Ordinal)];
     }
 }

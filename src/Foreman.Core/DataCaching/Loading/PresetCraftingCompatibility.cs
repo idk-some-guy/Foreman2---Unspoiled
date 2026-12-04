@@ -97,7 +97,7 @@ namespace Foreman.DataCaching.Loading {
 
         private static HashSet<string> GetOrCreate(Dictionary<string, HashSet<string>> map, string category) {
             if (!map.TryGetValue(category, out HashSet<string>? names)) {
-                names = new HashSet<string>(StringComparer.Ordinal);
+                names = [with(StringComparer.Ordinal)];
                 map.Add(category, names);
             }
             return names;

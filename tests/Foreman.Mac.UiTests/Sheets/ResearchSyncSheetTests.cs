@@ -453,7 +453,7 @@ namespace Foreman.Mac.UiTests.Sheets {
         [AvaloniaFact]
         public async Task SyncSheet_NoMismatch_HidesTheWarningBlock() {
             using var rig = new Rig();
-            ResearchSyncSheet sheet = rig.Sheet((_, _) => Ok(AfterInfo(new Dictionary<string, string>(rig.Cache.IncludedMods))));
+            ResearchSyncSheet sheet = rig.Sheet((_, _) => Ok(AfterInfo(rig.Cache.IncludedMods.ToDictionary())));
 
             await sheet.RunAsync().WaitAsync(Timeout);
 

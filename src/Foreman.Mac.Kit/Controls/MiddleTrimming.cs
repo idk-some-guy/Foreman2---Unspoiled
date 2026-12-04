@@ -42,8 +42,8 @@ namespace Foreman.Mac.Kit.Controls {
                 while (low < high) {
                     int keep = (low + high + 1) / 2;
                     (int head, int tail) = Split(full, keep);
-                    List<ShapedTextRun> probeHead = Take(source, 0, head, null);
-                    List<ShapedTextRun> probeTail = Take(source, full.Length - tail, full.Length, null);
+                    List<ShapedTextRun> probeHead = Take(source, 0, head);
+                    List<ShapedTextRun> probeTail = Take(source, full.Length - tail, full.Length);
                     bool fits = budget >= Advance(probeHead) + Advance(probeTail);
                     Release(probeHead, source);
                     Release(probeTail, source);
@@ -54,13 +54,10 @@ namespace Foreman.Mac.Kit.Controls {
                 }
 
                 (int headLength, int tailLength) = Split(full, low);
-                var split = new HashSet<ShapedTextRun>();
                 var runs = new List<TextRun>();
-                runs.AddRange(Take(source, 0, headLength, split));
+                runs.AddRange(Take(source, 0, headLength));
                 runs.Add(symbol);
-                runs.AddRange(Take(source, full.Length - tailLength, full.Length, split));
-                foreach (ShapedTextRun run in split)
-                    run.Dispose();
+                runs.AddRange(Take(source, full.Length - tailLength, full.Length));
                 return [.. runs];
             }
 
@@ -78,7 +75,7 @@ namespace Foreman.Mac.Kit.Controls {
                 return width;
             }
 
-            private static List<ShapedTextRun> Take(List<ShapedTextRun> source, int start, int end, HashSet<ShapedTextRun>? split) {
+            private static List<ShapedTextRun> Take(List<ShapedTextRun> source, int start, int end) {
                 var slices = new List<ShapedTextRun>();
                 int offset = 0;
                 foreach (ShapedTextRun run in source) {
@@ -106,7 +103,6 @@ namespace Foreman.Mac.Kit.Controls {
                     }
                     if (buffer is null)
                         continue;
-                    split?.Add(run);
                     slices.Add(new ShapedTextRun(buffer, run.Properties));
                 }
                 return slices;

@@ -170,10 +170,10 @@ namespace Foreman.Serialization {
             SavePath = research.SavePath,
             TicksPlayed = research.TicksPlayed,
             SyncedAtUtc = research.SyncedAtUtc?.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
-            Values = new Dictionary<string, double>(research.Values),
-            SyncedValues = new Dictionary<string, double>(research.SyncedValues),
-            RecipeProductivity = new Dictionary<string, double>(research.RecipeProductivity),
-            SyncedRecipeProductivity = new Dictionary<string, double>(research.SyncedRecipeProductivity),
+            Values = research.Values.ToDictionary(),
+            SyncedValues = research.SyncedValues.ToDictionary(),
+            RecipeProductivity = research.RecipeProductivity.ToDictionary(),
+            SyncedRecipeProductivity = research.SyncedRecipeProductivity.ToDictionary(),
             Technologies = [.. research.Technologies.Select(t => new ResearchTechnologyWire {
                 Name = t.Name,
                 Researched = t.Researched,
@@ -398,28 +398,28 @@ namespace Foreman.Serialization {
             Name = recipe.Name,
             RecipeID = recipe.RecipeID,
             isMissing = recipe.isMissing,
-            Ingredients = new Dictionary<string, double>(recipe.Ingredients),
-            Products = new Dictionary<string, double>(recipe.Products)
+            Ingredients = recipe.Ingredients.ToDictionary(),
+            Products = recipe.Products.ToDictionary()
         };
 
         private static RecipeShort ToRecipeShort(RecipeShortWire wire) => new(
             wire.Name ?? "<JSON ERROR>",
             wire.RecipeID,
             wire.isMissing,
-            new Dictionary<string, double>(wire.Ingredients ?? []),
-            new Dictionary<string, double>(wire.Products ?? []));
+            (wire.Ingredients ?? []).ToDictionary(),
+            (wire.Products ?? []).ToDictionary());
 
         private static PlantShort ToPlantShort(PlantShortWire wire) => new(
             wire.Name ?? "JSON ERROR",
             wire.PlantID,
             wire.isMissing,
-            new Dictionary<string, double>(wire.Products ?? []));
+            (wire.Products ?? []).ToDictionary());
 
         private static PlantShortWire FromPlantShort(PlantShort plant) => new() {
             Name = plant.Name,
             PlantID = plant.PlantID,
             isMissing = plant.isMissing,
-            Products = new Dictionary<string, double>(plant.Products)
+            Products = plant.Products.ToDictionary()
         };
 
         private static Dictionary<string, string> ParseModList(List<string>? entries) {

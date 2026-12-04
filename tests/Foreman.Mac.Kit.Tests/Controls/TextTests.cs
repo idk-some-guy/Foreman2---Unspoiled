@@ -245,7 +245,7 @@ namespace Foreman.Mac.Kit.Tests.Controls {
         }
 
         [AvaloniaFact]
-        public void Collapsing_DisposesTheSplitSourceRunAndKeepsTheReturnedOnes() {
+        public void Collapsing_LeavesTheSharedSourceRunIntactAndKeepsTheReturnedOnes() {
             using var fixture = new KitFixture();
             Assert.True(Application.Current!.TryGetResource("Kit.Text", null, out object? theme));
             var block = new TextBlock { Theme = Assert.IsType<ControlTheme>(theme), Text = Name };
@@ -260,9 +260,10 @@ namespace Foreman.Mac.Kit.Tests.Controls {
             TextLine collapsed = line.Collapse(MiddleTrimming.Instance.CreateCollapsingProperties(
                 new TextCollapsingCreateInfo(line.Width / 2, properties, FlowDirection.LeftToRight)));
 
+            Assert.Equal(glyphs, source.ShapedBuffer.Length);
+            line.Dispose();
             List<ShapedTextRun> kept = [.. collapsed.TextRuns.OfType<ShapedTextRun>()];
             Assert.True(glyphs > 0);
-            Assert.Equal(0, source.ShapedBuffer.Length);
             Assert.True(kept[0].ShapedBuffer.Length > 0);
             Assert.True(kept[^1].ShapedBuffer.Length > 0);
             Assert.StartsWith("Fact", kept[0].Text.ToString(), StringComparison.Ordinal);

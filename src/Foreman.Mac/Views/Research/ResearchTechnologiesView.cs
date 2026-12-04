@@ -49,7 +49,7 @@ namespace Foreman.Mac.Views.Research {
         public ResearchTechnologiesView(ResearchViewModel viewModel, Func<DataCache?> cache, AppSettings? settings, Action chooseSave) {
             this.viewModel = viewModel;
             this.cache = cache;
-            RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto");
+            RowDefinitions = RowDefinitions.Parse("Auto,Auto,*,Auto");
             HeaderRow = new Grid { Height = 20 };
             header = new ResearchTableHeader(HeaderRow, "TechnologiesHeader", ["Technology", "Levels", "State"], [HorizontalAlignment.Left, HorizontalAlignment.Right, HorizontalAlignment.Left], 0, Render);
 
@@ -73,7 +73,7 @@ namespace Foreman.Mac.Views.Research {
             };
             Filter.MoveDownRequested += (_, _) => FocusFirstRow();
 
-            var controls = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 12, 0, 10), Children = { StateFilter, Filter } };
+            var controls = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"), Margin = new Thickness(0, 12, 0, 10), Children = { StateFilter, Filter } };
             Grid.SetColumn(Filter, 2);
             Children.Add(controls);
 
@@ -178,7 +178,7 @@ namespace Foreman.Mac.Views.Research {
             return row;
         }
 
-        private static ColumnDefinitions Columns() => new("*,90,130");
+        private static ColumnDefinitions Columns() => ColumnDefinitions.Parse("*,90,130");
 
         private static string LevelsOf(ResearchTechnology technology) {
             if (!technology.IsLeveled)

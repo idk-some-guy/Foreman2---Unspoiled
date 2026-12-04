@@ -28,6 +28,6 @@ namespace Foreman.Serialization {
             JsonSerializer.SerializeToNode(data, GraphSaveJsonOptions.Get(writeIndented: false));
 
         public static JsonArray SerializeToArray(IEnumerable<AnnotationSaveData> annotations) =>
-            new([.. annotations.Select(SerializeToNode).OfType<JsonNode>()]);
+            [.. annotations.Select(SerializeToNode).OfType<JsonNode>()];
     }
 }
