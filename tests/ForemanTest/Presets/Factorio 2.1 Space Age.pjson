@@ -3,7 +3,7 @@
     0,
     0
   ],
-  "foreman_export_version": 1,
+  "foreman_export_version": 2,
   "mods": [
     {
       "name": "core",
@@ -54980,6 +54980,203 @@
       "fuel_effectivity": 1,
       "pollution": {},
       "localised_name": "Character"
+    }
+  ],
+  "logistics": [
+    {
+      "name": "transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "turbo-transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.125
+    },
+    {
+      "name": "underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "turbo-underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.125
+    },
+    {
+      "name": "splitter",
+      "type": "splitter",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-splitter",
+      "type": "splitter",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-splitter",
+      "type": "splitter",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "turbo-splitter",
+      "type": "splitter",
+      "belt_speed": 0.125
+    },
+    {
+      "name": "burner-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.013000000000000000444089209850062616169452667236328125,
+      "extension_speed": 0.03500000000000000444089209850062616169452667236328125,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "inserter",
+      "type": "inserter",
+      "rotation_speed": 0.0140000000000000017763568394002504646778106689453125,
+      "extension_speed": 0.03500000000000000444089209850062616169452667236328125,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "long-handed-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.02,
+      "extension_speed": 0.05,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -2
+      ],
+      "drop_position": [
+        0,
+        2.20000000000000017763568394002504646778106689453125
+      ]
+    },
+    {
+      "name": "fast-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.04,
+      "extension_speed": 0.1,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "bulk-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.04,
+      "extension_speed": 0.1,
+      "stack_size_bonus": 0,
+      "bulk": true,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "stack-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.04,
+      "extension_speed": 0.1,
+      "stack_size_bonus": 4,
+      "bulk": true,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 4,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "pump",
+      "type": "pump",
+      "pumping_speed": 20
+    },
+    {
+      "name": "cargo-wagon",
+      "type": "cargo-wagon",
+      "inventory_size": 40
+    },
+    {
+      "name": "fluid-wagon",
+      "type": "fluid-wagon",
+      "capacity": 50000
+    },
+    {
+      "name": "logistic-robot",
+      "type": "logistic-robot",
+      "max_payload_size": 1,
+      "speed": 0.05
+    },
+    {
+      "name": "construction-robot",
+      "type": "construction-robot",
+      "max_payload_size": 1,
+      "speed": 0.06
     }
   ],
   "resources": [

@@ -1,9 +1,9 @@
 {
-  "foreman_export_version": 1,
   "difficulty": [
     0,
     0
   ],
+  "foreman_export_version": 2,
   "mods": [
     {
       "name": "core",
@@ -14,6 +14,7 @@
       "version": "2.0.76"
     }
   ],
+  "game_version": "2.0.76",
   "technologies": [
     {
       "name": "advanced-circuit",
@@ -6796,6 +6797,10 @@
       "icon_alt_name": "icon.i.wooden-chest",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[items]-a[wooden-chest]",
       "subgroup": "storage",
@@ -6831,6 +6836,10 @@
       "icon_alt_name": "icon.i.iron-chest",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[items]-b[iron-chest]",
       "subgroup": "storage",
@@ -6866,6 +6875,10 @@
       "icon_alt_name": "icon.i.steel-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[items]-c[steel-chest]",
       "subgroup": "storage",
@@ -6901,6 +6914,10 @@
       "icon_alt_name": "icon.i.storage-tank",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "b[fluid]-a[storage-tank]",
       "subgroup": "storage",
@@ -6941,6 +6958,10 @@
       "icon_alt_name": "icon.i.transport-belt",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[transport-belt]-a[transport-belt]",
       "subgroup": "belt",
@@ -6981,6 +7002,10 @@
       "icon_alt_name": "icon.i.fast-transport-belt",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[transport-belt]-b[fast-transport-belt]",
       "subgroup": "belt",
@@ -7021,6 +7046,10 @@
       "icon_alt_name": "icon.i.express-transport-belt",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.5,
       "order": "a[transport-belt]-c[express-transport-belt]",
       "subgroup": "belt",
@@ -7066,6 +7095,10 @@
       "icon_alt_name": "icon.i.underground-belt",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "b[underground-belt]-a[underground-belt]",
       "subgroup": "belt",
@@ -7106,6 +7139,10 @@
       "icon_alt_name": "icon.i.fast-underground-belt",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "b[underground-belt]-b[fast-underground-belt]",
       "subgroup": "belt",
@@ -7146,6 +7183,10 @@
       "icon_alt_name": "icon.i.express-underground-belt",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 2,
       "order": "b[underground-belt]-c[express-underground-belt]",
       "subgroup": "belt",
@@ -7191,6 +7232,10 @@
       "icon_alt_name": "icon.i.splitter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "c[splitter]-a[splitter]",
       "subgroup": "belt",
@@ -7236,6 +7281,10 @@
       "icon_alt_name": "icon.i.fast-splitter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "c[splitter]-b[fast-splitter]",
       "subgroup": "belt",
@@ -7281,6 +7330,10 @@
       "icon_alt_name": "icon.i.express-splitter",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 2,
       "order": "c[splitter]-c[express-splitter]",
       "subgroup": "belt",
@@ -7331,11 +7384,16 @@
       "icon_alt_name": "icon.i.loader",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "d[loader]-a[basic-loader]",
       "subgroup": "belt",
       "maximum_productivity": 3,
       "hide_from_player_crafting": false,
+      "hidden": true,
       "allowed_effects": {
         "consumption": true,
         "speed": true,
@@ -7386,11 +7444,16 @@
       "icon_alt_name": "icon.i.fast-loader",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "d[loader]-b[fast-loader]",
       "subgroup": "belt",
       "maximum_productivity": 3,
       "hide_from_player_crafting": false,
+      "hidden": true,
       "allowed_effects": {
         "consumption": true,
         "speed": true,
@@ -7426,11 +7489,16 @@
       "icon_alt_name": "icon.i.express-loader",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "d[loader]-c[express-loader]",
       "subgroup": "belt",
       "maximum_productivity": 3,
       "hide_from_player_crafting": false,
+      "hidden": true,
       "allowed_effects": {
         "consumption": true,
         "speed": true,
@@ -7466,6 +7534,10 @@
       "icon_alt_name": "icon.i.burner-inserter",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[burner-inserter]",
       "subgroup": "inserter",
@@ -7506,6 +7578,10 @@
       "icon_alt_name": "icon.i.inserter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[inserter]",
       "subgroup": "inserter",
@@ -7551,6 +7627,10 @@
       "icon_alt_name": "icon.i.long-handed-inserter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[long-handed-inserter]",
       "subgroup": "inserter",
@@ -7596,6 +7676,10 @@
       "icon_alt_name": "icon.i.fast-inserter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "d[fast-inserter]",
       "subgroup": "inserter",
@@ -7641,6 +7725,10 @@
       "icon_alt_name": "icon.i.bulk-inserter",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "f[bulk-inserter]",
       "subgroup": "inserter",
@@ -7691,6 +7779,10 @@
       "icon_alt_name": "icon.i.small-electric-pole",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[energy]-a[small-electric-pole]",
       "subgroup": "energy-pipe-distribution",
@@ -7731,6 +7823,10 @@
       "icon_alt_name": "icon.i.medium-electric-pole",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[energy]-b[medium-electric-pole]",
       "subgroup": "energy-pipe-distribution",
@@ -7776,6 +7872,10 @@
       "icon_alt_name": "icon.i.big-electric-pole",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[energy]-c[big-electric-pole]",
       "subgroup": "energy-pipe-distribution",
@@ -7821,6 +7921,10 @@
       "icon_alt_name": "icon.i.substation",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[energy]-d[substation]",
       "subgroup": "energy-pipe-distribution",
@@ -7866,6 +7970,10 @@
       "icon_alt_name": "icon.i.pipe",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[pipe]-a[pipe]",
       "subgroup": "energy-pipe-distribution",
@@ -7901,6 +8009,10 @@
       "icon_alt_name": "icon.i.pipe-to-ground",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[pipe]-b[pipe-to-ground]",
       "subgroup": "energy-pipe-distribution",
@@ -7941,6 +8053,10 @@
       "icon_alt_name": "icon.i.pump",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "b[pipe]-c[pump]",
       "subgroup": "energy-pipe-distribution",
@@ -7986,6 +8102,10 @@
       "icon_alt_name": "icon.i.rail",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[rail]-a[rail]",
       "subgroup": "train-transport",
@@ -8031,6 +8151,10 @@
       "icon_alt_name": "icon.i.train-stop",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[train-automation]-a[train-stop]",
       "subgroup": "train-transport",
@@ -8081,6 +8205,10 @@
       "icon_alt_name": "icon.i.rail-signal",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[train-automation]-b[rail-signal]",
       "subgroup": "train-transport",
@@ -8121,6 +8249,10 @@
       "icon_alt_name": "icon.i.rail-chain-signal",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[train-automation]-c[rail-chain-signal]",
       "subgroup": "train-transport",
@@ -8161,6 +8293,10 @@
       "icon_alt_name": "icon.i.locomotive",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 4,
       "order": "c[rolling-stock]-a[locomotive]",
       "subgroup": "train-transport",
@@ -8206,6 +8342,10 @@
       "icon_alt_name": "icon.i.cargo-wagon",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "c[rolling-stock]-b[cargo-wagon]",
       "subgroup": "train-transport",
@@ -8251,6 +8391,10 @@
       "icon_alt_name": "icon.i.fluid-wagon",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1.5,
       "order": "c[rolling-stock]-c[fluid-wagon]",
       "subgroup": "train-transport",
@@ -8301,6 +8445,10 @@
       "icon_alt_name": "icon.i.artillery-wagon",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 4,
       "order": "c[rolling-stock]-d[artillery-wagon]",
       "subgroup": "train-transport",
@@ -8356,6 +8504,10 @@
       "icon_alt_name": "icon.i.car",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "b[personal-transport]-a[car]",
       "subgroup": "transport",
@@ -8401,6 +8553,10 @@
       "icon_alt_name": "icon.i.tank",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "b[personal-transport]-b[tank]",
       "subgroup": "transport",
@@ -8451,6 +8607,10 @@
       "icon_alt_name": "icon.i.spidertron",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[personal-transport]-c[spidertron]-a[spider]",
       "subgroup": "transport",
@@ -8521,6 +8681,10 @@
       "icon_alt_name": "icon.i.logistic-robot",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[robot]-a[logistic-robot]",
       "subgroup": "logistic-network",
@@ -8561,6 +8725,10 @@
       "icon_alt_name": "icon.i.construction-robot",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[robot]-b[construction-robot]",
       "subgroup": "logistic-network",
@@ -8601,6 +8769,10 @@
       "icon_alt_name": "icon.i.active-provider-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[storage]-c[active-provider-chest]",
       "subgroup": "logistic-network",
@@ -8646,6 +8818,10 @@
       "icon_alt_name": "icon.i.passive-provider-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[storage]-c[passive-provider-chest]",
       "subgroup": "logistic-network",
@@ -8691,6 +8867,10 @@
       "icon_alt_name": "icon.i.storage-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[storage]-c[storage-chest]",
       "subgroup": "logistic-network",
@@ -8736,6 +8916,10 @@
       "icon_alt_name": "icon.i.buffer-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[storage]-d[buffer-chest]",
       "subgroup": "logistic-network",
@@ -8781,6 +8965,10 @@
       "icon_alt_name": "icon.i.requester-chest",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[storage]-e[requester-chest]",
       "subgroup": "logistic-network",
@@ -8826,6 +9014,10 @@
       "icon_alt_name": "icon.i.roboport",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "c[signal]-a[roboport]",
       "subgroup": "logistic-network",
@@ -8871,6 +9063,10 @@
       "icon_alt_name": "icon.i.small-lamp",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[light]-a[small-lamp]",
       "subgroup": "circuit-network",
@@ -8916,6 +9112,10 @@
       "icon_alt_name": "icon.i.arithmetic-combinator",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[combinators]-a[arithmetic-combinator]",
       "subgroup": "circuit-network",
@@ -8956,6 +9156,10 @@
       "icon_alt_name": "icon.i.decider-combinator",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[combinators]-b[decider-combinator]",
       "subgroup": "circuit-network",
@@ -8996,6 +9200,10 @@
       "icon_alt_name": "icon.i.selector-combinator",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[combinators]-c[selector-combinator]",
       "subgroup": "circuit-network",
@@ -9036,6 +9244,10 @@
       "icon_alt_name": "icon.i.constant-combinator",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[combinators]-d[constant-combinator]",
       "subgroup": "circuit-network",
@@ -9076,6 +9288,10 @@
       "icon_alt_name": "icon.i.power-switch",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "d[other]-a[power-switch]",
       "subgroup": "circuit-network",
@@ -9121,6 +9337,10 @@
       "icon_alt_name": "icon.i.programmable-speaker",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "d[other]-b[programmable-speaker]",
       "subgroup": "circuit-network",
@@ -9171,6 +9391,10 @@
       "icon_alt_name": "icon.i.display-panel",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "s[display-panel]",
       "subgroup": "circuit-network",
@@ -9211,6 +9435,10 @@
       "icon_alt_name": "icon.i.stone-brick",
       "enabled": true,
       "category": "smelting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "smelting"
+      ],
       "energy": 3.20000000000000017763568394002504646778106689453125,
       "order": "a[stone-brick]",
       "subgroup": "terrain",
@@ -9246,6 +9474,10 @@
       "icon_alt_name": "icon.i.concrete",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 10,
       "order": "b[concrete]-a[plain]",
       "subgroup": "terrain",
@@ -9291,6 +9523,10 @@
       "icon_alt_name": "icon.i.hazard-concrete",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.25,
       "order": "b[concrete]-b[hazard]",
       "subgroup": "terrain",
@@ -9326,6 +9562,10 @@
       "icon_alt_name": "icon.i.refined-concrete",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 15,
       "order": "b[concrete]-c[refined]",
       "subgroup": "terrain",
@@ -9376,6 +9616,10 @@
       "icon_alt_name": "icon.i.refined-hazard-concrete",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.25,
       "order": "b[concrete]-d[refined-hazard]",
       "subgroup": "terrain",
@@ -9411,6 +9655,10 @@
       "icon_alt_name": "icon.i.landfill",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[landfill]-a[dirt]",
       "subgroup": "terrain",
@@ -9446,6 +9694,10 @@
       "icon_alt_name": "icon.i.cliff-explosives",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[cliff-explosives]",
       "subgroup": "terrain",
@@ -9491,6 +9743,10 @@
       "icon_alt_name": "icon.i.repair-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[repair]-a[repair-pack]",
       "subgroup": "tool",
@@ -9531,6 +9787,10 @@
       "icon_alt_name": "icon.i.boiler",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[steam-power]-a[boiler]",
       "subgroup": "energy",
@@ -9571,6 +9831,10 @@
       "icon_alt_name": "icon.i.steam-engine",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[steam-power]-b[steam-engine]",
       "subgroup": "energy",
@@ -9616,6 +9880,10 @@
       "icon_alt_name": "icon.i.solar-panel",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "d[solar-panel]-a[solar-panel]",
       "subgroup": "energy",
@@ -9661,6 +9929,10 @@
       "icon_alt_name": "icon.i.accumulator",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "e[accumulator]-a[accumulator]",
       "subgroup": "energy",
@@ -9701,6 +9973,10 @@
       "icon_alt_name": "icon.i.nuclear-reactor",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "f[nuclear-energy]-a[reactor]",
       "subgroup": "energy",
@@ -9751,6 +10027,10 @@
       "icon_alt_name": "icon.i.heat-pipe",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "f[nuclear-energy]-b[heat-pipe]",
       "subgroup": "energy",
@@ -9791,6 +10071,10 @@
       "icon_alt_name": "icon.i.heat-exchanger",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "f[nuclear-energy]-c[heat-exchanger]",
       "subgroup": "energy",
@@ -9836,6 +10120,10 @@
       "icon_alt_name": "icon.i.steam-turbine",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "f[nuclear-energy]-d[steam-turbine]",
       "subgroup": "energy",
@@ -9881,6 +10169,10 @@
       "icon_alt_name": "icon.i.burner-mining-drill",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "a[items]-a[burner-mining-drill]",
       "subgroup": "extraction-machine",
@@ -9926,6 +10218,10 @@
       "icon_alt_name": "icon.i.electric-mining-drill",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "a[items]-b[electric-mining-drill]",
       "subgroup": "extraction-machine",
@@ -9971,6 +10267,10 @@
       "icon_alt_name": "icon.i.offshore-pump",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[fluids]-a[offshore-pump]",
       "subgroup": "extraction-machine",
@@ -10011,6 +10311,10 @@
       "icon_alt_name": "icon.i.pumpjack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "b[fluids]-b[pumpjack]",
       "subgroup": "extraction-machine",
@@ -10061,6 +10365,10 @@
       "icon_alt_name": "icon.i.stone-furnace",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[stone-furnace]",
       "subgroup": "smelting-machine",
@@ -10096,6 +10404,10 @@
       "icon_alt_name": "icon.i.steel-furnace",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "b[steel-furnace]",
       "subgroup": "smelting-machine",
@@ -10136,6 +10448,10 @@
       "icon_alt_name": "icon.i.electric-furnace",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "c[electric-furnace]",
       "subgroup": "smelting-machine",
@@ -10181,6 +10497,10 @@
       "icon_alt_name": "icon.i.assembling-machine-1",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[assembling-machine-1]",
       "subgroup": "production-machine",
@@ -10226,6 +10546,10 @@
       "icon_alt_name": "icon.i.assembling-machine-2",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[assembling-machine-2]",
       "subgroup": "production-machine",
@@ -10276,6 +10600,10 @@
       "icon_alt_name": "icon.i.assembling-machine-3",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "c[assembling-machine-3]",
       "subgroup": "production-machine",
@@ -10316,6 +10644,10 @@
       "icon_alt_name": "icon.i.oil-refinery",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[refinery]",
       "subgroup": "production-machine",
@@ -10371,6 +10703,10 @@
       "icon_alt_name": "icon.i.chemical-plant",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "e[chemical-plant]",
       "subgroup": "production-machine",
@@ -10421,6 +10757,10 @@
       "icon_alt_name": "icon.i.centrifuge",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 4,
       "order": "f[centrifuge]",
       "subgroup": "production-machine",
@@ -10471,6 +10811,10 @@
       "icon_alt_name": "icon.i.lab",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 2,
       "order": "z[lab]",
       "subgroup": "production-machine",
@@ -10516,6 +10860,10 @@
       "icon_alt_name": "icon.i.beacon",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "a[beacon]",
       "subgroup": "module",
@@ -10566,6 +10914,10 @@
       "icon_alt_name": "icon.i.speed-module",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "a[speed]-a[speed-module-1]",
       "subgroup": "module",
@@ -10606,6 +10958,10 @@
       "icon_alt_name": "icon.i.speed-module-2",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 30,
       "order": "a[speed]-b[speed-module-2]",
       "subgroup": "module",
@@ -10651,6 +11007,10 @@
       "icon_alt_name": "icon.i.speed-module-3",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 60,
       "order": "a[speed]-c[speed-module-3]",
       "subgroup": "module",
@@ -10696,6 +11056,10 @@
       "icon_alt_name": "icon.i.efficiency-module",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "c[efficiency]-a[efficiency-module-1]",
       "subgroup": "module",
@@ -10736,6 +11100,10 @@
       "icon_alt_name": "icon.i.efficiency-module-2",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 30,
       "order": "c[efficiency]-b[efficiency-module-2]",
       "subgroup": "module",
@@ -10781,6 +11149,10 @@
       "icon_alt_name": "icon.i.efficiency-module-3",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 60,
       "order": "c[efficiency]-c[efficiency-module-3]",
       "subgroup": "module",
@@ -10826,6 +11198,10 @@
       "icon_alt_name": "icon.i.productivity-module",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "c[productivity]-a[productivity-module-1]",
       "subgroup": "module",
@@ -10866,6 +11242,10 @@
       "icon_alt_name": "icon.i.productivity-module-2",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 30,
       "order": "c[productivity]-b[productivity-module-2]",
       "subgroup": "module",
@@ -10911,6 +11291,10 @@
       "icon_alt_name": "icon.i.productivity-module-3",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 60,
       "order": "c[productivity]-c[productivity-module-3]",
       "subgroup": "module",
@@ -10956,6 +11340,10 @@
       "icon_alt_name": "icon.i.rocket-silo",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 30,
       "order": "a[rocket-silo]",
       "subgroup": "space-related",
@@ -11011,6 +11399,10 @@
       "icon_alt_name": "icon.i.cargo-landing-pad",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 30,
       "order": "c[cargo-landing-pad]",
       "subgroup": "space-related",
@@ -11056,6 +11448,10 @@
       "icon_alt_name": "icon.i.satellite",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "d[rocket-parts]-e[satellite]",
       "subgroup": "space-related",
@@ -11116,6 +11512,10 @@
       "icon_alt_name": "icon.i.petroleum-gas",
       "enabled": false,
       "category": "oil-processing",
+      "additional_categories": {},
+      "crafting_categories": [
+        "oil-processing"
+      ],
       "energy": 5,
       "order": "a[oil-processing]-a[basic-oil-processing]",
       "subgroup": "fluid-recipes",
@@ -11151,6 +11551,10 @@
       "icon_alt_name": "icon.i.heavy-oil",
       "enabled": false,
       "category": "oil-processing",
+      "additional_categories": {},
+      "crafting_categories": [
+        "oil-processing"
+      ],
       "energy": 5,
       "order": "a[oil-processing]-b[advanced-oil-processing]",
       "subgroup": "fluid-recipes",
@@ -11203,6 +11607,10 @@
       "icon_alt_name": "icon.i.heavy-oil",
       "enabled": false,
       "category": "oil-processing",
+      "additional_categories": {},
+      "crafting_categories": [
+        "oil-processing"
+      ],
       "energy": 5,
       "order": "a[oil-processing]-c[coal-liquefaction]",
       "subgroup": "fluid-recipes",
@@ -11260,6 +11668,10 @@
       "icon_alt_name": "icon.i.light-oil",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 2,
       "order": "b[fluid-chemistry]-a[heavy-oil-cracking]",
       "subgroup": "fluid-recipes",
@@ -11300,6 +11712,10 @@
       "icon_alt_name": "icon.i.petroleum-gas",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 2,
       "order": "b[fluid-chemistry]-b[light-oil-cracking]",
       "subgroup": "fluid-recipes",
@@ -11340,6 +11756,10 @@
       "icon_alt_name": "icon.i.solid-fuel",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "b[fluid-chemistry]-c[solid-fuel-from-petroleum-gas]",
       "subgroup": "fluid-recipes",
@@ -11375,6 +11795,10 @@
       "icon_alt_name": "icon.i.solid-fuel",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "b[fluid-chemistry]-d[solid-fuel-from-light-oil]",
       "subgroup": "fluid-recipes",
@@ -11410,6 +11834,10 @@
       "icon_alt_name": "icon.i.solid-fuel",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "b[fluid-chemistry]-e[solid-fuel-from-heavy-oil]",
       "subgroup": "fluid-recipes",
@@ -11445,6 +11873,10 @@
       "icon_alt_name": "icon.i.lubricant",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "c[oil-products]-a[lubricant]",
       "subgroup": "fluid-recipes",
@@ -11480,6 +11912,10 @@
       "icon_alt_name": "icon.i.sulfuric-acid",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "c[oil-products]-b[sulfuric-acid]",
       "subgroup": "fluid-recipes",
@@ -11525,6 +11961,10 @@
       "icon_alt_name": "icon.i.iron-plate",
       "enabled": true,
       "category": "smelting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "smelting"
+      ],
       "energy": 3.20000000000000017763568394002504646778106689453125,
       "order": "a[smelting]-a[iron-plate]",
       "subgroup": "raw-material",
@@ -11560,6 +12000,10 @@
       "icon_alt_name": "icon.i.copper-plate",
       "enabled": true,
       "category": "smelting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "smelting"
+      ],
       "energy": 3.20000000000000017763568394002504646778106689453125,
       "order": "a[smelting]-b[copper-plate]",
       "subgroup": "raw-material",
@@ -11595,6 +12039,10 @@
       "icon_alt_name": "icon.i.steel-plate",
       "enabled": false,
       "category": "smelting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "smelting"
+      ],
       "energy": 16,
       "order": "a[smelting]-c[steel-plate]",
       "subgroup": "raw-material",
@@ -11630,6 +12078,10 @@
       "icon_alt_name": "icon.i.plastic-bar",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "b[chemistry]-b[plastic-bar]",
       "subgroup": "raw-material",
@@ -11670,6 +12122,10 @@
       "icon_alt_name": "icon.i.sulfur",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 1,
       "order": "b[chemistry]-c[sulfur]",
       "subgroup": "raw-material",
@@ -11710,6 +12166,10 @@
       "icon_alt_name": "icon.i.battery",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 4,
       "order": "b[chemistry]-d[battery]",
       "subgroup": "raw-material",
@@ -11755,6 +12215,10 @@
       "icon_alt_name": "icon.i.explosives",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 4,
       "order": "b[chemistry]-e[explosives]",
       "subgroup": "raw-material",
@@ -11800,6 +12264,10 @@
       "icon_alt_name": "icon.i.water-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-a[water]-a[water]",
       "subgroup": "fill-barrel",
@@ -11840,6 +12308,10 @@
       "icon_alt_name": "icon.i.crude-oil-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-a[crude-oil]",
       "subgroup": "fill-barrel",
@@ -11880,6 +12352,10 @@
       "icon_alt_name": "icon.i.petroleum-gas-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-b[petroleum-gas]",
       "subgroup": "fill-barrel",
@@ -11920,6 +12396,10 @@
       "icon_alt_name": "icon.i.light-oil-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-c[light-oil]",
       "subgroup": "fill-barrel",
@@ -11960,6 +12440,10 @@
       "icon_alt_name": "icon.i.heavy-oil-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-d[heavy-oil]",
       "subgroup": "fill-barrel",
@@ -12000,6 +12484,10 @@
       "icon_alt_name": "icon.i.lubricant-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-e[lubricant]",
       "subgroup": "fill-barrel",
@@ -12040,6 +12528,10 @@
       "icon_alt_name": "icon.i.sulfuric-acid-barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-f[sulfuric-acid]",
       "subgroup": "fill-barrel",
@@ -12080,6 +12572,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-a[water]-a[water]",
       "subgroup": "empty-barrel",
@@ -12121,6 +12617,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-a[crude-oil]",
       "subgroup": "empty-barrel",
@@ -12162,6 +12662,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-b[petroleum-gas]",
       "subgroup": "empty-barrel",
@@ -12203,6 +12707,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-c[light-oil]",
       "subgroup": "empty-barrel",
@@ -12244,6 +12752,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-d[heavy-oil]",
       "subgroup": "empty-barrel",
@@ -12285,6 +12797,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-e[lubricant]",
       "subgroup": "empty-barrel",
@@ -12326,6 +12842,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 0.2,
       "order": "a[fluid]-b[oil]-f[sulfuric-acid]",
       "subgroup": "empty-barrel",
@@ -12367,6 +12887,10 @@
       "icon_alt_name": "icon.i.iron-gear-wheel",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[basic-intermediates]-a[iron-gear-wheel]",
       "subgroup": "intermediate-product",
@@ -12402,6 +12926,10 @@
       "icon_alt_name": "icon.i.iron-stick",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[basic-intermediates]-b[iron-stick]",
       "subgroup": "intermediate-product",
@@ -12437,6 +12965,10 @@
       "icon_alt_name": "icon.i.copper-cable",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[basic-intermediates]-c[copper-cable]",
       "subgroup": "intermediate-product",
@@ -12472,6 +13004,10 @@
       "icon_alt_name": "icon.i.barrel",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "a[basic-intermediates]-d[empty-barrel]",
       "subgroup": "intermediate-product",
@@ -12507,6 +13043,10 @@
       "icon_alt_name": "icon.i.electronic-circuit",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "b[circuits]-a[electronic-circuit]",
       "subgroup": "intermediate-product",
@@ -12547,6 +13087,10 @@
       "icon_alt_name": "icon.i.advanced-circuit",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 6,
       "order": "b[circuits]-b[advanced-circuit]",
       "subgroup": "intermediate-product",
@@ -12592,6 +13136,10 @@
       "icon_alt_name": "icon.i.processing-unit",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 10,
       "order": "b[circuits]-c[processing-unit]",
       "subgroup": "intermediate-product",
@@ -12637,6 +13185,10 @@
       "icon_alt_name": "icon.i.engine-unit",
       "enabled": false,
       "category": "advanced-crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "advanced-crafting"
+      ],
       "energy": 10,
       "order": "c[advanced-intermediates]-a[engine-unit]",
       "subgroup": "intermediate-product",
@@ -12682,6 +13234,10 @@
       "icon_alt_name": "icon.i.electric-engine-unit",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 10,
       "order": "c[advanced-intermediates]-b[electric-engine-unit]",
       "subgroup": "intermediate-product",
@@ -12727,6 +13283,10 @@
       "icon_alt_name": "icon.i.flying-robot-frame",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 20,
       "order": "c[advanced-intermediates]-c[flying-robot-frame]",
       "subgroup": "intermediate-product",
@@ -12777,6 +13337,10 @@
       "icon_alt_name": "icon.i.low-density-structure",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "d[rocket-parts]-a[low-density-structure]",
       "subgroup": "intermediate-product",
@@ -12822,6 +13386,10 @@
       "icon_alt_name": "icon.i.rocket-fuel",
       "enabled": false,
       "category": "crafting-with-fluid",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting-with-fluid"
+      ],
       "energy": 15,
       "order": "d[rocket-parts]-b[rocket-fuel]",
       "subgroup": "intermediate-product",
@@ -12862,6 +13430,10 @@
       "icon_alt_name": "icon.i.rocket-part",
       "enabled": false,
       "category": "rocket-building",
+      "additional_categories": {},
+      "crafting_categories": [
+        "rocket-building"
+      ],
       "energy": 3,
       "order": "d[rocket-parts]-d[rocket-part]",
       "subgroup": "intermediate-product",
@@ -12907,6 +13479,10 @@
       "icon_alt_name": "icon.i.uranium-235",
       "enabled": false,
       "category": "centrifuging",
+      "additional_categories": {},
+      "crafting_categories": [
+        "centrifuging"
+      ],
       "energy": 12,
       "order": "a[uranium-processing]-a[uranium-processing]",
       "subgroup": "uranium-processing",
@@ -12948,6 +13524,10 @@
       "icon_alt_name": "icon.i.uranium-fuel-cell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[uranium-products]-a[uranium-fuel-cell]",
       "subgroup": "uranium-processing",
@@ -12993,6 +13573,10 @@
       "icon_alt_name": "icon.i.uranium-238",
       "enabled": false,
       "category": "centrifuging",
+      "additional_categories": {},
+      "crafting_categories": [
+        "centrifuging"
+      ],
       "energy": 60,
       "order": "b[uranium-products]-b[nuclear-fuel-reprocessing]",
       "subgroup": "uranium-processing",
@@ -13028,6 +13612,10 @@
       "icon_alt_name": "icon.i.uranium-235",
       "enabled": false,
       "category": "centrifuging",
+      "additional_categories": {},
+      "crafting_categories": [
+        "centrifuging"
+      ],
       "energy": 60,
       "order": "b[uranium-products]-c[kovarex-enrichment-process]",
       "subgroup": "uranium-processing",
@@ -13074,6 +13662,10 @@
       "icon_alt_name": "icon.i.nuclear-fuel",
       "enabled": false,
       "category": "centrifuging",
+      "additional_categories": {},
+      "crafting_categories": [
+        "centrifuging"
+      ],
       "energy": 90,
       "order": "b[uranium-products]-d[nuclear-fuel]",
       "subgroup": "uranium-processing",
@@ -13114,6 +13706,10 @@
       "icon_alt_name": "icon.i.automation-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "a[automation-science-pack]",
       "subgroup": "science-pack",
@@ -13154,6 +13750,10 @@
       "icon_alt_name": "icon.i.logistic-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 6,
       "order": "b[logistic-science-pack]",
       "subgroup": "science-pack",
@@ -13194,6 +13794,10 @@
       "icon_alt_name": "icon.i.military-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "c[military-science-pack]",
       "subgroup": "science-pack",
@@ -13239,6 +13843,10 @@
       "icon_alt_name": "icon.i.chemical-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 24,
       "order": "d[chemical-science-pack]",
       "subgroup": "science-pack",
@@ -13284,6 +13892,10 @@
       "icon_alt_name": "icon.i.production-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 21,
       "order": "e[production-science-pack]",
       "subgroup": "science-pack",
@@ -13329,6 +13941,10 @@
       "icon_alt_name": "icon.i.utility-science-pack",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 21,
       "order": "f[utility-science-pack]",
       "subgroup": "science-pack",
@@ -13374,11 +13990,16 @@
       "icon_alt_name": "icon.i.pistol",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "a[basic-clips]-a[pistol]",
       "subgroup": "gun",
       "maximum_productivity": 3,
       "hide_from_player_crafting": false,
+      "hidden": true,
       "allowed_effects": {
         "consumption": true,
         "speed": true,
@@ -13414,6 +14035,10 @@
       "icon_alt_name": "icon.i.submachine-gun",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[basic-clips]-b[submachine-gun]",
       "subgroup": "gun",
@@ -13459,6 +14084,10 @@
       "icon_alt_name": "icon.i.shotgun",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[shotgun]-a[basic]",
       "subgroup": "gun",
@@ -13509,6 +14138,10 @@
       "icon_alt_name": "icon.i.combat-shotgun",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[shotgun]-a[combat]",
       "subgroup": "gun",
@@ -13559,6 +14192,10 @@
       "icon_alt_name": "icon.i.rocket-launcher",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "d[rocket-launcher]",
       "subgroup": "gun",
@@ -13604,6 +14241,10 @@
       "icon_alt_name": "icon.i.flamethrower",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "e[flamethrower]",
       "subgroup": "gun",
@@ -13644,6 +14285,10 @@
       "icon_alt_name": "icon.i.firearm-magazine",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 1,
       "order": "a[basic-clips]-a[firearm-magazine]",
       "subgroup": "ammo",
@@ -13679,6 +14324,10 @@
       "icon_alt_name": "icon.i.piercing-rounds-magazine",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 6,
       "order": "a[basic-clips]-b[piercing-rounds-magazine]",
       "subgroup": "ammo",
@@ -13724,6 +14373,10 @@
       "icon_alt_name": "icon.i.uranium-rounds-magazine",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[basic-clips]-c[uranium-rounds-magazine]",
       "subgroup": "ammo",
@@ -13764,6 +14417,10 @@
       "icon_alt_name": "icon.i.shotgun-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "b[shotgun]-a[basic]",
       "subgroup": "ammo",
@@ -13804,6 +14461,10 @@
       "icon_alt_name": "icon.i.piercing-shotgun-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "b[shotgun]-b[piercing]",
       "subgroup": "ammo",
@@ -13849,6 +14510,10 @@
       "icon_alt_name": "icon.i.cannon-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[cannon-shell]-a[basic]",
       "subgroup": "ammo",
@@ -13894,6 +14559,10 @@
       "icon_alt_name": "icon.i.explosive-cannon-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[cannon-shell]-c[explosive]",
       "subgroup": "ammo",
@@ -13939,6 +14608,10 @@
       "icon_alt_name": "icon.i.uranium-cannon-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 12,
       "order": "d[cannon-shell]-c[uranium]",
       "subgroup": "ammo",
@@ -13979,6 +14652,10 @@
       "icon_alt_name": "icon.i.explosive-uranium-cannon-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 12,
       "order": "d[explosive-cannon-shell]-c[uranium]",
       "subgroup": "ammo",
@@ -14019,6 +14696,10 @@
       "icon_alt_name": "icon.i.artillery-shell",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "d[explosive-cannon-shell]-d[artillery]",
       "subgroup": "ammo",
@@ -14064,6 +14745,10 @@
       "icon_alt_name": "icon.i.rocket",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 4,
       "order": "d[rocket-launcher]-a[basic]",
       "subgroup": "ammo",
@@ -14104,6 +14789,10 @@
       "icon_alt_name": "icon.i.explosive-rocket",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[rocket-launcher]-b[explosive]",
       "subgroup": "ammo",
@@ -14144,6 +14833,10 @@
       "icon_alt_name": "icon.i.atomic-bomb",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 50,
       "order": "d[rocket-launcher]-d[atomic-bomb]",
       "subgroup": "ammo",
@@ -14189,6 +14882,10 @@
       "icon_alt_name": "icon.i.flamethrower-ammo",
       "enabled": false,
       "category": "chemistry",
+      "additional_categories": {},
+      "crafting_categories": [
+        "chemistry"
+      ],
       "energy": 6,
       "order": "e[flamethrower]",
       "subgroup": "ammo",
@@ -14229,6 +14926,10 @@
       "icon_alt_name": "icon.i.grenade",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "a[grenade]-a[normal]",
       "subgroup": "capsule",
@@ -14269,6 +14970,10 @@
       "icon_alt_name": "icon.i.cluster-grenade",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "a[grenade]-b[cluster]",
       "subgroup": "capsule",
@@ -14314,6 +15019,10 @@
       "icon_alt_name": "icon.i.poison-capsule",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "b[poison-capsule]",
       "subgroup": "capsule",
@@ -14359,6 +15068,10 @@
       "icon_alt_name": "icon.i.slowdown-capsule",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "c[slowdown-capsule]",
       "subgroup": "capsule",
@@ -14404,6 +15117,10 @@
       "icon_alt_name": "icon.i.defender-capsule",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "d[defender]-b[capsule]",
       "subgroup": "capsule",
@@ -14449,6 +15166,10 @@
       "icon_alt_name": "icon.i.distractor-capsule",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "e[distractor]-b[capsule]",
       "subgroup": "capsule",
@@ -14489,6 +15210,10 @@
       "icon_alt_name": "icon.i.destroyer-capsule",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "f[destroyer]-b[capsule]",
       "subgroup": "capsule",
@@ -14529,6 +15254,10 @@
       "icon_alt_name": "icon.i.light-armor",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 3,
       "order": "a[light-armor]",
       "subgroup": "armor",
@@ -14564,6 +15293,10 @@
       "icon_alt_name": "icon.i.heavy-armor",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "b[heavy-armor]",
       "subgroup": "armor",
@@ -14604,6 +15337,10 @@
       "icon_alt_name": "icon.i.modular-armor",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 15,
       "order": "c[modular-armor]",
       "subgroup": "armor",
@@ -14644,6 +15381,10 @@
       "icon_alt_name": "icon.i.power-armor",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 20,
       "order": "d[power-armor]",
       "subgroup": "armor",
@@ -14689,6 +15430,10 @@
       "icon_alt_name": "icon.i.power-armor-mk2",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 25,
       "order": "e[power-armor-mk2]",
       "subgroup": "armor",
@@ -14744,6 +15489,10 @@
       "icon_alt_name": "icon.i.solar-panel-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[energy-source]-a[solar-panel]",
       "subgroup": "equipment",
@@ -14789,6 +15538,10 @@
       "icon_alt_name": "icon.i.fission-reactor-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[energy-source]-b[fission-reactor]",
       "subgroup": "equipment",
@@ -14834,6 +15587,10 @@
       "icon_alt_name": "icon.i.battery-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[battery]-a[battery-equipment]",
       "subgroup": "equipment",
@@ -14874,6 +15631,10 @@
       "icon_alt_name": "icon.i.battery-mk2-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[battery]-b[battery-equipment-mk2]",
       "subgroup": "equipment",
@@ -14919,6 +15680,10 @@
       "icon_alt_name": "icon.i.belt-immunity-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "c[belt-immunity]-a[belt-immunity]",
       "subgroup": "utility-equipment",
@@ -14959,6 +15724,10 @@
       "icon_alt_name": "icon.i.exoskeleton-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "d[exoskeleton]-a[exoskeleton-equipment]",
       "subgroup": "utility-equipment",
@@ -15004,6 +15773,10 @@
       "icon_alt_name": "icon.i.personal-roboport-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "e[robotics]-a[personal-roboport-equipment]",
       "subgroup": "utility-equipment",
@@ -15054,6 +15827,10 @@
       "icon_alt_name": "icon.i.personal-roboport-mk2-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 20,
       "order": "e[robotics]-b[personal-roboport-mk2-equipment]",
       "subgroup": "utility-equipment",
@@ -15099,6 +15876,10 @@
       "icon_alt_name": "icon.i.night-vision-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "f[night-vision]-a[night-vision-equipment]",
       "subgroup": "utility-equipment",
@@ -15139,6 +15920,10 @@
       "icon_alt_name": "icon.i.energy-shield-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[shield]-a[energy-shield-equipment]",
       "subgroup": "military-equipment",
@@ -15179,6 +15964,10 @@
       "icon_alt_name": "icon.i.energy-shield-mk2-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "a[shield]-b[energy-shield-equipment-mk2]",
       "subgroup": "military-equipment",
@@ -15224,6 +16013,10 @@
       "icon_alt_name": "icon.i.personal-laser-defense-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[active-defense]-a[personal-laser-defense-equipment]",
       "subgroup": "military-equipment",
@@ -15269,6 +16062,10 @@
       "icon_alt_name": "icon.i.discharge-defense-equipment",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 10,
       "order": "b[active-defense]-b[discharge-defense-equipment]-a[equipment]",
       "subgroup": "military-equipment",
@@ -15314,6 +16111,10 @@
       "icon_alt_name": "icon.i.stone-wall",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[stone-wall]-a[stone-wall]",
       "subgroup": "defensive-structure",
@@ -15349,6 +16150,10 @@
       "icon_alt_name": "icon.i.gate",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "a[wall]-b[gate]",
       "subgroup": "defensive-structure",
@@ -15394,6 +16199,10 @@
       "icon_alt_name": "icon.i.radar",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "d[radar]-a[radar]",
       "subgroup": "defensive-structure",
@@ -15439,6 +16248,10 @@
       "icon_alt_name": "icon.i.land-mine",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 5,
       "order": "f[land-mine]",
       "subgroup": "defensive-structure",
@@ -15479,6 +16292,10 @@
       "icon_alt_name": "icon.i.gun-turret",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 8,
       "order": "b[turret]-a[gun-turret]",
       "subgroup": "turret",
@@ -15524,6 +16341,10 @@
       "icon_alt_name": "icon.i.laser-turret",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 20,
       "order": "b[turret]-b[laser-turret]",
       "subgroup": "turret",
@@ -15569,6 +16390,10 @@
       "icon_alt_name": "icon.i.flamethrower-turret",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 20,
       "order": "b[turret]-c[flamethrower-turret]",
       "subgroup": "turret",
@@ -15619,6 +16444,10 @@
       "icon_alt_name": "icon.i.artillery-turret",
       "enabled": false,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 40,
       "order": "b[turret]-d[artillery-turret]-a[turret]",
       "subgroup": "turret",
@@ -15669,6 +16498,10 @@
       "icon_alt_name": "icon.r.parameter-0",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15691,6 +16524,10 @@
       "icon_alt_name": "icon.r.parameter-1",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15713,6 +16550,10 @@
       "icon_alt_name": "icon.r.parameter-2",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15735,6 +16576,10 @@
       "icon_alt_name": "icon.r.parameter-3",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15757,6 +16602,10 @@
       "icon_alt_name": "icon.r.parameter-4",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15779,6 +16628,10 @@
       "icon_alt_name": "icon.r.parameter-5",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15801,6 +16654,10 @@
       "icon_alt_name": "icon.r.parameter-6",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15823,6 +16680,10 @@
       "icon_alt_name": "icon.r.parameter-7",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15845,6 +16706,10 @@
       "icon_alt_name": "icon.r.parameter-8",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15867,6 +16732,10 @@
       "icon_alt_name": "icon.r.parameter-9",
       "enabled": true,
       "category": "parameters",
+      "additional_categories": {},
+      "crafting_categories": [
+        "parameters"
+      ],
       "energy": 0.5,
       "order": "a",
       "subgroup": "parameters",
@@ -15889,11 +16758,16 @@
       "icon_alt_name": "icon.r.recipe-unknown",
       "enabled": true,
       "category": "crafting",
+      "additional_categories": {},
+      "crafting_categories": [
+        "crafting"
+      ],
       "energy": 0.5,
       "order": "",
       "subgroup": "other",
       "maximum_productivity": 3,
       "hide_from_player_crafting": false,
+      "hidden": true,
       "allowed_effects": {
         "consumption": true,
         "speed": true,
@@ -19331,6 +20205,12 @@
       "crafting_categories": [
         "smelting"
       ],
+      "craftable_recipes": [
+        "copper-plate",
+        "iron-plate",
+        "steel-plate",
+        "stone-brick"
+      ],
       "in_pipes": 0,
       "in_pipe_filters": {},
       "out_pipes": 0,
@@ -19408,6 +20288,12 @@
       "crafting_categories": [
         "smelting"
       ],
+      "craftable_recipes": [
+        "copper-plate",
+        "iron-plate",
+        "steel-plate",
+        "stone-brick"
+      ],
       "in_pipes": 0,
       "in_pipe_filters": {},
       "out_pipes": 0,
@@ -19484,6 +20370,12 @@
       ],
       "crafting_categories": [
         "smelting"
+      ],
+      "craftable_recipes": [
+        "copper-plate",
+        "iron-plate",
+        "steel-plate",
+        "stone-brick"
       ],
       "in_pipes": 0,
       "in_pipe_filters": {},
@@ -19563,6 +20455,179 @@
         "basic-crafting",
         "advanced-crafting",
         "parameters"
+      ],
+      "craftable_recipes": [
+        "accumulator",
+        "active-provider-chest",
+        "advanced-circuit",
+        "arithmetic-combinator",
+        "artillery-shell",
+        "artillery-turret",
+        "artillery-wagon",
+        "assembling-machine-1",
+        "assembling-machine-2",
+        "assembling-machine-3",
+        "atomic-bomb",
+        "automation-science-pack",
+        "barrel",
+        "battery-equipment",
+        "battery-mk2-equipment",
+        "beacon",
+        "belt-immunity-equipment",
+        "big-electric-pole",
+        "boiler",
+        "buffer-chest",
+        "bulk-inserter",
+        "burner-inserter",
+        "burner-mining-drill",
+        "cannon-shell",
+        "car",
+        "cargo-landing-pad",
+        "cargo-wagon",
+        "centrifuge",
+        "chemical-plant",
+        "chemical-science-pack",
+        "cliff-explosives",
+        "cluster-grenade",
+        "combat-shotgun",
+        "constant-combinator",
+        "construction-robot",
+        "copper-cable",
+        "decider-combinator",
+        "defender-capsule",
+        "destroyer-capsule",
+        "discharge-defense-equipment",
+        "display-panel",
+        "distractor-capsule",
+        "efficiency-module",
+        "efficiency-module-2",
+        "efficiency-module-3",
+        "electric-furnace",
+        "electric-mining-drill",
+        "electronic-circuit",
+        "energy-shield-equipment",
+        "energy-shield-mk2-equipment",
+        "engine-unit",
+        "exoskeleton-equipment",
+        "explosive-cannon-shell",
+        "explosive-rocket",
+        "explosive-uranium-cannon-shell",
+        "express-loader",
+        "fast-inserter",
+        "fast-loader",
+        "fast-splitter",
+        "fast-transport-belt",
+        "fast-underground-belt",
+        "firearm-magazine",
+        "fission-reactor-equipment",
+        "flamethrower",
+        "flamethrower-turret",
+        "fluid-wagon",
+        "flying-robot-frame",
+        "gate",
+        "grenade",
+        "gun-turret",
+        "hazard-concrete",
+        "heat-exchanger",
+        "heat-pipe",
+        "heavy-armor",
+        "inserter",
+        "iron-chest",
+        "iron-gear-wheel",
+        "iron-stick",
+        "lab",
+        "land-mine",
+        "landfill",
+        "laser-turret",
+        "light-armor",
+        "loader",
+        "locomotive",
+        "logistic-robot",
+        "logistic-science-pack",
+        "long-handed-inserter",
+        "low-density-structure",
+        "medium-electric-pole",
+        "military-science-pack",
+        "modular-armor",
+        "night-vision-equipment",
+        "nuclear-reactor",
+        "offshore-pump",
+        "oil-refinery",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "passive-provider-chest",
+        "personal-laser-defense-equipment",
+        "personal-roboport-equipment",
+        "personal-roboport-mk2-equipment",
+        "piercing-rounds-magazine",
+        "piercing-shotgun-shell",
+        "pipe",
+        "pipe-to-ground",
+        "pistol",
+        "poison-capsule",
+        "power-armor",
+        "power-armor-mk2",
+        "power-switch",
+        "production-science-pack",
+        "productivity-module",
+        "productivity-module-2",
+        "productivity-module-3",
+        "programmable-speaker",
+        "pump",
+        "pumpjack",
+        "radar",
+        "rail",
+        "rail-chain-signal",
+        "rail-signal",
+        "recipe-unknown",
+        "refined-hazard-concrete",
+        "repair-pack",
+        "requester-chest",
+        "roboport",
+        "rocket",
+        "rocket-launcher",
+        "rocket-silo",
+        "satellite",
+        "selector-combinator",
+        "shotgun",
+        "shotgun-shell",
+        "slowdown-capsule",
+        "small-electric-pole",
+        "small-lamp",
+        "solar-panel",
+        "solar-panel-equipment",
+        "speed-module",
+        "speed-module-2",
+        "speed-module-3",
+        "spidertron",
+        "splitter",
+        "steam-engine",
+        "steam-turbine",
+        "steel-chest",
+        "steel-furnace",
+        "stone-furnace",
+        "stone-wall",
+        "storage-chest",
+        "storage-tank",
+        "submachine-gun",
+        "substation",
+        "tank",
+        "train-stop",
+        "transport-belt",
+        "underground-belt",
+        "uranium-cannon-shell",
+        "uranium-fuel-cell",
+        "uranium-rounds-magazine",
+        "utility-science-pack",
+        "wooden-chest"
       ],
       "in_pipes": 0,
       "in_pipe_filters": {},
@@ -19644,6 +20709,201 @@
         "crafting-with-fluid",
         "parameters"
       ],
+      "craftable_recipes": [
+        "accumulator",
+        "active-provider-chest",
+        "advanced-circuit",
+        "arithmetic-combinator",
+        "artillery-shell",
+        "artillery-turret",
+        "artillery-wagon",
+        "assembling-machine-1",
+        "assembling-machine-2",
+        "assembling-machine-3",
+        "atomic-bomb",
+        "automation-science-pack",
+        "barrel",
+        "battery-equipment",
+        "battery-mk2-equipment",
+        "beacon",
+        "belt-immunity-equipment",
+        "big-electric-pole",
+        "boiler",
+        "buffer-chest",
+        "bulk-inserter",
+        "burner-inserter",
+        "burner-mining-drill",
+        "cannon-shell",
+        "car",
+        "cargo-landing-pad",
+        "cargo-wagon",
+        "centrifuge",
+        "chemical-plant",
+        "chemical-science-pack",
+        "cliff-explosives",
+        "cluster-grenade",
+        "combat-shotgun",
+        "concrete",
+        "constant-combinator",
+        "construction-robot",
+        "copper-cable",
+        "crude-oil-barrel",
+        "decider-combinator",
+        "defender-capsule",
+        "destroyer-capsule",
+        "discharge-defense-equipment",
+        "display-panel",
+        "distractor-capsule",
+        "efficiency-module",
+        "efficiency-module-2",
+        "efficiency-module-3",
+        "electric-engine-unit",
+        "electric-furnace",
+        "electric-mining-drill",
+        "electronic-circuit",
+        "empty-crude-oil-barrel",
+        "empty-heavy-oil-barrel",
+        "empty-light-oil-barrel",
+        "empty-lubricant-barrel",
+        "empty-petroleum-gas-barrel",
+        "empty-sulfuric-acid-barrel",
+        "empty-water-barrel",
+        "energy-shield-equipment",
+        "energy-shield-mk2-equipment",
+        "engine-unit",
+        "exoskeleton-equipment",
+        "explosive-cannon-shell",
+        "explosive-rocket",
+        "explosive-uranium-cannon-shell",
+        "express-loader",
+        "express-splitter",
+        "express-transport-belt",
+        "express-underground-belt",
+        "fast-inserter",
+        "fast-loader",
+        "fast-splitter",
+        "fast-transport-belt",
+        "fast-underground-belt",
+        "firearm-magazine",
+        "fission-reactor-equipment",
+        "flamethrower",
+        "flamethrower-turret",
+        "fluid-wagon",
+        "flying-robot-frame",
+        "gate",
+        "grenade",
+        "gun-turret",
+        "hazard-concrete",
+        "heat-exchanger",
+        "heat-pipe",
+        "heavy-armor",
+        "heavy-oil-barrel",
+        "inserter",
+        "iron-chest",
+        "iron-gear-wheel",
+        "iron-stick",
+        "lab",
+        "land-mine",
+        "landfill",
+        "laser-turret",
+        "light-armor",
+        "light-oil-barrel",
+        "loader",
+        "locomotive",
+        "logistic-robot",
+        "logistic-science-pack",
+        "long-handed-inserter",
+        "low-density-structure",
+        "lubricant-barrel",
+        "medium-electric-pole",
+        "military-science-pack",
+        "modular-armor",
+        "night-vision-equipment",
+        "nuclear-reactor",
+        "offshore-pump",
+        "oil-refinery",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "passive-provider-chest",
+        "personal-laser-defense-equipment",
+        "personal-roboport-equipment",
+        "personal-roboport-mk2-equipment",
+        "petroleum-gas-barrel",
+        "piercing-rounds-magazine",
+        "piercing-shotgun-shell",
+        "pipe",
+        "pipe-to-ground",
+        "pistol",
+        "poison-capsule",
+        "power-armor",
+        "power-armor-mk2",
+        "power-switch",
+        "processing-unit",
+        "production-science-pack",
+        "productivity-module",
+        "productivity-module-2",
+        "productivity-module-3",
+        "programmable-speaker",
+        "pump",
+        "pumpjack",
+        "radar",
+        "rail",
+        "rail-chain-signal",
+        "rail-signal",
+        "recipe-unknown",
+        "refined-concrete",
+        "refined-hazard-concrete",
+        "repair-pack",
+        "requester-chest",
+        "roboport",
+        "rocket",
+        "rocket-fuel",
+        "rocket-launcher",
+        "rocket-silo",
+        "satellite",
+        "selector-combinator",
+        "shotgun",
+        "shotgun-shell",
+        "slowdown-capsule",
+        "small-electric-pole",
+        "small-lamp",
+        "solar-panel",
+        "solar-panel-equipment",
+        "speed-module",
+        "speed-module-2",
+        "speed-module-3",
+        "spidertron",
+        "splitter",
+        "steam-engine",
+        "steam-turbine",
+        "steel-chest",
+        "steel-furnace",
+        "stone-furnace",
+        "stone-wall",
+        "storage-chest",
+        "storage-tank",
+        "submachine-gun",
+        "substation",
+        "sulfuric-acid-barrel",
+        "tank",
+        "train-stop",
+        "transport-belt",
+        "underground-belt",
+        "uranium-cannon-shell",
+        "uranium-fuel-cell",
+        "uranium-rounds-magazine",
+        "utility-science-pack",
+        "water-barrel",
+        "wooden-chest"
+      ],
       "in_pipes": 1,
       "in_pipe_filters": {},
       "out_pipes": 1,
@@ -19723,6 +20983,201 @@
         "crafting-with-fluid",
         "parameters"
       ],
+      "craftable_recipes": [
+        "accumulator",
+        "active-provider-chest",
+        "advanced-circuit",
+        "arithmetic-combinator",
+        "artillery-shell",
+        "artillery-turret",
+        "artillery-wagon",
+        "assembling-machine-1",
+        "assembling-machine-2",
+        "assembling-machine-3",
+        "atomic-bomb",
+        "automation-science-pack",
+        "barrel",
+        "battery-equipment",
+        "battery-mk2-equipment",
+        "beacon",
+        "belt-immunity-equipment",
+        "big-electric-pole",
+        "boiler",
+        "buffer-chest",
+        "bulk-inserter",
+        "burner-inserter",
+        "burner-mining-drill",
+        "cannon-shell",
+        "car",
+        "cargo-landing-pad",
+        "cargo-wagon",
+        "centrifuge",
+        "chemical-plant",
+        "chemical-science-pack",
+        "cliff-explosives",
+        "cluster-grenade",
+        "combat-shotgun",
+        "concrete",
+        "constant-combinator",
+        "construction-robot",
+        "copper-cable",
+        "crude-oil-barrel",
+        "decider-combinator",
+        "defender-capsule",
+        "destroyer-capsule",
+        "discharge-defense-equipment",
+        "display-panel",
+        "distractor-capsule",
+        "efficiency-module",
+        "efficiency-module-2",
+        "efficiency-module-3",
+        "electric-engine-unit",
+        "electric-furnace",
+        "electric-mining-drill",
+        "electronic-circuit",
+        "empty-crude-oil-barrel",
+        "empty-heavy-oil-barrel",
+        "empty-light-oil-barrel",
+        "empty-lubricant-barrel",
+        "empty-petroleum-gas-barrel",
+        "empty-sulfuric-acid-barrel",
+        "empty-water-barrel",
+        "energy-shield-equipment",
+        "energy-shield-mk2-equipment",
+        "engine-unit",
+        "exoskeleton-equipment",
+        "explosive-cannon-shell",
+        "explosive-rocket",
+        "explosive-uranium-cannon-shell",
+        "express-loader",
+        "express-splitter",
+        "express-transport-belt",
+        "express-underground-belt",
+        "fast-inserter",
+        "fast-loader",
+        "fast-splitter",
+        "fast-transport-belt",
+        "fast-underground-belt",
+        "firearm-magazine",
+        "fission-reactor-equipment",
+        "flamethrower",
+        "flamethrower-turret",
+        "fluid-wagon",
+        "flying-robot-frame",
+        "gate",
+        "grenade",
+        "gun-turret",
+        "hazard-concrete",
+        "heat-exchanger",
+        "heat-pipe",
+        "heavy-armor",
+        "heavy-oil-barrel",
+        "inserter",
+        "iron-chest",
+        "iron-gear-wheel",
+        "iron-stick",
+        "lab",
+        "land-mine",
+        "landfill",
+        "laser-turret",
+        "light-armor",
+        "light-oil-barrel",
+        "loader",
+        "locomotive",
+        "logistic-robot",
+        "logistic-science-pack",
+        "long-handed-inserter",
+        "low-density-structure",
+        "lubricant-barrel",
+        "medium-electric-pole",
+        "military-science-pack",
+        "modular-armor",
+        "night-vision-equipment",
+        "nuclear-reactor",
+        "offshore-pump",
+        "oil-refinery",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "passive-provider-chest",
+        "personal-laser-defense-equipment",
+        "personal-roboport-equipment",
+        "personal-roboport-mk2-equipment",
+        "petroleum-gas-barrel",
+        "piercing-rounds-magazine",
+        "piercing-shotgun-shell",
+        "pipe",
+        "pipe-to-ground",
+        "pistol",
+        "poison-capsule",
+        "power-armor",
+        "power-armor-mk2",
+        "power-switch",
+        "processing-unit",
+        "production-science-pack",
+        "productivity-module",
+        "productivity-module-2",
+        "productivity-module-3",
+        "programmable-speaker",
+        "pump",
+        "pumpjack",
+        "radar",
+        "rail",
+        "rail-chain-signal",
+        "rail-signal",
+        "recipe-unknown",
+        "refined-concrete",
+        "refined-hazard-concrete",
+        "repair-pack",
+        "requester-chest",
+        "roboport",
+        "rocket",
+        "rocket-fuel",
+        "rocket-launcher",
+        "rocket-silo",
+        "satellite",
+        "selector-combinator",
+        "shotgun",
+        "shotgun-shell",
+        "slowdown-capsule",
+        "small-electric-pole",
+        "small-lamp",
+        "solar-panel",
+        "solar-panel-equipment",
+        "speed-module",
+        "speed-module-2",
+        "speed-module-3",
+        "spidertron",
+        "splitter",
+        "steam-engine",
+        "steam-turbine",
+        "steel-chest",
+        "steel-furnace",
+        "stone-furnace",
+        "stone-wall",
+        "storage-chest",
+        "storage-tank",
+        "submachine-gun",
+        "substation",
+        "sulfuric-acid-barrel",
+        "tank",
+        "train-stop",
+        "transport-belt",
+        "underground-belt",
+        "uranium-cannon-shell",
+        "uranium-fuel-cell",
+        "uranium-rounds-magazine",
+        "utility-science-pack",
+        "water-barrel",
+        "wooden-chest"
+      ],
       "in_pipes": 1,
       "in_pipe_filters": {},
       "out_pipes": 1,
@@ -19798,6 +21253,21 @@
       "crafting_categories": [
         "oil-processing",
         "parameters"
+      ],
+      "craftable_recipes": [
+        "advanced-oil-processing",
+        "basic-oil-processing",
+        "coal-liquefaction",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9"
       ],
       "in_pipes": 2,
       "in_pipe_filters": {},
@@ -19875,6 +21345,30 @@
         "chemistry",
         "parameters"
       ],
+      "craftable_recipes": [
+        "battery",
+        "explosives",
+        "flamethrower-ammo",
+        "heavy-oil-cracking",
+        "light-oil-cracking",
+        "lubricant",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "plastic-bar",
+        "solid-fuel-from-heavy-oil",
+        "solid-fuel-from-light-oil",
+        "solid-fuel-from-petroleum-gas",
+        "sulfur",
+        "sulfuric-acid"
+      ],
       "in_pipes": 2,
       "in_pipe_filters": {},
       "out_pipes": 2,
@@ -19950,6 +21444,22 @@
       "crafting_categories": [
         "centrifuging",
         "parameters"
+      ],
+      "craftable_recipes": [
+        "kovarex-enrichment-process",
+        "nuclear-fuel",
+        "nuclear-fuel-reprocessing",
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "uranium-processing"
       ],
       "in_pipes": 0,
       "in_pipe_filters": {},
@@ -20193,6 +21703,19 @@
         "rocket-building",
         "parameters"
       ],
+      "craftable_recipes": [
+        "parameter-0",
+        "parameter-1",
+        "parameter-2",
+        "parameter-3",
+        "parameter-4",
+        "parameter-5",
+        "parameter-6",
+        "parameter-7",
+        "parameter-8",
+        "parameter-9",
+        "rocket-part"
+      ],
       "in_pipes": 0,
       "in_pipe_filters": {},
       "out_pipes": 0,
@@ -20321,6 +21844,170 @@
       "fuel_effectivity": 1,
       "pollution": {},
       "localised_name": "Character"
+    }
+  ],
+  "logistics": [
+    {
+      "name": "transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-transport-belt",
+      "type": "transport-belt",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-underground-belt",
+      "type": "underground-belt",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "splitter",
+      "type": "splitter",
+      "belt_speed": 0.03125
+    },
+    {
+      "name": "fast-splitter",
+      "type": "splitter",
+      "belt_speed": 0.0625
+    },
+    {
+      "name": "express-splitter",
+      "type": "splitter",
+      "belt_speed": 0.09375
+    },
+    {
+      "name": "burner-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.013000000000000000444089209850062616169452667236328125,
+      "extension_speed": 0.03500000000000000444089209850062616169452667236328125,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "inserter",
+      "type": "inserter",
+      "rotation_speed": 0.0140000000000000017763568394002504646778106689453125,
+      "extension_speed": 0.03500000000000000444089209850062616169452667236328125,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "long-handed-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.02,
+      "extension_speed": 0.05,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -2
+      ],
+      "drop_position": [
+        0,
+        2.20000000000000017763568394002504646778106689453125
+      ]
+    },
+    {
+      "name": "fast-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.04,
+      "extension_speed": 0.1,
+      "stack_size_bonus": 0,
+      "bulk": false,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "bulk-inserter",
+      "type": "inserter",
+      "rotation_speed": 0.04,
+      "extension_speed": 0.1,
+      "stack_size_bonus": 0,
+      "bulk": true,
+      "uses_stack_size_bonus": true,
+      "max_belt_stack_size": 1,
+      "pickup_position": [
+        0,
+        -1
+      ],
+      "drop_position": [
+        0,
+        1.19999999999999996447286321199499070644378662109375
+      ]
+    },
+    {
+      "name": "pump",
+      "type": "pump",
+      "pumping_speed": 20
+    },
+    {
+      "name": "cargo-wagon",
+      "type": "cargo-wagon",
+      "inventory_size": 40
+    },
+    {
+      "name": "fluid-wagon",
+      "type": "fluid-wagon",
+      "capacity": 50000
+    },
+    {
+      "name": "logistic-robot",
+      "type": "logistic-robot",
+      "max_payload_size": 1,
+      "speed": 0.05
+    },
+    {
+      "name": "construction-robot",
+      "type": "construction-robot",
+      "max_payload_size": 1,
+      "speed": 0.06
     }
   ],
   "resources": [
@@ -21083,5 +22770,47 @@
       "name": "internal-process",
       "order": "z"
     }
-  ]
+  ],
+  "crafting_category_machines": {
+    "crafting": [
+      "assembling-machine-1",
+      "assembling-machine-2",
+      "assembling-machine-3"
+    ],
+    "crafting-with-fluid": [
+      "assembling-machine-2",
+      "assembling-machine-3"
+    ],
+    "smelting": [
+      "electric-furnace",
+      "steel-furnace",
+      "stone-furnace"
+    ],
+    "oil-processing": [
+      "oil-refinery"
+    ],
+    "chemistry": [
+      "chemical-plant"
+    ],
+    "advanced-crafting": [
+      "assembling-machine-1",
+      "assembling-machine-2",
+      "assembling-machine-3"
+    ],
+    "rocket-building": [
+      "rocket-silo"
+    ],
+    "centrifuging": [
+      "centrifuge"
+    ],
+    "parameters": [
+      "assembling-machine-1",
+      "assembling-machine-2",
+      "assembling-machine-3",
+      "centrifuge",
+      "chemical-plant",
+      "oil-refinery",
+      "rocket-silo"
+    ]
+  }
 }

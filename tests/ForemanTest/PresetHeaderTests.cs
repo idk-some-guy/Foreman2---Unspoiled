@@ -37,7 +37,7 @@ namespace ForemanTest {
 
         [TestMethod]
         public void ReadPresetHeader_PresetWithoutMarker_FallsBackToBaseVersion() {
-            PresetHeader? header = PresetProcessor.ReadPresetHeader(new Preset("Factorio 2.0 Vanilla", false, false));
+            PresetHeader? header = PresetProcessor.ReadPresetHeader(WriteUserPreset("{\"foreman_export_version\":1,\"mods\":[{\"name\":\"base\",\"version\":\"2.0.76\"}]}"));
 
             Assert.AreEqual(new PresetHeader(new FactorioGameVersion(2, 0, 76), false), header);
         }

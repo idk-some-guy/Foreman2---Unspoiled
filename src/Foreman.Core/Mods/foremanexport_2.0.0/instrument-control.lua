@@ -2,7 +2,7 @@ local etable = {}
 local qualityEnabled = 0
 
 -- Keep in sync with PresetExportFormat.CurrentVersion in Foreman (C#).
-local FOREMAN_EXPORT_VERSION = 1
+local FOREMAN_EXPORT_VERSION = 2
 
 
 localindex = 0
@@ -697,6 +697,50 @@ local function ExportEntities()
 	etable['entities'] = tentities
 end
 
+local function ReadInto(row, key, read)
+	local ok, value = pcall(read)
+	if ok and value ~= nil then row[key] = value end
+end
+
+local function ReadVector(vector)
+	return {vector.x or vector[1], vector.y or vector[2]}
+end
+
+local function ExportLogistics()
+	local tlogistics = {}
+	local belts = {['transport-belt'] = true, ['underground-belt'] = true, ['splitter'] = true}
+	local nodeFigures = {['cargo-wagon'] = true, ['fluid-wagon'] = true, ['logistic-robot'] = true, ['construction-robot'] = true}
+	for _, entity in pairs(prototypes.entity) do
+		local etype = entity.type
+		if belts[etype] or etype == 'inserter' or etype == 'pump' or nodeFigures[etype] then
+			local row = {name = entity.name, type = etype}
+			if belts[etype] then
+				ReadInto(row, 'belt_speed', function() return entity.belt_speed end)
+			elseif etype == 'inserter' then
+				ReadInto(row, 'rotation_speed', function() return entity.get_inserter_rotation_speed() end)
+				ReadInto(row, 'extension_speed', function() return entity.get_inserter_extension_speed() end)
+				ReadInto(row, 'stack_size_bonus', function() return entity.inserter_stack_size_bonus end)
+				ReadInto(row, 'bulk', function() return entity.bulk end)
+				ReadInto(row, 'uses_stack_size_bonus', function() return entity.uses_inserter_stack_size_bonus end)
+				ReadInto(row, 'max_belt_stack_size', function() return entity.inserter_max_belt_stack_size end)
+				ReadInto(row, 'pickup_position', function() return ReadVector(entity.inserter_pickup_position) end)
+				ReadInto(row, 'drop_position', function() return ReadVector(entity.inserter_drop_position) end)
+			elseif etype == 'pump' then
+				ReadInto(row, 'pumping_speed', function() return entity.get_pumping_speed() end)
+			elseif etype == 'cargo-wagon' then
+				ReadInto(row, 'inventory_size', function() return entity.get_inventory_size(defines.inventory.cargo_wagon) end)
+			elseif etype == 'fluid-wagon' then
+				ReadInto(row, 'capacity', function() return entity.get_fluid_capacity() end)
+			else
+				ReadInto(row, 'max_payload_size', function() return entity.max_payload_size end)
+				ReadInto(row, 'speed', function() return entity.speed end)
+			end
+			table.insert(tlogistics, row)
+		end
+	end
+	etable['logistics'] = tlogistics
+end
+
 local function ExportResources()
 	tresources = {}
 	for _, resource in pairs(prototypes.entity) do
@@ -810,6 +854,7 @@ script.on_nth_tick(1,
 		ExportFluids()
 		ExportModules()
 		ExportEntities()
+		ExportLogistics()
 		ExportResources()
 		ExportWaterResources()
 		ExportGroups()

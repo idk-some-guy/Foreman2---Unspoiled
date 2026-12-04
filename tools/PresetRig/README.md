@@ -29,4 +29,13 @@ DOCKER_DEFAULT_PLATFORM=linux/amd64 dotnet run --project tools/PresetRig -- read
 DOCKER_DEFAULT_PLATFORM=linux/amd64 dotnet run --project tools/PresetRig -- readsave --source docker --image factoriotools/factorio:2.0.77 --binary /opt/factorio/bin/x64/factorio --set space-age --reader src/Foreman.Core/Mods/foremansavereader_2.0.0 --test-research --out tests/ForemanTest/assets/save-reader-2.0-researched.txt
 ```
 
+The bundled presets in `src/Foreman.Mac/Presets` and their copies in `tests/ForemanTest/Presets` (the 2.0 Vanilla `.dat` is a symlink into `tests/ForemanTest/assets`) come from these runs, from the repository root. Each `export` writes to a scratch file and each `build` reads it, with `--data` pointing at the Steam install's `factorio.app/Contents/data` for icons. 2.1 uses `factoriotools/factorio:2.1.24`; 2.0 uses `factoriotools/factorio:2.0.76` under amd64 emulation (the image ships only an x64 binary). Icons come from the installed game's data folder, because headless images ship no PNGs. The `.json` stub next to each preset is not rebuilt. Swap `--set` and the preset name for the other three:
+
+```
+dotnet run --project tools/PresetRig -- export --source docker --set space-age --mod src/Foreman.Core/Mods/foremanexport_2.1.0 --out <scratch>/export-2.1-space-age.txt
+dotnet run --project tools/PresetRig -- build --export <scratch>/export-2.1-space-age.txt --data "<Steam>/steamapps/common/Factorio/factorio.app/Contents/data" --name "Factorio 2.1 Space Age" --out <scratch>/presets
+DOCKER_DEFAULT_PLATFORM=linux/amd64 dotnet run --project tools/PresetRig -- export --source docker --image factoriotools/factorio:2.0.76 --binary /opt/factorio/bin/x64/factorio --set vanilla --mod src/Foreman.Core/Mods/foremanexport_2.0.0 --out <scratch>/export-2.0-vanilla.txt
+dotnet run --project tools/PresetRig -- build --export <scratch>/export-2.0-vanilla.txt --data "<Steam>/steamapps/common/Factorio/factorio.app/Contents/data" --name "Factorio 2.0 Vanilla" --out <scratch>/presets
+```
+
 Host paths in everything the rig writes are scrubbed: the home folder becomes `~` and the run folder `<run>`.
