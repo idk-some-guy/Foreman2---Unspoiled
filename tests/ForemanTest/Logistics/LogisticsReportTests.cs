@@ -77,8 +77,7 @@ namespace ForemanTest.Logistics {
         }
 
         private static void SetBuildings(RecipeNode node, double buildings) {
-            node.SetSolvedRate(1);
-            node.SetSolvedRate(buildings / node.ActualSetValue);
+            node.SetSolvedRate(buildings / node.CraftingFactoryRate());
         }
 
         [TestMethod]
@@ -220,7 +219,6 @@ namespace ForemanTest.Logistics {
         }
 
         [TestMethod]
-        [Ignore("needs inserter cap")]
         public void Report_FixedInsertersRaiseBuildings() {
             Rig rig = Build(7.5, "ore");
             ((RecipeNodeController)rig.Node.Controller).SetInputFixedInserters(rig.Context.Item("ore"), 2);
@@ -233,6 +231,63 @@ namespace ForemanTest.Logistics {
             Assert.AreEqual(8, input.BuildingsWithoutCap, 1e-6);
             Assert.AreEqual(24, input.Total);
             Assert.IsTrue(input.IsLimited);
+        }
+
+        [TestMethod]
+        public void Report_TinyOverrun_IsNotAUnit() {
+            Rig rig = Build(1, "a");
+            rig.Links[0].OverrunPerSec = 1e-6;
+            rig.Graph.RecomputeLogistics();
+
+            Assert.AreEqual(0, rig.Report.For(rig.Links[0])!.OverrunUnits);
+
+            rig.Links[0].OverrunPerSec = 0.5;
+            rig.Graph.RecomputeLogistics();
+
+            Assert.AreEqual(1, rig.Report.For(rig.Links[0])!.OverrunUnits);
+        }
+
+        [TestMethod]
+        public void Report_FixedLanesLink_IsNotShared() {
+            Rig rig = Build(1, "a", "b");
+            rig.Links[0].Controller.SetFixedLanes(1);
+            rig.Rates(3, 5);
+
+            Assert.IsNull(rig.Report.For(rig.Links[0])!.SharesWith);
+            Assert.IsNull(rig.Report.For(rig.Links[1])!.SharesWith);
+        }
+
+        [TestMethod]
+        public void Report_MixedStackedFeed_UsesUnstackedInserter() {
+            Rig rig = Build(1, "ore");
+            ItemQualityPair ore = rig.Context.Item("ore");
+            NodeLink second = rig.Graph.CreateLink(rig.Graph.CreateSupplierNode(ore, Point.Empty), rig.Node, ore, LinkRouting.Rounded);
+            rig.Graph.DefaultInserter = TestPrototypeFactory.Inserter("stack-inserter", 0.04, bulk: true, maxBeltStack: 2);
+            rig.Graph.Research = Research((ResearchField.BeltStackBonus, 1), (ResearchField.BulkInserterCapacityBonus, 3));
+            rig.Links[0].Controller.SetStacked(true);
+            SetBuildings(rig.Node, 1);
+            rig.Graph.RecomputeLogistics();
+            int mixedHand = rig.Report.For(rig.Node, ore)!.Hand;
+
+            second.Controller.SetStacked(true);
+            rig.Graph.RecomputeLogistics();
+
+            Assert.AreEqual(4, mixedHand);
+            Assert.AreEqual(2, rig.Report.For(rig.Node, ore)!.Hand);
+        }
+
+        [TestMethod]
+        public void Report_NoInserter_FixedCountReportsZero() {
+            Rig rig = Build(1, "ore");
+            rig.Graph.DefaultInserter = null;
+            ((RecipeNodeController)rig.Node.Controller).SetInputFixedInserters(rig.Context.Item("ore"), 3);
+            SetBuildings(rig.Node, 4);
+            rig.Graph.RecomputeLogistics();
+
+            InputInserterCount input = rig.Report.For(rig.Node, rig.Context.Item("ore"))!;
+            Assert.AreEqual(0, input.PerMachine);
+            Assert.AreEqual(0, input.Total);
+            Assert.AreEqual(3, input.Fixed);
         }
 
         [TestMethod]

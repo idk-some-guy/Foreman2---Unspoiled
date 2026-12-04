@@ -125,6 +125,10 @@ namespace Foreman {
                 foreach (BaseNode node in nodes)
                     if (node is RecipeNode recipeNode)
                         recipeNode.OnResearchChanged();
+                foreach (NodeLink link in nodeLinks.Where(l => l.HasFixed)) {
+                    link.SupplierNode.UpdateState();
+                    link.ConsumerNode.UpdateState();
+                }
                 NotifyNodeMutated();
                 UpdateNodeValues();
             }

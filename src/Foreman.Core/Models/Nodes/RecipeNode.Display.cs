@@ -221,12 +221,12 @@ namespace Foreman {
             double partialAssembler = ActualSetValue % 1;
             double entireAssemblers = ActualSetValue - partialAssembler;
 
-            return (((entireAssemblers + (partialAssembler < 0.05 ? 0 : 1)) * SelectedAssembler.Assembler.GetEnergyDrain()) + (ActualSetValue * SelectedAssembler.Assembler.GetEnergyConsumption(SelectedAssembler.Quality) * GetConsumptionMultiplier())); //if there is more than 5% of an extra assembler, assume there is +1 assembler working x% of the time (full drain, x% uptime)
+            return (((entireAssemblers + (partialAssembler < 0.05 ? 0 : 1)) * SelectedAssembler.Assembler.GetEnergyDrain()) + (UncappedSetValue * SelectedAssembler.Assembler.GetEnergyConsumption(SelectedAssembler.Quality) * GetConsumptionMultiplier())); //if there is more than 5% of an extra assembler, assume there is +1 assembler working x% of the time (full drain, x% uptime)
         }
 
         public double GetTotalGeneratorElectricalProduction() // J/sec (W) ; this is also when the temperature range of incoming fuel is taken into account
         {
-            return GetGeneratorElectricalProduction() * ActualSetValue;
+            return GetGeneratorElectricalProduction() * UncappedSetValue;
         }
 
         public int GetTotalBeacons() {

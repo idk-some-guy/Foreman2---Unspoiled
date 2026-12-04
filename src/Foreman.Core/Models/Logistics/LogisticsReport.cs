@@ -67,14 +67,14 @@ namespace Foreman.Models.Logistics {
         }
 
         private static int UnitsFor(double overrun, double unitRate) =>
-            overrun <= LogisticsMath.Epsilon || unitRate <= 0 ? 0 : LogisticsMath.CeilSnapped(overrun / unitRate);
+            unitRate <= 0 || overrun / unitRate <= LogisticsMath.RatioTolerance ? 0 : LogisticsMath.CeilSnapped(overrun / unitRate);
 
         private static void ApplySharing(ProductionGraph graph, Dictionary<NodeLink, LinkCount> links) {
             Dictionary<NodeLink, int> order = [];
             foreach (NodeLink link in graph.NodeLinks)
                 order[link] = order.Count;
             IEnumerable<IGrouping<BaseNode, LinkCount>> byConsumer = links.Values
-                .Where(c => c.Kind == TransportKind.Belt && c.Belt is not null && !c.Link.OwnBelt && c.Lanes % 2 == 1)
+                .Where(c => c.Kind == TransportKind.Belt && c.Belt is not null && !c.Link.OwnBelt && c.Link.FixedLanes is null && c.Lanes % 2 == 1)
                 .GroupBy(c => c.Link.ConsumerNode);
             foreach (IGrouping<BaseNode, LinkCount> consumer in byConsumer)
                 foreach (var group in consumer.GroupBy(c => (c.Belt, c.Link.Stacked))) {
@@ -89,34 +89,25 @@ namespace Foreman.Models.Logistics {
         private static InputInserterCount CountInput(RecipeNode node, ItemQualityPair item, ResearchState research) {
             InputLogistics settings = node.GetInputLogistics(item);
             IInserter? inserter = node.EffectiveInserter(item);
-            bool stackedFeed = node.InputLinks.Any(l => l.Item == item && l.EffectiveTransport == TransportKind.Belt && l.Stacked);
+            bool stackedFeed = node.StackedFeed(item);
             double rate = node.inputRateFor(item) * node.ActualRatePerSec;
-            double withoutCap = node.ActualSetValue;
-            if (double.IsNaN(withoutCap) || double.IsInfinity(withoutCap))
-                withoutCap = 0;
+            double buildings = Finite(node.ActualSetValue);
+            double withoutCap = Finite(node.UncappedSetValue);
             bool stale = node.SolveState == NodeSolveState.Stale;
 
             if (inserter is null)
-                return new InputInserterCount(node, item, null, rate, withoutCap > 0 ? rate / withoutCap : 0, 0, 0, false, settings.FixedInserters ?? 0, 0, settings.FixedInserters, false, withoutCap, withoutCap, false, stale);
+                return new InputInserterCount(node, item, null, rate, buildings > 0 ? rate / buildings : 0, 0, 0, false, 0, 0, settings.FixedInserters, false, buildings, withoutCap, false, stale);
 
             (int hand, bool capped) = LogisticsMath.Hand(inserter, research, stackedFeed);
             double inserterRate = LogisticsMath.InserterRate(inserter, research, stackedFeed);
-            double buildings = withoutCap;
-            bool limited = false, shortfall = false;
-            if (settings.FixedInserters is int fixedCount && inserterRate > 0) {
-                double needed = rate / (fixedCount * inserterRate);
-                bool exceeds = needed > withoutCap * (1 + LogisticsMath.RatioTolerance) + LogisticsMath.Epsilon;
-                if (node.RateType == RateType.Manual)
-                    shortfall = exceeds;
-                else if (exceeds) {
-                    buildings = needed;
-                    limited = true;
-                }
-            }
+            bool limitedBy = node.IsLimitedBy(item);
+            bool manual = node.RateType == RateType.Manual;
             double perMachineRate = buildings > 0 ? rate / buildings : 0;
             int perMachine = settings.FixedInserters ?? LogisticsMath.InsertersFor(perMachineRate, inserterRate);
             int total = perMachine * (int)Math.Ceiling(buildings - LogisticsMath.RatioTolerance);
-            return new InputInserterCount(node, item, inserter, rate, perMachineRate, inserterRate, hand, capped, perMachine, total, settings.FixedInserters, limited, buildings, withoutCap, shortfall, stale);
+            return new InputInserterCount(node, item, inserter, rate, perMachineRate, inserterRate, hand, capped, perMachine, total, settings.FixedInserters, limitedBy && !manual, buildings, withoutCap, limitedBy && manual, stale);
         }
+
+        private static double Finite(double value) => double.IsNaN(value) || double.IsInfinity(value) ? 0 : value;
     }
 }

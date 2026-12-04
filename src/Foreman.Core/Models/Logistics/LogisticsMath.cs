@@ -9,7 +9,7 @@ namespace Foreman.Models.Logistics {
     public static class LogisticsMath {
         public const double PipelineLimitPerSec = 6000;
         public const double Epsilon = 1e-9;
-        public const double RatioTolerance = 1e-4; //matches the graph's manual-rate comparison
+        public const double RatioTolerance = 1e-4;
 
         public static IEnumerable<IBelt> BySpeed(IEnumerable<IBelt> belts) =>
             belts.OrderBy(b => b.ItemsPerSecond).ThenBy(b => b.Name, StringComparer.Ordinal);
@@ -44,7 +44,7 @@ namespace Foreman.Models.Logistics {
         }
 
         public static int LegTicks(IInserter inserter) {
-            int rotation = inserter.RotationSpeed > 0 ? (int)Math.Floor(0.5 / inserter.RotationSpeed) : 1;
+            int rotation = inserter.RotationSpeed > 0 ? (int)Math.Floor(0.5 / inserter.RotationSpeed + Epsilon) : 1;
             int extension = inserter.ExtensionSpeed > 0 ? (int)Math.Ceiling(Math.Abs(inserter.DropDistance - inserter.PickupDistance) / inserter.ExtensionSpeed - Epsilon) : 0;
             return Math.Max(1, Math.Max(rotation, extension));
         }

@@ -118,7 +118,8 @@ namespace Foreman {
         private readonly List<ModuleQualityPair> beaconModules;
 
         //for recipe nodes, the SetValue is 'number of assemblers/entities'
-        public override double ActualSetValue { get { return ActualRatePerSec * recipeDefinition.Time / (SelectedAssembler.Assembler.GetSpeed(SelectedAssembler.Quality) * GetSpeedMultiplier()); } }
+        public override double ActualSetValue { get { return ActualRatePerSec * FactoryRate(); } }
+        internal double UncappedSetValue { get { return ActualRatePerSec * CraftingFactoryRate(); } }
         public override double DesiredSetValue { get; set; }
         public override double MaxDesiredSetValue { get { return ProductionGraph.MaxFactories; } }
         public override string SetValueDescription { get { return "# of Assemblers:"; } }
@@ -543,9 +544,44 @@ namespace Foreman {
             return (recipeDefinition.Time / (SelectedAssembler.Assembler.GetSpeed(SelectedAssembler.Quality) * GetSpeedMultiplier())) * SelectedAssembler.Assembler.GetBaseFuelConsumptionRate(Fuel, SelectedAssembler.Quality, temperature) * GetConsumptionMultiplier();
         }
 
-        internal double FactoryRate() {
+        internal double CraftingFactoryRate() {
             return recipeDefinition.Time / (SelectedAssembler.Assembler.GetSpeed(SelectedAssembler.Quality) * GetSpeedMultiplier());
         }
+
+        internal double FactoryRate() {
+            double rate = CraftingFactoryRate();
+            if (inputLogistics.Values.All(v => v.FixedInserters is null))
+                return rate;
+            foreach (ItemQualityPair item in ItemInputs)
+                rate = Math.Max(rate, InserterFactoryRate(item));
+            return rate;
+        }
+
+        internal double InserterFactoryRate(ItemQualityPair item) {
+            if (GetInputLogistics(item).FixedInserters is not int count || EffectiveInserter(item) is not IInserter inserter)
+                return 0;
+            double perMachine = count * LogisticsMath.InserterRate(inserter, MyGraph.Research, StackedFeed(item));
+            return perMachine > 0 ? inputRateFor(item) / perMachine : 0;
+        }
+
+        internal bool StackedFeed(ItemQualityPair item) {
+            bool any = false;
+            foreach (NodeLink link in InputLinks) {
+                if (link.Item != item)
+                    continue;
+                if (link.EffectiveTransport != TransportKind.Belt || !link.Stacked)
+                    return false;
+                any = true;
+            }
+            return any;
+        }
+
+        internal bool IsLimitedBy(ItemQualityPair item) => ActualRatePerSec > 0 && InserterFactoryRate(item) > CraftingFactoryRate() * (1 + LogisticsMath.RatioTolerance);
+
+        internal bool HasInserterCap => FactoryRate() > CraftingFactoryRate() * (1 + LogisticsMath.RatioTolerance);
+
+        public bool IsInserterLimited => ActualRatePerSec > 0 && HasInserterCap;
+        public bool IsInserterShort => RateType == RateType.Manual && IsInserterLimited;
 
         internal double GetMinOutputRatio() {
             double minValue = double.MaxValue;

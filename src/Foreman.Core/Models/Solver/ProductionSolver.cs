@@ -17,9 +17,10 @@ namespace Foreman.Models.Solver {
         private readonly double overflowObjectiveCoefficient; //cost of oversupply needs to be great enough that the solver doesnt choose to 0 all recipe nodes and swallow any produced items as 'oversupply'. This needs to take into account the current nodes output ratios (ex: if item is produced extremely slowly, this value needs to be high enough for the solver not to decide to 0 its use)
         private readonly double errorObjectiveCoefficient; //errors should be avoided at all cost (if possible)
 
-        public class Solution(Dictionary<BaseNode, double> nodes, Dictionary<NodeLink, double> links) {
+        public class Solution(Dictionary<BaseNode, double> nodes, Dictionary<NodeLink, double> links, Dictionary<NodeLink, double>? linkOverruns = null) {
             public Dictionary<BaseNode, double> Nodes { get; private set; } = nodes;
             public Dictionary<NodeLink, double> Links { get; private set; } = links;
+            public Dictionary<NodeLink, double> LinkOverruns { get; private set; } = linkOverruns ?? [];
 
             public double ActualRate(BaseNode node) {
                 return Nodes[node];
@@ -27,6 +28,10 @@ namespace Foreman.Models.Solver {
 
             public double Throughput(NodeLink link) {
                 return Links[link];
+            }
+
+            public double Overrun(NodeLink link) {
+                return LinkOverruns.GetValueOrDefault(link);
             }
         }
 
@@ -102,7 +107,12 @@ namespace Foreman.Models.Solver {
                 .SelectMany(x => x.OutputLinks)
                 .ToDictionary(x => x, x => SolutionFor(x));
 
-            return new Solution(nodeSolutions, linkSolutions);
+            Dictionary<NodeLink, double> overruns = [];
+            foreach (NodeLink link in linkSolutions.Keys)
+                if (allVariables.ContainsKey(Tuple.Create(link, LinkType.ERROR)))
+                    overruns[link] = Math.Max(0, SolutionFor(Tuple.Create(link, LinkType.ERROR)));
+
+            return new Solution(nodeSolutions, linkSolutions, overruns);
         }
 
         // Ensure that the solution has a rate matching desired for this node. Typically there will
@@ -120,6 +130,22 @@ namespace Foreman.Models.Solver {
             constraint.SetCoefficient(errorVar, 1);
 
             solver.SetObjectiveCoefficient(errorVar, errorObjectiveCoefficient);
+        }
+
+        public void AddLinkCap(NodeLink link, double maxRatePerSec) {
+            ILpVariable linkVar = VariableFor(link);
+            ILpVariable overrunVar = VariableFor(Tuple.Create(link, LinkType.ERROR));
+
+            ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, maxRatePerSec);
+            constraint.SetCoefficient(linkVar, 1);
+            constraint.SetCoefficient(overrunVar, -1);
+
+            solver.SetObjectiveCoefficient(overrunVar, errorObjectiveCoefficient / 10);
+        }
+
+        public void AddRateCeiling(BaseNode node, double maxRatePerSec) {
+            ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, maxRatePerSec);
+            constraint.SetCoefficient(VariableFor(node), 1);
         }
 
         //we want to maximize the amount of output items, so we add a negative weight to the objective for the given consumer node.
