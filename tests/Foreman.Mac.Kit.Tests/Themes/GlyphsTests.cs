@@ -57,6 +57,38 @@ namespace Foreman.Mac.Kit.Tests.Themes {
                     ResourceGeometry($"Kit.Glyph.{name}.{size}");
         }
 
+        [AvaloniaFact]
+        public void Glyphs_LogisticsSet_ShippedAtEverySize() {
+            MergeKitIntoApplication();
+
+            foreach (string name in new[] { "Belt", "Pipeline", "Pump", "Train", "Bots", "Share", "Inserter" })
+                foreach (int size in new[] { 10, 12, 16, 18, 20 }) {
+                    Geometry geometry = ResourceGeometry($"Kit.Glyph.{name}.{size}");
+                    double margin = size == 10 ? 1.0 : size * 1.5 / 20.0;
+                    const double tolerance = 0.5;
+                    Rect bounds = geometry.Bounds;
+                    Assert.True(bounds.Left >= margin - tolerance && bounds.Top >= margin - tolerance, $"{name}.{size} {bounds}");
+                    Assert.True(bounds.Right <= size - margin + tolerance && bounds.Bottom <= size - margin + tolerance, $"{name}.{size} {bounds}");
+                }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(10)]
+        [InlineData(12)]
+        [InlineData(16)]
+        [InlineData(18)]
+        [InlineData(20)]
+        public void Glyphs_Belt_IsTheBeltPathScaledBySizeOverTwenty(int size) {
+            MergeKitIntoApplication();
+            Rect bounds = ResourceGeometry($"Kit.Glyph.Belt.{size}").Bounds;
+            double scale = size / 20.0;
+
+            Assert.Equal(6.5 * scale, bounds.Left, 0.01);
+            Assert.Equal(5 * scale, bounds.Top, 0.01);
+            Assert.Equal(13.5 * scale, bounds.Right, 0.01);
+            Assert.Equal(15 * scale, bounds.Bottom, 0.01);
+        }
+
         public static IEnumerable<object[]> AllKeys() {
             foreach (string name in GlyphNames)
                 foreach (int size in Sizes)

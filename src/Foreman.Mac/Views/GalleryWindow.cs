@@ -156,6 +156,7 @@ namespace Foreman.Mac.Views {
             registry.Register(new GalleryTile("Kit", "State panel — loading (determinate & compact)", "Default", BuildStatePanelLoadingTile));
             registry.Register(new GalleryTile("Kit", "State panel — error", "Default", BuildStatePanelErrorTile));
             registry.Register(new GalleryTile("Kit", "State panel (150%)", "150%", BuildStatePanelScaledTile));
+            registry.Register(new GalleryTile("Kit", "Notice block — warning and error", "Default", BuildNoticeBlockTile));
             registry.Register(new GalleryTile("Kit", "Chooser grid — no results (State panel)", "Default", BuildChooserGridNoResultsTile));
             registry.Register(new GalleryTile("Kit", "Sheet frame — error (State panel)", "Default", BuildSheetFrameErrorTile));
             registry.Register(new GalleryTile("Kit", "Form group — load failure (State panel)", "Default", BuildFormGroupLoadFailureTile));
@@ -209,6 +210,7 @@ namespace Foreman.Mac.Views {
             "Category.Miners", "Category.Power", "Category.Modules",
             "Sync", "Research", "Revert",
             "Node.Over", "Node.Short", "Node.Error", "Node.Key", "Canvas.Paused", "Link.Orthogonal", "Link.Rounded",
+            "Belt", "Pipeline", "Pump", "Train", "Bots", "Share", "Inserter",
         ];
 
         private static WrapPanel BuildGlyphSheetTile() {
@@ -1789,6 +1791,18 @@ namespace Foreman.Mac.Views {
 
         private static Border ToolbarRowFrame(Control row, double width, double height) =>
             new() { Width = width, Height = height, Child = row };
+
+        private static StackPanel BuildNoticeBlockTile() {
+            NoticeBlock Block(NoticeTone tone, string text) =>
+                new() { Theme = KitTheme("Kit.NoticeBlock"), Tone = tone, Text = text, Width = 320 };
+            return new StackPanel {
+                Spacing = 12,
+                Children = {
+                    Block(NoticeTone.Warning, "Uncommon quality is above this recipe's lowest, so the solver keeps it."),
+                    Block(NoticeTone.Error, "This link can't carry the rate the graph asks for."),
+                },
+            };
+        }
 
         private static StackPanel BuildStatePanelEmptyTile() {
             StatePanel inspector = KitStatePanel(StatePanelShape.Empty, "No node selected",
