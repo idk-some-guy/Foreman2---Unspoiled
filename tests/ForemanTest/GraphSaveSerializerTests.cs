@@ -20,8 +20,8 @@ namespace ForemanTest {
         [TestMethod]
         public void SerializeProductionGraph_ProducesExpectedDocumentShape() {
             var data = BuildSimpleChain();
-            JsonElement json = JsonDocument.Parse(
-                GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false)).RootElement;
+            JsonElement json = JsonElement.Parse(
+                GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false));
 
             Assert.AreEqual(GraphSaveFormat.SaveFormatVersion, json.GetProperty("Version").GetInt32());
             Assert.AreEqual(GraphSaveFormat.GraphObject, json.GetProperty("Object").GetString());
@@ -188,7 +188,7 @@ namespace ForemanTest {
 
             string diskGraph = saveDocument.ProductionGraph is not null
                 ? JsonSerializer.Serialize(
-                    JsonDocument.Parse(disk).RootElement.GetProperty("ProductionGraph"),
+                    JsonElement.Parse(disk).GetProperty("ProductionGraph"),
                     opts)
                 : "";
             Assert.AreNotEqual(diskGraph, once,
@@ -225,8 +225,8 @@ namespace ForemanTest {
             var recipeNode = data.Graph.Nodes.OfType<RecipeNode>().Single();
 
             data.Graph.SerializeNodeIdSet = [recipeNode.NodeID];
-            JsonElement json = JsonDocument.Parse(
-                GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false)).RootElement;
+            JsonElement json = JsonElement.Parse(
+                GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false));
             data.Graph.SerializeNodeIdSet = null;
 
             Assert.AreEqual(1, json.GetProperty("Nodes").GetArrayLength());
@@ -239,9 +239,9 @@ namespace ForemanTest {
             data.Graph.Research = Foreman.Models.Research.ResearchState.None.WithValue(Foreman.Models.Research.ResearchField.MiningProductivity, 0.5);
             var recipeNode = data.Graph.Nodes.OfType<RecipeNode>().Single();
 
-            JsonElement full = JsonDocument.Parse(GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false)).RootElement;
+            JsonElement full = JsonElement.Parse(GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false));
             data.Graph.SerializeNodeIdSet = [recipeNode.NodeID];
-            JsonElement fragment = JsonDocument.Parse(GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false)).RootElement;
+            JsonElement fragment = JsonElement.Parse(GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false));
             data.Graph.SerializeNodeIdSet = null;
 
             Assert.IsTrue(full.TryGetProperty("Research", out _));
@@ -302,7 +302,7 @@ namespace ForemanTest {
         [TestMethod]
         public void ReadViewer_LegacySaveVersion_ReturnsNull() {
             string path = LegacySaveSample.ResolvePath();
-            JsonElement save = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
+            JsonElement save = JsonElement.Parse(File.ReadAllText(path));
             Assert.AreNotEqual(GraphSaveFormat.SaveFormatVersion, save.GetProperty("Version").GetInt32());
             Assert.IsNull(GraphSaveCodec.ReadViewer(File.ReadAllText(path)));
         }
@@ -351,7 +351,7 @@ namespace ForemanTest {
             Dictionary<string, (LinkRouting Routing, Point[] Waypoints)> expected = links.ToDictionary(l => l.Item.Item!.Name, l => (l.Routing, l.Waypoints.ToArray()));
 
             string json = GraphSaveCodec.WriteProductionGraphToString(data.Graph, writeIndented: false);
-            JsonElement wire = JsonDocument.Parse(json).RootElement.GetProperty("NodeLinks")[0];
+            JsonElement wire = JsonElement.Parse(json).GetProperty("NodeLinks")[0];
             Assert.AreEqual("Orthogonal", wire.GetProperty("Routing").GetString());
             Assert.AreEqual("[[10,-20],[30,40]]", wire.GetProperty("Waypoints").GetRawText());
 

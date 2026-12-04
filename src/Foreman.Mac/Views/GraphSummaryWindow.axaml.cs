@@ -410,7 +410,7 @@ namespace Foreman.Mac.Views {
             bool sameTable = renderedTable == id;
             double offset = sameTable ? ScrollOffset() : 0;
             List<SummaryRow> shown = Filtered(id);
-            bool graphEmpty = !session.View.Nodes.Any();
+            bool graphEmpty = session.View.Nodes.Count == 0;
             string query = filterBox.Text ?? "";
             bool allKinds = id is SummaryTableId.Items or SummaryTableId.Fluids or SummaryTableId.KeyNodes && (id == SummaryTableId.KeyNodes ? keyNodeKinds : itemKinds).All(k => k);
             bool noneVisible = shown.Count == 0 && Rows(id).Count > 0 && string.IsNullOrEmpty(query);
