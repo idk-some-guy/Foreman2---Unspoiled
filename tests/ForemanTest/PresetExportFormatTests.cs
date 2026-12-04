@@ -16,7 +16,7 @@ namespace ForemanTest {
         [TestMethod]
         public void ReadVersion_CurrentVersion_IsNotOutdated() {
             var dc = new DataCache(false);
-            dc.GetType().GetProperty("Version")!.SetMethod!.Invoke(dc, [1]);
+            dc.GetType().GetProperty("Version")!.SetMethod!.Invoke(dc, [PresetExportFormat.CurrentVersion]);
             Assert.AreEqual(PresetExportFormat.CurrentVersion, PresetExportFormat.ReadVersion(dc));
             Assert.IsFalse(PresetExportFormat.IsOutdated(dc));
         }
@@ -37,7 +37,7 @@ namespace ForemanTest {
         [TestMethod]
         public void ShowOutdatedWarningIfNeeded_CurrentVersion_ReturnsNull() {
             var dc = new DataCache(false);
-            dc.GetType().GetProperty("Version")!.SetMethod!.Invoke(dc, [1]);
+            dc.GetType().GetProperty("Version")!.SetMethod!.Invoke(dc, [PresetExportFormat.CurrentVersion]);
             ErrorLogging.ClearLog();
 
             Assert.IsNull(PresetExportFormat.ShowOutdatedWarningIfNeeded(dc));
