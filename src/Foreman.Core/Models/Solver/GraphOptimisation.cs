@@ -1,6 +1,7 @@
 ﻿//#define VERBOSEDEBUG
 
 using Foreman.DataCaching;
+using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
 using Foreman.Models.Networks;
@@ -49,13 +50,36 @@ namespace Foreman {
             foreach (BaseNode node in nodes)
                 node.AddConstraints(solver);
 
-            foreach (IGrouping<Network, NetworkNode> network in nodes.OfType<NetworkNode>().Where(n => n.Network is not null).GroupBy(n => n.Network!))
+            foreach (IGrouping<Network, NetworkNode> network in nodes.OfType<NetworkNode>().Where(n => n.Network is not null).GroupBy(n => n.Network!)) {
                 foreach (ItemQualityPair item in network.SelectMany(n => n.InputLinks.Concat(n.OutputLinks)).Select(l => l.Item).Distinct())
                     solver.AddNetworkBalance(
                         network.SelectMany(n => n.InputLinks).Where(l => l.Item.Equals(item)),
                         network.SelectMany(n => n.OutputLinks).Where(l => l.Item.Equals(item)));
+                AddFixedCap(solver, network.Key, [.. network.SelectMany(n => n.InputLinks)]);
+            }
 
             return new SolveGroup(solver, nodes);
+        }
+
+        private void AddFixedCap(ProductionSolver solver, Network network, List<NodeLink> incoming) {
+            if (!NetworkFigures.HasData || network.FixedCount is not int fixedCount)
+                return;
+            if (network.Kind == NetworkKind.Train) {
+                if (network.RoundTripSeconds is not double roundTrip || roundTrip <= 0)
+                    return;
+                var terms = incoming
+                    .Select(l => (Link: l, Capacity: NetworkMath.TrainCapacity(l.Item, network.Wagons, NetworkFigures.CargoWagon, NetworkFigures.FluidWagon)))
+                    .Where(t => t.Capacity > 0)
+                    .Select(t => (t.Link, 1 / t.Capacity));
+                solver.AddFlowCap(terms, fixedCount / roundTrip);
+            } else if (network.FlightDistanceTiles is double distance && NetworkFigures.Robot is IRobot robot && NetworkFigures.Roboport is IRoboport roboport) {
+                double flight = NetworkMath.FlightSeconds(distance, robot, Research);
+                double charge = NetworkMath.ChargeSeconds(NetworkMath.EnergyPerTrip(distance, flight, robot), roboport);
+                int cargo = NetworkMath.RobotCargo(robot, Research);
+                if (cargo <= 0 || flight + charge <= 0)
+                    return;
+                solver.AddFlowCap(incoming.Select(l => (l, (flight + charge) / cargo)), fixedCount);
+            }
         }
 
         internal static SolveFailure? ApplyGroupResult(SolveGroup group) {

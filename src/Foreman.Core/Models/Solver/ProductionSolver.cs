@@ -151,6 +151,12 @@ namespace Foreman.Models.Solver {
                 constraint.SetCoefficient(VariableFor(link), -1);
         }
 
+        public void AddFlowCap(IEnumerable<(NodeLink Link, double Weight)> terms, double max) {
+            ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, max);
+            foreach ((NodeLink link, double weight) in terms)
+                constraint.SetCoefficient(VariableFor(link), weight);
+        }
+
         public void AddCargoBalance(RocketSiloNode node, IReadOnlyList<(IReadOnlyList<NodeLink> Links, double PartsPerItem)> cargo, double partsPerCraft) {
             ILpConstraint constraint = MakeConstraint(0, 0);
             foreach ((IReadOnlyList<NodeLink> links, double partsPerItem) in cargo)

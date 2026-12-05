@@ -132,6 +132,9 @@ namespace Foreman {
                     link.SupplierNode.UpdateState();
                     link.ConsumerNode.UpdateState();
                 }
+                foreach (BaseNode node in nodes)
+                    if (node is NetworkNode { Network.FixedCount: not null } or RocketSiloNode { HasCargo: true, RateType: RateType.Manual })
+                        node.UpdateState();
                 NotifyNodeMutated();
                 UpdateNodeValues();
             }
