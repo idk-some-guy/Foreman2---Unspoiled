@@ -66,7 +66,7 @@ namespace Foreman.Serialization {
                 }
 
                 if (applyResearch)
-                    graph.Research = ReadResearch(document.Research);
+                    graph.Research = ReadResearch(document.Research, cache);
             } catch (Exception e) {
                 ErrorLogging.LogException(e, "Error loading nodes into production graph");
                 graph.DeleteNodes(newNodeCollection.NewNodes);
@@ -135,20 +135,20 @@ namespace Foreman.Serialization {
             }
         }
 
-        private static ResearchState ReadResearch(ResearchSaveData? data) {
+        private static ResearchState ReadResearch(ResearchSaveData? data, DataCache cache) {
             if (data is null)
                 return ResearchState.None;
 
             ResearchSource? source = data.SaveName is not null && data.SavePath is not null && data.SyncedAtUtc is DateTime syncedAt
                 ? new ResearchSource(data.SaveName, data.SavePath, data.TicksPlayed, syncedAt)
                 : null;
-            return new ResearchState(
+            return ResearchStateMapper.MoveRocketPart(new ResearchState(
                 source,
                 ReadFields(data.Values),
                 ReadFields(data.SyncedValues),
                 data.RecipeProductivity,
                 data.SyncedRecipeProductivity,
-                data.Technologies);
+                data.Technologies), cache);
         }
 
         private static Dictionary<ResearchField, double> ReadFields(IReadOnlyDictionary<string, double> values) {

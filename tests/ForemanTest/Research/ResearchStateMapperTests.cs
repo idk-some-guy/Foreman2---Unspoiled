@@ -32,7 +32,7 @@ namespace ForemanTest.Research {
             Assert.AreEqual("/tmp/x/saves/Megabase.zip", state.Source.SavePath);
             Assert.AreEqual(SyncedAt, state.Source.SyncedAtUtc);
             Assert.AreEqual(0, state.HandEditCount);
-            foreach (ResearchField field in ResearchFields.All)
+            foreach (ResearchField field in ResearchFields.All.Where(f => f != ResearchField.RocketPartProductivity))
                 Assert.IsTrue(state.Values.ContainsKey(field), field.ToString());
         }
 

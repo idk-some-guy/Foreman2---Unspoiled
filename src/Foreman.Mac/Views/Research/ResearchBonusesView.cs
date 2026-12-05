@@ -59,10 +59,10 @@ namespace Foreman.Mac.Views.Research {
         private const string NotAppliedYet = "Not applied yet";
 
         private static readonly (string Title, bool IsStored, ResearchField[] Fields)[] Layout = [
-            ("Production", false, [ResearchField.MiningProductivity]),
+            ("Production", false, [ResearchField.MiningProductivity, ResearchField.RocketPartProductivity]),
             ("Labs", true, [ResearchField.LabSpeed, ResearchField.LabProductivity]),
             ("Inserters and belts", false, [ResearchField.InserterStackBonus, ResearchField.BulkInserterCapacityBonus, ResearchField.BeltStackBonus]),
-            ("Robots", true, [ResearchField.RobotSpeed, ResearchField.RobotCargo, ResearchField.RobotBattery]),
+            ("Robots", false, [ResearchField.RobotSpeed, ResearchField.RobotCargo, ResearchField.RobotBattery]),
             ("Trains", true, [ResearchField.TrainBrakingForce]),
         ];
 
@@ -99,7 +99,7 @@ namespace Foreman.Mac.Views.Research {
                     rows[field] = row;
                     items.Add(row.Row);
                     labels.Add(ResearchText.FieldLabel(field));
-                    if (field == ResearchField.MiningProductivity) {
+                    if (field == ResearchField.RocketPartProductivity) {
                         RecipeProductivityRow = BuildRecipeRow();
                         items.Add(RecipeProductivityRow.Row);
                         labels.Add(RecipeProductivityRow.Row.Label!);

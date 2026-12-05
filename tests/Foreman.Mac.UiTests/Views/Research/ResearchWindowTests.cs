@@ -328,9 +328,10 @@ namespace Foreman.Mac.UiTests.Views.Research {
 
             Assert.Equal("Research view", AutomationProperties.GetName(window.SegmentControl));
             ResearchBonusRow mining = window.BonusRow(ResearchField.MiningProductivity);
+            ResearchBonusRow rocket = window.BonusRow(ResearchField.RocketPartProductivity);
             ResearchBonusRow lab = window.BonusRow(ResearchField.LabSpeed);
             Control[] expected = [window.SegmentControl, window.SourceBar.RevertAllButton, window.SourceBar.ChooseButton, window.SourceBar.SyncButton,
-                mining.Stepper, mining.Revert, window.RecipeProductivityRow.ShowRecipesButton, lab.Stepper];
+                mining.Stepper, mining.Revert, rocket.Stepper, window.RecipeProductivityRow.ShowRecipesButton, lab.Stepper];
 
             window.SegmentControl.Focus(NavigationMethod.Tab);
             Assert.True(expected[0].IsKeyboardFocusWithin);

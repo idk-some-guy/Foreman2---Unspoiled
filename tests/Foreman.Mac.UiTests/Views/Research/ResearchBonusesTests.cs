@@ -232,12 +232,44 @@ namespace Foreman.Mac.UiTests.Views.Research {
             ResearchWindow window = rig.Open(Synced());
 
             Assert.Equal(["Production", "Labs", "Inserters and belts", "Robots", "Trains"], window.BonusesView.Groups.Select(g => g.Title));
-            Assert.Equal([null, "Not applied yet", null, "Not applied yet", "Not applied yet"], window.BonusesView.Groups.Select(g => g.Caption));
-            Assert.Equal(["Mining productivity", "Recipe productivity"], window.BonusesView.Groups[0].Labels);
+            Assert.Equal([null, "Not applied yet", null, null, "Not applied yet"], window.BonusesView.Groups.Select(g => g.Caption));
+            Assert.Equal(["Mining productivity", "Rocket part productivity", "Recipe productivity"], window.BonusesView.Groups[0].Labels);
             Assert.Equal(["Lab speed", "Lab productivity"], window.BonusesView.Groups[1].Labels);
             Assert.Equal(["Inserter capacity", "Bulk inserter capacity", "Belt stack size"], window.BonusesView.Groups[2].Labels);
             Assert.Equal(["Robot speed", "Robot cargo size", "Robot battery"], window.BonusesView.Groups[3].Labels);
             Assert.Equal(["Braking force"], window.BonusesView.Groups[4].Labels);
+        }
+
+        [AvaloniaFact]
+        public void RobotsGroup_HasNoHelpSuffix_TrainsKeepsIt() {
+            using var rig = new Rig();
+            ResearchWindow window = rig.Open(Synced());
+
+            Assert.Equal("Not in this save.", AutomationProperties.GetHelpText(window.BonusRow(ResearchField.RobotSpeed).Stepper));
+            Assert.Equal("Not in this save. Not applied yet.", AutomationProperties.GetHelpText(window.BonusRow(ResearchField.TrainBrakingForce).Stepper));
+        }
+
+        [AvaloniaFact]
+        public void RocketPartRow_SitsAfterMining_WithStepperAndHandEditMarks() {
+            using var rig = new Rig();
+            ResearchWindow window = rig.Open(Synced());
+            ResearchBonusRow row = window.BonusRow(ResearchField.RocketPartProductivity);
+
+            Assert.Equal("Rocket part productivity", row.Label);
+            Assert.Equal("Rocket part productivity", AutomationProperties.GetName(row.Stepper));
+            Assert.Equal("Revert Rocket part productivity", AutomationProperties.GetName(row.Revert));
+            Assert.Equal("%", row.Stepper.Unit);
+            Assert.False(row.IsEdited);
+
+            Type(row.Stepper, "30");
+            AnimationClock.Settle(250);
+            window.UpdateLayout();
+
+            Assert.Equal(0.3, rig.Graph.Research.RocketPartProductivity);
+            Assert.True(row.IsEdited);
+            Assert.Equal(1, row.Dot.Opacity);
+            Assert.False(row.Revert.IsReserved);
+            Assert.Equal("Edited by hand. Not in this save.", AutomationProperties.GetHelpText(row.Stepper));
         }
 
         [AvaloniaFact]
@@ -266,7 +298,7 @@ namespace Foreman.Mac.UiTests.Views.Research {
             ResearchBonusRow cargo = window.BonusRow(ResearchField.RobotCargo);
             Type(cargo.Stepper, "2");
             Assert.Equal("plus 2", SpokenValue(cargo.Stepper));
-            Assert.Equal("Edited by hand. Not in this save. Not applied yet.", AutomationProperties.GetHelpText(cargo.Stepper));
+            Assert.Equal("Edited by hand. Not in this save.", AutomationProperties.GetHelpText(cargo.Stepper));
 
             Assert.Equal("Revert All Edits", AutomationProperties.GetName(window.SourceBar.RevertAllButton));
             Assert.Equal("Sets 3 values back to the save.", AutomationProperties.GetHelpText(window.SourceBar.RevertAllButton));

@@ -458,8 +458,13 @@ namespace Foreman {
 
         public bool HasResearchProductivity => ResearchProductivityBonus > 0;
 
-        private double RecipeResearchBonus() =>
-            BaseRecipe.Recipe is { } recipe && MyGraph.Research.RecipeProductivity.TryGetValue(recipe.Name, out double bonus) ? bonus : 0;
+        private double RecipeResearchBonus() {
+            if (BaseRecipe.Recipe is not { } recipe)
+                return 0;
+            if (this is RocketSiloNode || RecipeOwner.SiloFor(recipe) is not null)
+                return MyGraph.Research.RocketPartProductivity ?? 0;
+            return MyGraph.Research.RecipeProductivity.TryGetValue(recipe.Name, out double bonus) ? bonus : 0;
+        }
 
         private double MiningResearchBonus() =>
             SelectedAssembler.Assembler.EntityType == EntityType.Miner ? MyGraph.Research.MiningProductivity ?? 0 : 0;
