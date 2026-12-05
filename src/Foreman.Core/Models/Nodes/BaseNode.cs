@@ -146,6 +146,8 @@ namespace Foreman {
             return (producedRate != 0 || supplyUsedRate != 0) && (producedRate >= 0.0001 || supplyUsedRate >= 0.0001) && (supplyUsedRate == 0 && producedRate != 0 || ((producedRate - supplyUsedRate) / supplyUsedRate) > ((producedRate > 1 && supplyUsedRate > 1) ? 0.001f : 0.01f));
         }
 
+        public virtual double? WantedInputPerSec(ItemQualityPair item) => RateType == RateType.Manual ? inputRateFor(item) * DesiredRatePerSec : null;
+
         public virtual bool ManualRateNotMet() {
             return (RateType == RateType.Manual) && Math.Abs(ActualRatePerSec - DesiredRatePerSec) > 0.0001;
         }

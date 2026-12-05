@@ -44,6 +44,9 @@ namespace Foreman.Models.Nodes {
 
         public override double ActualSetValue => HasCargo ? RocketsPerSecond * CycleSeconds : base.ActualSetValue;
 
+        public override double? WantedInputPerSec(ItemQualityPair item) =>
+            IsCargo(item) ? (RateFor(item) is { RateType: RateType.Manual } manual ? manual.DesiredPerSec : null) : HasCargo ? null : base.WantedInputPerSec(item);
+
         public override bool ManualRateNotMet() => !HasCargo && base.ManualRateNotMet();
 
         public override double GetConsumeRate(ItemQualityPair item) =>

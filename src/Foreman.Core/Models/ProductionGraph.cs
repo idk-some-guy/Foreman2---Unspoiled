@@ -214,8 +214,11 @@ namespace Foreman {
 
         public LogisticsReport Logistics { get; private set; } = LogisticsReport.Empty;
 
+        public NetworkReport NetworkCounts { get; private set; } = NetworkReport.Empty;
+
         internal void RecomputeLogistics() {
             Logistics = LogisticsReport.Compute(this);
+            NetworkCounts = NetworkReport.Compute(this);
             LogisticsUpdated?.Invoke(this, EventArgs.Empty);
         }
 
