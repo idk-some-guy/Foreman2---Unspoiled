@@ -2,7 +2,7 @@ local etable = {}
 local qualityEnabled = 0
 
 -- Keep in sync with PresetExportFormat.CurrentVersion in Foreman (C#).
-local FOREMAN_EXPORT_VERSION = 2
+local FOREMAN_EXPORT_VERSION = 3
 
 
 localindex = 0
@@ -373,6 +373,11 @@ local function ExportQuality()
 	etable['qualities'] = tqualities
 end
 
+local function ReadInto(row, key, read)
+	local ok, value = pcall(read)
+	if ok and value ~= nil then row[key] = value end
+end
+
 local function ExportItems()
 	titems = {}
 	for _, item in pairs(prototypes.item) do
@@ -387,6 +392,7 @@ local function ExportItems()
 		titem['weight'] = item.weight
 
 		titem['ingredient_to_weight_coefficient'] = item.ingredient_to_weight_coefficient
+		ReadInto(titem, 'send_to_orbit_mode', function() return item.send_to_orbit_mode end)
 
 
 		if item.fuel_categories ~= nil and #item.fuel_categories > 0 then
@@ -760,11 +766,6 @@ local function ExportEntities()
 	etable['entities'] = tentities
 end
 
-local function ReadInto(row, key, read)
-	local ok, value = pcall(read)
-	if ok and value ~= nil then row[key] = value end
-end
-
 local function ReadVector(vector)
 	return {vector.x or vector[1], vector.y or vector[2]}
 end
@@ -772,7 +773,7 @@ end
 local function ExportLogistics()
 	local tlogistics = {}
 	local belts = {['transport-belt'] = true, ['underground-belt'] = true, ['splitter'] = true}
-	local nodeFigures = {['cargo-wagon'] = true, ['fluid-wagon'] = true, ['logistic-robot'] = true, ['construction-robot'] = true}
+	local nodeFigures = {['cargo-wagon'] = true, ['fluid-wagon'] = true, ['logistic-robot'] = true, ['construction-robot'] = true, ['rocket-silo'] = true, ['roboport'] = true}
 	for _, entity in pairs(prototypes.entity) do
 		local etype = entity.type
 		if belts[etype] or etype == 'inserter' or etype == 'pump' or nodeFigures[etype] then
@@ -794,13 +795,37 @@ local function ExportLogistics()
 				ReadInto(row, 'inventory_size', function() return entity.get_inventory_size(defines.inventory.cargo_wagon) end)
 			elseif etype == 'fluid-wagon' then
 				ReadInto(row, 'capacity', function() return entity.get_fluid_capacity() end)
+			elseif etype == 'rocket-silo' then
+				ReadInto(row, 'rocket_parts_required', function() return entity.rocket_parts_required end)
+				ReadInto(row, 'rocket_parts_storage_cap', function() return entity.rocket_parts_storage_cap end)
+				ReadInto(row, 'lift_weight', function() return entity.lift_weight end)
+				ReadInto(row, 'fixed_recipe', function() local recipe = entity.fixed_recipe; return type(recipe) == 'string' and recipe or recipe.name end)
+				ReadInto(row, 'rocket_rising_delay', function() return entity.rocket_rising_delay end)
+				ReadInto(row, 'launch_wait_time', function() return entity.launch_wait_time end)
+				ReadInto(row, 'times_to_blink', function() return entity.times_to_blink end)
+				ReadInto(row, 'light_blinking_speed', function() return entity.light_blinking_speed end)
+				ReadInto(row, 'door_opening_speed', function() return entity.door_opening_speed end)
+				ReadInto(row, 'rising_speed', function() return entity.rocket_entity_prototype.rising_speed end)
+				ReadInto(row, 'engine_starting_speed', function() return entity.rocket_entity_prototype.engine_starting_speed end)
+				ReadInto(row, 'flying_speed', function() return entity.rocket_entity_prototype.flying_speed end)
+				ReadInto(row, 'flying_acceleration', function() return entity.rocket_entity_prototype.flying_acceleration end)
+			elseif etype == 'roboport' then
+				ReadInto(row, 'charging_watts', function() return prototypes.mod_data['foremanexport-roboports'].data[entity.name].charging_watts end)
+				ReadInto(row, 'charging_station_count', function() return prototypes.mod_data['foremanexport-roboports'].data[entity.name].charging_station_count end)
+				ReadInto(row, 'logistics_radius', function() return entity.logistic_radius end)
 			else
 				ReadInto(row, 'max_payload_size', function() return entity.max_payload_size end)
 				ReadInto(row, 'speed', function() return entity.speed end)
+				ReadInto(row, 'max_energy', function() return entity.get_max_energy() end)
+				ReadInto(row, 'energy_per_move', function() return entity.energy_per_move end)
+				ReadInto(row, 'energy_per_tick', function() return entity.energy_per_tick end)
 			end
 			table.insert(tlogistics, row)
 		end
 	end
+	local constants = {name = 'utility-constants', type = 'utility-constants'}
+	ReadInto(constants, 'rocket_lift_weight', function() return prototypes.utility_constants.rocket_lift_weight end)
+	table.insert(tlogistics, constants)
 	etable['logistics'] = tlogistics
 end
 

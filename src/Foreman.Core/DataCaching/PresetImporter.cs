@@ -112,7 +112,7 @@ namespace Foreman.DataCaching {
             FactorioModListHelper.SetModState(modsPath, "foremanexport", enabled: true, removeFromListWhenDisabled: false);
 
             try {
-                FactorioBundledModHelper.CopyToModsFolder(exportModName, modsPath, "info.json", "instrument-after-data.lua", "instrument-control.lua");
+                FactorioBundledModHelper.CopyToModsFolder(exportModName, modsPath, "info.json", "data-final-fixes.lua", "instrument-after-data.lua", "instrument-control.lua");
             } catch (Exception e) {
                 CleanupFailedImport(tempSavePath, modsPath);
                 if (e is UnauthorizedAccessException) {

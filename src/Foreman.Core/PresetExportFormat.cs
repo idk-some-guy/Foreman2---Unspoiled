@@ -10,7 +10,7 @@ namespace Foreman {
         public const string VersionPropertyName = "foreman_export_version";
 
         /// <summary>Latest export schema version understood by this Foreman build.</summary>
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         public static int ReadVersion(DataCache? dc) => dc?.Version ?? 0;
 

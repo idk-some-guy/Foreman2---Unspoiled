@@ -3,7 +3,7 @@
     0,
     0
   ],
-  "foreman_export_version": 2,
+  "foreman_export_version": 3,
   "mods": [
     {
       "name": "core",
@@ -44493,6 +44493,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Wooden chest"
     },
     {
@@ -44503,6 +44504,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Iron chest"
     },
     {
@@ -44513,6 +44515,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Steel chest"
     },
     {
@@ -44523,6 +44526,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Storage tank"
     },
     {
@@ -44533,6 +44537,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Transport belt"
     },
     {
@@ -44543,6 +44548,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fast transport belt"
     },
     {
@@ -44553,6 +44559,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Express transport belt"
     },
     {
@@ -44563,6 +44570,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Turbo transport belt"
     },
     {
@@ -44573,6 +44581,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Underground belt"
     },
     {
@@ -44583,6 +44592,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fast underground belt"
     },
     {
@@ -44593,6 +44603,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Express underground belt"
     },
     {
@@ -44603,6 +44614,7 @@
       "stack_size": 50,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Turbo underground belt"
     },
     {
@@ -44613,6 +44625,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Splitter"
     },
     {
@@ -44623,6 +44636,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fast splitter"
     },
     {
@@ -44633,6 +44647,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Express splitter"
     },
     {
@@ -44643,6 +44658,7 @@
       "stack_size": 50,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Turbo splitter"
     },
     {
@@ -44653,6 +44669,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Loader"
     },
     {
@@ -44663,6 +44680,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fast loader"
     },
     {
@@ -44673,6 +44691,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Express loader"
     },
     {
@@ -44683,6 +44702,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Turbo loader"
     },
     {
@@ -44693,6 +44713,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Burner inserter"
     },
     {
@@ -44703,6 +44724,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Inserter"
     },
     {
@@ -44713,6 +44735,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Long-handed inserter"
     },
     {
@@ -44723,6 +44746,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fast inserter"
     },
     {
@@ -44733,6 +44757,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Bulk inserter"
     },
     {
@@ -44743,6 +44768,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Stack inserter"
     },
     {
@@ -44753,6 +44779,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Small electric pole"
     },
     {
@@ -44763,6 +44790,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Medium electric pole"
     },
     {
@@ -44773,6 +44801,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Big electric pole"
     },
     {
@@ -44783,6 +44812,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Substation"
     },
     {
@@ -44793,6 +44823,7 @@
       "stack_size": 100,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Pipe"
     },
     {
@@ -44803,6 +44834,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Pipe to ground"
     },
     {
@@ -44813,6 +44845,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Pump"
     },
     {
@@ -44823,6 +44856,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rail"
     },
     {
@@ -44833,6 +44867,7 @@
       "stack_size": 10,
       "weight": 500000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rail ramp"
     },
     {
@@ -44843,6 +44878,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rail support"
     },
     {
@@ -44853,6 +44889,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Train stop"
     },
     {
@@ -44863,6 +44900,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rail signal"
     },
     {
@@ -44873,6 +44911,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rail chain signal"
     },
     {
@@ -44883,6 +44922,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Locomotive"
     },
     {
@@ -44893,6 +44933,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cargo wagon"
     },
     {
@@ -44903,6 +44944,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fluid wagon"
     },
     {
@@ -44913,6 +44955,7 @@
       "stack_size": 5,
       "weight": 531666,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artillery wagon"
     },
     {
@@ -44923,6 +44966,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Car"
     },
     {
@@ -44933,6 +44977,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tank"
     },
     {
@@ -44943,6 +44988,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron"
     },
     {
@@ -44953,6 +44999,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Logistic robot"
     },
     {
@@ -44963,6 +45010,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Construction robot"
     },
     {
@@ -44973,6 +45021,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Active provider chest"
     },
     {
@@ -44983,6 +45032,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Passive provider chest"
     },
     {
@@ -44993,6 +45043,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Storage chest"
     },
     {
@@ -45003,6 +45054,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Buffer chest"
     },
     {
@@ -45013,6 +45065,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Requester chest"
     },
     {
@@ -45023,6 +45076,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Roboport"
     },
     {
@@ -45033,6 +45087,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lamp"
     },
     {
@@ -45043,6 +45098,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Arithmetic combinator"
     },
     {
@@ -45053,6 +45109,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Decider combinator"
     },
     {
@@ -45063,6 +45120,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Selector combinator"
     },
     {
@@ -45073,6 +45131,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Constant combinator"
     },
     {
@@ -45083,6 +45142,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Power switch"
     },
     {
@@ -45093,6 +45153,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Programmable speaker"
     },
     {
@@ -45103,6 +45164,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Display panel"
     },
     {
@@ -45113,6 +45175,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Stone brick"
     },
     {
@@ -45123,6 +45186,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Concrete"
     },
     {
@@ -45133,6 +45197,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Hazard concrete"
     },
     {
@@ -45143,6 +45208,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Refined concrete"
     },
     {
@@ -45153,6 +45219,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Refined hazard concrete"
     },
     {
@@ -45163,6 +45230,7 @@
       "stack_size": 100,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Landfill"
     },
     {
@@ -45173,6 +45241,7 @@
       "stack_size": 100,
       "weight": 14750,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artificial yumako soil"
     },
     {
@@ -45183,6 +45252,7 @@
       "stack_size": 100,
       "weight": 67250,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Overgrowth yumako soil"
     },
     {
@@ -45193,6 +45263,7 @@
       "stack_size": 100,
       "weight": 14750,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artificial jellynut soil"
     },
     {
@@ -45203,6 +45274,7 @@
       "stack_size": 100,
       "weight": 67250,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Overgrowth jellynut soil"
     },
     {
@@ -45213,6 +45285,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Ice platform"
     },
     {
@@ -45223,6 +45296,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Foundation"
     },
     {
@@ -45233,6 +45307,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cliff explosives"
     },
     {
@@ -45243,6 +45318,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Repair pack"
     },
     {
@@ -45253,6 +45329,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Blueprint"
     },
     {
@@ -45263,6 +45340,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Deconstruction planner"
     },
     {
@@ -45273,6 +45351,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Upgrade planner"
     },
     {
@@ -45283,6 +45362,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Blueprint book"
     },
     {
@@ -45293,6 +45373,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Copy paste tool"
     },
     {
@@ -45303,6 +45384,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cut paste tool"
     },
     {
@@ -45313,6 +45395,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Boiler"
     },
     {
@@ -45323,6 +45406,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Steam engine"
     },
     {
@@ -45333,6 +45417,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Solar panel"
     },
     {
@@ -45343,6 +45428,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Accumulator"
     },
     {
@@ -45353,6 +45439,7 @@
       "stack_size": 10,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Nuclear reactor"
     },
     {
@@ -45363,6 +45450,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heat pipe"
     },
     {
@@ -45373,6 +45461,7 @@
       "stack_size": 50,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heat exchanger"
     },
     {
@@ -45383,6 +45472,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Steam turbine"
     },
     {
@@ -45393,6 +45483,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fusion reactor"
     },
     {
@@ -45403,6 +45494,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fusion generator"
     },
     {
@@ -45413,6 +45505,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Burner mining drill"
     },
     {
@@ -45423,6 +45516,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electric mining drill"
     },
     {
@@ -45433,6 +45527,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Big mining drill"
     },
     {
@@ -45443,6 +45538,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Offshore pump"
     },
     {
@@ -45453,6 +45549,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Pumpjack"
     },
     {
@@ -45463,6 +45560,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Stone furnace"
     },
     {
@@ -45473,6 +45571,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Steel furnace"
     },
     {
@@ -45483,6 +45582,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electric furnace"
     },
     {
@@ -45493,6 +45593,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Foundry"
     },
     {
@@ -45503,6 +45604,7 @@
       "stack_size": 20,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Recycler"
     },
     {
@@ -45513,6 +45615,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Agricultural tower"
     },
     {
@@ -45523,6 +45626,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Biochamber"
     },
     {
@@ -45533,6 +45637,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Captive biter spawner"
     },
     {
@@ -45543,6 +45648,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Assembling machine 1"
     },
     {
@@ -45553,6 +45659,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Assembling machine 2"
     },
     {
@@ -45563,6 +45670,7 @@
       "stack_size": 50,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Assembling machine 3"
     },
     {
@@ -45573,6 +45681,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Oil refinery"
     },
     {
@@ -45583,6 +45692,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Chemical plant"
     },
     {
@@ -45593,6 +45703,7 @@
       "stack_size": 10,
       "weight": 662500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Centrifuge"
     },
     {
@@ -45603,6 +45714,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electromagnetic plant"
     },
     {
@@ -45613,6 +45725,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cryogenic plant"
     },
     {
@@ -45623,6 +45736,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lab"
     },
     {
@@ -45633,6 +45747,7 @@
       "stack_size": 5,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Biolab"
     },
     {
@@ -45643,6 +45758,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lightning rod"
     },
     {
@@ -45653,6 +45769,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lightning collector"
     },
     {
@@ -45663,6 +45780,7 @@
       "stack_size": 20,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heating tower"
     },
     {
@@ -45673,6 +45791,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Beacon"
     },
     {
@@ -45683,6 +45802,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Speed module"
     },
     {
@@ -45693,6 +45813,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Speed module 2"
     },
     {
@@ -45703,6 +45824,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Speed module 3"
     },
     {
@@ -45713,6 +45835,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Efficiency module"
     },
     {
@@ -45723,6 +45846,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Efficiency module 2"
     },
     {
@@ -45733,6 +45857,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Efficiency module 3"
     },
     {
@@ -45743,6 +45868,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Productivity module"
     },
     {
@@ -45753,6 +45879,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Productivity module 2"
     },
     {
@@ -45763,6 +45890,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Productivity module 3"
     },
     {
@@ -45773,6 +45901,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Quality module"
     },
     {
@@ -45783,6 +45912,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Quality module 2"
     },
     {
@@ -45793,6 +45923,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Quality module 3"
     },
     {
@@ -45803,6 +45934,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Empty module slot"
     },
     {
@@ -45813,6 +45945,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -45828,6 +45961,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -45843,6 +45977,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Stone"
     },
     {
@@ -45853,6 +45988,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Iron ore"
     },
     {
@@ -45863,6 +45999,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Copper ore"
     },
     {
@@ -45873,6 +46010,7 @@
       "stack_size": 50,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Uranium ore"
     },
     {
@@ -45883,6 +46021,7 @@
       "stack_size": 100,
       "weight": 3333.3333282470703125,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "manual",
       "spoil_result": "spoilage",
       "q_spoil_time": [
         {
@@ -45920,6 +46059,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Ice"
     },
     {
@@ -45930,6 +46070,7 @@
       "stack_size": 100,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Iron plate"
     },
     {
@@ -45940,6 +46081,7 @@
       "stack_size": 100,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Copper plate"
     },
     {
@@ -45950,6 +46092,7 @@
       "stack_size": 100,
       "weight": 2500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Steel plate"
     },
     {
@@ -45960,6 +46103,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -45975,6 +46119,7 @@
       "stack_size": 100,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Plastic bar"
     },
     {
@@ -45985,6 +46130,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Sulfur"
     },
     {
@@ -45995,6 +46141,7 @@
       "stack_size": 200,
       "weight": 2500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Battery"
     },
     {
@@ -46005,6 +46152,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Explosives"
     },
     {
@@ -46015,6 +46163,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46030,6 +46179,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Water barrel"
     },
     {
@@ -46040,6 +46190,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Crude oil barrel"
     },
     {
@@ -46050,6 +46201,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Petroleum gas barrel"
     },
     {
@@ -46060,6 +46212,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Light oil barrel"
     },
     {
@@ -46070,6 +46223,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heavy oil barrel"
     },
     {
@@ -46080,6 +46234,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lubricant barrel"
     },
     {
@@ -46090,6 +46245,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Sulfuric acid barrel"
     },
     {
@@ -46100,6 +46256,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fluoroketone (Hot) barrel"
     },
     {
@@ -46110,6 +46267,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Fluoroketone (Cold) barrel"
     },
     {
@@ -46120,6 +46278,7 @@
       "stack_size": 100,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Iron gear wheel"
     },
     {
@@ -46130,6 +46289,7 @@
       "stack_size": 100,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Iron stick"
     },
     {
@@ -46140,6 +46300,7 @@
       "stack_size": 200,
       "weight": 250,
       "ingredient_to_weight_coefficient": 0.25,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Copper cable"
     },
     {
@@ -46150,6 +46311,7 @@
       "stack_size": 10,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Barrel"
     },
     {
@@ -46160,6 +46322,7 @@
       "stack_size": 200,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.28000000000000003552713678800500929355621337890625,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electronic circuit"
     },
     {
@@ -46170,6 +46333,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.28000000000000003552713678800500929355621337890625,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Advanced circuit"
     },
     {
@@ -46180,6 +46344,7 @@
       "stack_size": 100,
       "weight": 3333.3333282470703125,
       "ingredient_to_weight_coefficient": 0.25,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Processing unit"
     },
     {
@@ -46190,6 +46355,7 @@
       "stack_size": 50,
       "weight": 2500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Engine unit"
     },
     {
@@ -46200,6 +46366,7 @@
       "stack_size": 50,
       "weight": 2500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electric engine unit"
     },
     {
@@ -46210,6 +46377,7 @@
       "stack_size": 50,
       "weight": 6666.666656494140625,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Flying robot frame"
     },
     {
@@ -46220,6 +46388,7 @@
       "stack_size": 50,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Low density structure"
     },
     {
@@ -46230,6 +46399,7 @@
       "stack_size": 20,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46245,6 +46415,7 @@
       "stack_size": 100,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Uranium-235"
     },
     {
@@ -46255,6 +46426,7 @@
       "stack_size": 100,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Uranium-238"
     },
     {
@@ -46265,6 +46437,7 @@
       "stack_size": 50,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "nuclear"
       ],
@@ -46281,6 +46454,7 @@
       "stack_size": 50,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Depleted uranium fuel cell"
     },
     {
@@ -46291,6 +46465,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46306,6 +46481,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Calcite"
     },
     {
@@ -46316,6 +46492,7 @@
       "stack_size": 50,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tungsten ore"
     },
     {
@@ -46326,6 +46503,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tungsten carbide"
     },
     {
@@ -46336,6 +46514,7 @@
       "stack_size": 50,
       "weight": 4000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tungsten plate"
     },
     {
@@ -46346,6 +46525,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Scrap"
     },
     {
@@ -46356,6 +46536,7 @@
       "stack_size": 50,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Holmium ore"
     },
     {
@@ -46366,6 +46547,7 @@
       "stack_size": 100,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Holmium plate"
     },
     {
@@ -46376,6 +46558,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.6,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Superconductor"
     },
     {
@@ -46386,6 +46569,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Supercapacitor"
     },
     {
@@ -46396,6 +46580,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46420,6 +46605,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46444,6 +46630,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46486,6 +46673,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46528,6 +46716,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "spoil_result": "iron-ore",
       "q_spoil_time": [
         {
@@ -46565,6 +46754,7 @@
       "stack_size": 50,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "spoil_result": "copper-ore",
       "q_spoil_time": [
         {
@@ -46602,6 +46792,7 @@
       "stack_size": 200,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46617,6 +46808,7 @@
       "stack_size": 100,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "nutrients"
       ],
@@ -46659,6 +46851,7 @@
       "stack_size": 100,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "food"
       ],
@@ -46701,6 +46894,7 @@
       "stack_size": 100,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46743,6 +46937,7 @@
       "stack_size": 100,
       "weight": 500,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46785,6 +46980,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Carbon fiber"
     },
     {
@@ -46795,6 +46991,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46810,6 +47007,7 @@
       "stack_size": 20,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46825,6 +47023,7 @@
       "stack_size": 10,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "chemical"
       ],
@@ -46849,6 +47048,7 @@
       "stack_size": 50,
       "weight": 4000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lithium"
     },
     {
@@ -46859,6 +47059,7 @@
       "stack_size": 100,
       "weight": 2000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lithium plate"
     },
     {
@@ -46869,6 +47070,7 @@
       "stack_size": 100,
       "weight": 5000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Quantum processor"
     },
     {
@@ -46879,6 +47081,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "fuel_categories": [
         "fusion"
       ],
@@ -46894,6 +47097,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Automation science pack"
     },
     {
@@ -46904,6 +47108,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Logistic science pack"
     },
     {
@@ -46914,6 +47119,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Military science pack"
     },
     {
@@ -46924,6 +47130,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Chemical science pack"
     },
     {
@@ -46934,6 +47141,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Production science pack"
     },
     {
@@ -46944,6 +47152,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Utility science pack"
     },
     {
@@ -46954,6 +47163,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Space science pack"
     },
     {
@@ -46964,6 +47174,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Metallurgic science pack"
     },
     {
@@ -46974,6 +47185,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "spoil_result": "spoilage",
       "q_spoil_time": [
         {
@@ -47011,6 +47223,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electromagnetic science pack"
     },
     {
@@ -47021,6 +47234,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cryogenic science pack"
     },
     {
@@ -47031,6 +47245,7 @@
       "stack_size": 200,
       "weight": 1000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Promethium science pack"
     },
     {
@@ -47041,6 +47256,7 @@
       "stack_size": 100000,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Coin"
     },
     {
@@ -47051,6 +47267,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Science"
     },
     {
@@ -47061,6 +47278,7 @@
       "stack_size": 1,
       "weight": 10000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rocket silo"
     },
     {
@@ -47071,6 +47289,7 @@
       "stack_size": 5,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rocket part"
     },
     {
@@ -47081,6 +47300,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cargo landing pad"
     },
     {
@@ -47091,6 +47311,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cargo bay"
     },
     {
@@ -47101,6 +47322,7 @@
       "stack_size": 10,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Landing pad unloading bay"
     },
     {
@@ -47111,6 +47333,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Space platform foundation"
     },
     {
@@ -47121,6 +47344,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Asteroid collector"
     },
     {
@@ -47131,6 +47355,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Crusher"
     },
     {
@@ -47141,6 +47366,7 @@
       "stack_size": 10,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Thruster"
     },
     {
@@ -47151,6 +47377,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Space platform starter pack"
     },
     {
@@ -47161,6 +47388,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Space platform hub"
     },
     {
@@ -47171,6 +47399,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Metallic asteroid chunk"
     },
     {
@@ -47181,6 +47410,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Carbonic asteroid chunk"
     },
     {
@@ -47191,6 +47421,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Oxide asteroid chunk"
     },
     {
@@ -47201,6 +47432,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Promethium asteroid chunk"
     },
     {
@@ -47211,6 +47443,7 @@
       "stack_size": 5,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Pistol"
     },
     {
@@ -47221,6 +47454,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Submachine gun"
     },
     {
@@ -47231,6 +47465,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Vehicle machine gun"
     },
     {
@@ -47241,6 +47476,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Vehicle machine gun"
     },
     {
@@ -47251,6 +47487,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Railgun"
     },
     {
@@ -47261,6 +47498,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tesla gun"
     },
     {
@@ -47271,6 +47509,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Vehicle flamethrower"
     },
     {
@@ -47281,6 +47520,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Shotgun"
     },
     {
@@ -47291,6 +47531,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Combat shotgun"
     },
     {
@@ -47301,6 +47542,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rocket launcher"
     },
     {
@@ -47311,6 +47553,7 @@
       "stack_size": 5,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Flamethrower"
     },
     {
@@ -47321,6 +47564,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artillery cannon"
     },
     {
@@ -47331,6 +47575,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron rocket launcher"
     },
     {
@@ -47341,6 +47586,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron rocket launcher"
     },
     {
@@ -47351,6 +47597,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron rocket launcher"
     },
     {
@@ -47361,6 +47608,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron rocket launcher"
     },
     {
@@ -47371,6 +47619,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tank cannon"
     },
     {
@@ -47381,6 +47630,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Firearm magazine"
     },
     {
@@ -47391,6 +47641,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Piercing rounds magazine"
     },
     {
@@ -47401,6 +47652,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Uranium rounds magazine"
     },
     {
@@ -47411,6 +47663,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Shotgun shells"
     },
     {
@@ -47421,6 +47674,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Piercing shotgun shells"
     },
     {
@@ -47431,6 +47685,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cannon shell"
     },
     {
@@ -47441,6 +47696,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Explosive cannon shell"
     },
     {
@@ -47451,6 +47707,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Uranium cannon shell"
     },
     {
@@ -47461,6 +47718,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Explosive uranium cannon shell"
     },
     {
@@ -47471,6 +47729,7 @@
       "stack_size": 1,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artillery shell"
     },
     {
@@ -47481,6 +47740,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rocket"
     },
     {
@@ -47491,6 +47751,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Explosive rocket"
     },
     {
@@ -47501,6 +47762,7 @@
       "stack_size": 10,
       "weight": 1500000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Atomic bomb"
     },
     {
@@ -47511,6 +47773,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Capture bot rocket"
     },
     {
@@ -47521,6 +47784,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Flamethrower ammo"
     },
     {
@@ -47531,6 +47795,7 @@
       "stack_size": 10,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Railgun ammo"
     },
     {
@@ -47541,6 +47806,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tesla ammo"
     },
     {
@@ -47551,6 +47817,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Grenade"
     },
     {
@@ -47561,6 +47828,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Cluster grenade"
     },
     {
@@ -47571,6 +47839,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Poison capsule"
     },
     {
@@ -47581,6 +47850,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Slowdown capsule"
     },
     {
@@ -47591,6 +47861,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Defender capsule"
     },
     {
@@ -47601,6 +47872,7 @@
       "stack_size": 100,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Distractor capsule"
     },
     {
@@ -47611,6 +47883,7 @@
       "stack_size": 100,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Destroyer capsule"
     },
     {
@@ -47621,6 +47894,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Light armor"
     },
     {
@@ -47631,6 +47905,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heavy armor"
     },
     {
@@ -47641,6 +47916,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Modular armor"
     },
     {
@@ -47651,6 +47927,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Power armor"
     },
     {
@@ -47661,6 +47938,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Power armor MK2"
     },
     {
@@ -47671,6 +47949,7 @@
       "stack_size": 1,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Mech armor"
     },
     {
@@ -47681,6 +47960,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Portable solar panel"
     },
     {
@@ -47691,6 +47971,7 @@
       "stack_size": 20,
       "weight": 250000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Portable fission reactor"
     },
     {
@@ -47701,6 +47982,7 @@
       "stack_size": 20,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Portable fusion reactor"
     },
     {
@@ -47711,6 +47993,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal battery"
     },
     {
@@ -47721,6 +48004,7 @@
       "stack_size": 20,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal battery MK2"
     },
     {
@@ -47731,6 +48015,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal battery MK3"
     },
     {
@@ -47741,6 +48026,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Belt immunity equipment"
     },
     {
@@ -47751,6 +48037,7 @@
       "stack_size": 20,
       "weight": 79166,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Exoskeleton"
     },
     {
@@ -47761,6 +48048,7 @@
       "stack_size": 20,
       "weight": 106250,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal roboport"
     },
     {
@@ -47771,6 +48059,7 @@
       "stack_size": 20,
       "weight": 373958,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal roboport MK2"
     },
     {
@@ -47781,6 +48070,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Nightvision"
     },
     {
@@ -47791,6 +48081,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Toolbelt equipment"
     },
     {
@@ -47801,6 +48092,7 @@
       "stack_size": 20,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Energy shield"
     },
     {
@@ -47811,6 +48103,7 @@
       "stack_size": 20,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Energy shield MK2"
     },
     {
@@ -47821,6 +48114,7 @@
       "stack_size": 20,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Personal laser defense"
     },
     {
@@ -47831,6 +48125,7 @@
       "stack_size": 20,
       "weight": 233333,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Discharge defense"
     },
     {
@@ -47841,6 +48136,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Wall"
     },
     {
@@ -47851,6 +48147,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Gate"
     },
     {
@@ -47861,6 +48158,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Radar"
     },
     {
@@ -47871,6 +48169,7 @@
       "stack_size": 100,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Land mine"
     },
     {
@@ -47881,6 +48180,7 @@
       "stack_size": 50,
       "weight": 20000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Gun turret"
     },
     {
@@ -47891,6 +48191,7 @@
       "stack_size": 50,
       "weight": 40000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Laser turret"
     },
     {
@@ -47901,6 +48202,7 @@
       "stack_size": 50,
       "weight": 50000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Flamethrower turret"
     },
     {
@@ -47911,6 +48213,7 @@
       "stack_size": 10,
       "weight": 200000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artillery turret"
     },
     {
@@ -47921,6 +48224,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Rocket turret"
     },
     {
@@ -47931,6 +48235,7 @@
       "stack_size": 10,
       "weight": 100000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Tesla turret"
     },
     {
@@ -47941,6 +48246,7 @@
       "stack_size": 10,
       "weight": 1000000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Railgun turret"
     },
     {
@@ -47951,6 +48257,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 0"
     },
     {
@@ -47961,6 +48268,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 1"
     },
     {
@@ -47971,6 +48279,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 2"
     },
     {
@@ -47981,6 +48290,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 3"
     },
     {
@@ -47991,6 +48301,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 4"
     },
     {
@@ -48001,6 +48312,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 5"
     },
     {
@@ -48011,6 +48323,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 6"
     },
     {
@@ -48021,6 +48334,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 7"
     },
     {
@@ -48031,6 +48345,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 8"
     },
     {
@@ -48041,6 +48356,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Parameter 9"
     },
     {
@@ -48051,6 +48367,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Copper wire"
     },
     {
@@ -48061,6 +48378,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Green wire"
     },
     {
@@ -48071,6 +48389,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Red wire"
     },
     {
@@ -48081,6 +48400,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Spidertron remote"
     },
     {
@@ -48091,6 +48411,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Discharge defense remote"
     },
     {
@@ -48101,6 +48422,7 @@
       "stack_size": 1,
       "weight": 0,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Artillery targeting remote"
     },
     {
@@ -48111,6 +48433,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Unknown item"
     },
     {
@@ -48121,6 +48444,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "No item"
     },
     {
@@ -48131,6 +48455,7 @@
       "stack_size": 1,
       "weight": 250000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electric energy interface equipment"
     },
     {
@@ -48141,6 +48466,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Electric energy interface"
     },
     {
@@ -48151,6 +48477,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Linked chest"
     },
     {
@@ -48161,6 +48488,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Proxy container"
     },
     {
@@ -48171,6 +48499,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Bottomless chest"
     },
     {
@@ -48181,6 +48510,7 @@
       "stack_size": 20,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Heat interface"
     },
     {
@@ -48191,6 +48521,7 @@
       "stack_size": 50,
       "weight": 10000,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Lane splitter"
     },
     {
@@ -48201,6 +48532,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Linked belt"
     },
     {
@@ -48211,6 +48543,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "One-way valve"
     },
     {
@@ -48221,6 +48554,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Overflow valve"
     },
     {
@@ -48231,6 +48565,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Top-up valve"
     },
     {
@@ -48241,6 +48576,7 @@
       "stack_size": 5,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Infinity cargo wagon"
     },
     {
@@ -48251,6 +48587,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Infinity chest"
     },
     {
@@ -48261,6 +48598,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Infinity pipe"
     },
     {
@@ -48271,6 +48609,7 @@
       "stack_size": 1,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Selection tool"
     },
     {
@@ -48281,6 +48620,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Simple entity with force"
     },
     {
@@ -48291,6 +48631,7 @@
       "stack_size": 50,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Simple entity with owner"
     },
     {
@@ -48301,6 +48642,7 @@
       "stack_size": 10,
       "weight": 100,
       "ingredient_to_weight_coefficient": 0.5,
+      "send_to_orbit_mode": "not-sendable",
       "localised_name": "Burner generator"
     }
   ],
@@ -55170,13 +55512,46 @@
       "name": "logistic-robot",
       "type": "logistic-robot",
       "max_payload_size": 1,
-      "speed": 0.05
+      "speed": 0.05,
+      "max_energy": 1500000,
+      "energy_per_move": 5000,
+      "energy_per_tick": 50
     },
     {
       "name": "construction-robot",
       "type": "construction-robot",
       "max_payload_size": 1,
-      "speed": 0.06
+      "speed": 0.06,
+      "max_energy": 3000000,
+      "energy_per_move": 5000,
+      "energy_per_tick": 50
+    },
+    {
+      "name": "roboport",
+      "type": "roboport",
+      "charging_watts": 500000,
+      "charging_station_count": 4,
+      "logistics_radius": 25
+    },
+    {
+      "name": "rocket-silo",
+      "type": "rocket-silo",
+      "rocket_parts_required": 50,
+      "rocket_parts_storage_cap": 50,
+      "lift_weight": 1000000,
+      "fixed_recipe": "rocket-part",
+      "rocket_rising_delay": 30,
+      "launch_wait_time": 120,
+      "light_blinking_speed": 0.0055555555555555553581825733999721705913543701171875,
+      "door_opening_speed": 0.0039215686274509803155297049670480191707611083984375,
+      "rising_speed": 0.002380952380952380931233847149997018277645111083984375,
+      "engine_starting_speed": 0.00303030303030303027611580546363256871700286865234375,
+      "flying_speed": 8.3333333333333339254522798000834882259368896484375e-06,
+      "flying_acceleration": 0.01
+    },
+    {
+      "name": "utility-constants",
+      "type": "utility-constants"
     }
   ],
   "resources": [
