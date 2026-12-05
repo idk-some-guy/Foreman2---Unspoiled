@@ -137,6 +137,8 @@ namespace Foreman.Mac.Views.Networks {
             if (viewModel is null)
                 return;
             Network? selected = SelectedNetwork;
+            typedRename = renameBox?.Text;
+            renameBox = null;
             list.Items.Clear();
             foreach (NetworkRow row in viewModel.Rows)
                 list.Items.Add(ItemFor(row));
@@ -145,7 +147,10 @@ namespace Foreman.Mac.Views.Networks {
             list.MinHeight = viewModel.IsEmpty ? 118 : 0;
             emptyState.IsVisible = viewModel.IsEmpty;
             removeButton.IsEnabled = SelectedNetwork is not null;
+            typedRename = null;
         }
+
+        private string? typedRename;
 
         private ListBoxItem ItemFor(NetworkRow row) {
             var glyph = NetworkGlyphs.Create(NetworkGlyphs.KindKey(row.IsTrain, 16), "Foreman.Color.TextSecondary");
@@ -191,7 +196,8 @@ namespace Foreman.Mac.Views.Networks {
         }
 
         private void StartEditing(ListBoxItem item, Grid grid, TextBlock name, NetworkRow row) {
-            var box = new TextBox { Name = "NetworkRename", Theme = NetworkGlyphs.KitTheme("Kit.TextField"), Text = row.Name, Height = 22, VerticalAlignment = VerticalAlignment.Center };
+            var box = new TextBox { Name = "NetworkRename", Theme = NetworkGlyphs.KitTheme("Kit.TextField"), Text = typedRename ?? row.Name, Height = 22, VerticalAlignment = VerticalAlignment.Center };
+            bool restored = typedRename is not null;
             AutomationProperties.SetName(box, "Network name");
             Grid.SetColumn(box, 1);
             name.IsVisible = false;
@@ -204,7 +210,10 @@ namespace Foreman.Mac.Views.Networks {
             };
             box.AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => {
                 box.Focus(NavigationMethod.Tab);
-                box.SelectAll();
+                if (restored)
+                    box.CaretIndex = box.Text?.Length ?? 0;
+                else
+                    box.SelectAll();
             });
         }
 

@@ -71,6 +71,7 @@ namespace Foreman.Mac.ViewModels {
             if (nodes.Count > 0 && !nodes.SequenceEqual(Selection))
                 CloseNetworkSilently();
             Selection = nodes;
+            CloseCanvasNetworkWhenDeselected();
             OnPropertyChanged(nameof(Selection));
             OnPropertyChanged(nameof(Node));
             OnPropertyChanged(nameof(HasNode));
@@ -85,12 +86,18 @@ namespace Foreman.Mac.ViewModels {
             if (links.Count > 0 && !links.SequenceEqual(Links))
                 CloseNetworkSilently();
             Links = links;
+            CloseCanvasNetworkWhenDeselected();
             OnPropertyChanged(nameof(Node));
             OnPropertyChanged(nameof(HasNode));
             OnPropertyChanged(nameof(Segment));
             NotifyLinkState();
             if (wasVisible != IsVisible)
                 OnPropertyChanged(nameof(IsVisible));
+        }
+
+        private void CloseCanvasNetworkWhenDeselected() {
+            if (HasNetwork && !OpenedFromList && Selection.Count == 0 && Links.Count == 0)
+                CloseNetworkSilently();
         }
 
         private void CloseNetworkSilently() {

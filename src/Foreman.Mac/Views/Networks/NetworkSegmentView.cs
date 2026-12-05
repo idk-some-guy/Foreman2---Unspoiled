@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
@@ -97,7 +98,7 @@ namespace Foreman.Mac.Views.Networks {
             nameRow = Row("Name", nameBox);
             figureStepper = new Stepper {
                 Name = "NetworkFigure", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 88, Minimum = 1, Increment = 10, IsClearable = true,
-                Placeholder = "Not set", IsEmpty = true,
+                Placeholder = "Not set", SpokenPlaceholder = "not set", IsEmpty = true,
             };
             figureRow = Row("Round trip", figureStepper);
 
@@ -110,7 +111,7 @@ namespace Foreman.Mac.Views.Networks {
             AutomationProperties.SetAccessibilityView(layoutRow.Content as Control ?? layoutRow, AccessibilityView.Raw);
 
             conflictBlock = new NoticeBlock { Name = "NetworkConflict", Theme = NetworkGlyphs.KitTheme("Kit.NoticeBlock"), Tone = NoticeTone.Error, Margin = new Thickness(12, 0), IsVisible = false, Transitions = Motion.FormRowReflowTransitions };
-            noDataPanel = new StatePanel { Name = "NetworkNoData", Theme = NetworkGlyphs.KitTheme("Kit.StatePanel"), Shape = StatePanelShape.Error, IsVisible = false };
+            noDataPanel = new StatePanel { Name = "NetworkNoData", Theme = NetworkGlyphs.KitTheme("Kit.StatePanel"), Shape = StatePanelShape.Error, ForceCompact = true, HorizontalAlignment = HorizontalAlignment.Left, IsVisible = false };
             var openPresets = new Button { Content = "Open Presets…", Theme = NetworkGlyphs.KitTheme("Kit.Button") };
             ButtonRow.SetRole(openPresets, ButtonRowRole.Other);
             openPresets.Click += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
@@ -193,7 +194,7 @@ namespace Foreman.Mac.Views.Networks {
             figureStepper.PropertyChanged += (_, e) => {
                 if (applying || ViewModel is null)
                     return;
-                if (e.Property == Stepper.ValueProperty || e.Property == Stepper.IsEmptyProperty)
+                if (e.Property == Stepper.IsEmptyProperty || (e.Property == Stepper.ValueProperty && !figureStepper.IsEmpty))
                     ViewModel.CommitFigure(figureStepper.IsEmpty ? null : figureStepper.Value);
             };
             locomotivesStepper.PropertyChanged += OnLayoutChanged;
@@ -258,6 +259,7 @@ namespace Foreman.Mac.Views.Networks {
             ViewModel = new NetworkSegmentViewModel(viewer.Session, network, presetName);
             ViewModel.Refreshed += OnRefreshed;
             ViewModel.Removed += OnRemoved;
+            nameBox.Text = ViewModel.Name;
             Apply();
         }
 
@@ -291,7 +293,7 @@ namespace Foreman.Mac.Views.Networks {
                 return;
             applying = true;
             try {
-                if (!nameBox.IsFocused || vm.NameError is null)
+                if (!nameBox.IsFocused)
                     nameBox.Text = vm.Name;
                 nameRow.Error = vm.NameError;
                 ApplyFigure(vm);
@@ -321,7 +323,7 @@ namespace Foreman.Mac.Views.Networks {
             layoutGroup.IsVisible = vm.IsTrain;
             locomotivesStepper.Value = vm.Locomotives;
             wagonsStepper.Value = vm.Wagons;
-            layoutText.Text = vm.LayoutText;
+            CrossFadeText(layoutText, vm.LayoutText);
             layoutRow.Note = vm.LayoutNote;
             layoutRow.SpokenLabel = vm.LayoutSpoken;
             layoutStrip.Children.Clear();
@@ -335,6 +337,22 @@ namespace Foreman.Mac.Views.Networks {
                 ellipsis.Classes.Add("secondary");
                 layoutStrip.Children.Add(ellipsis);
             }
+        }
+
+        private static void CrossFadeText(TextBlock target, string text) {
+            string? previous = target.Text;
+            if (previous == text)
+                return;
+            target.Text = text;
+            if (Motion.ReduceMotion || string.IsNullOrEmpty(previous) || !target.IsEffectivelyVisible) {
+                target.Transitions = null;
+                target.Opacity = 1;
+                return;
+            }
+            target.Transitions = null;
+            target.Opacity = 0;
+            target.Transitions = Motion.Transition(TransitionKind.CrossFade, Motion.TabLabelCrossFadeDuration);
+            Dispatcher.UIThread.Post(() => target.Opacity = 1, DispatcherPriority.Render);
         }
 
         private static Border Block(bool locomotive) {
@@ -367,7 +385,7 @@ namespace Foreman.Mac.Views.Networks {
             fixedStepper.Maximum = vm.FixedMaximum;
             fixedStepper.Value = vm.FixedCount;
             AutomationProperties.SetName(fixedStepper, vm.CountGroupTitle);
-            needsValue.Text = vm.NeedsText;
+            CrossFadeText(needsValue, vm.NeedsText);
             needsValue.FontStyle = vm.NeedsIsStale && !vm.NeedsIsError ? FontStyle.Italic : FontStyle.Normal;
             needsRow.Note = vm.NeedsNote;
             needsRow.SpokenLabel = vm.NeedsSpoken;
@@ -379,9 +397,9 @@ namespace Foreman.Mac.Views.Networks {
                 LiveBrush.Bind(needsValue, TextBlock.ForegroundProperty, "Foreman.Color.Text");
             needsRow.IsVisible = !vm.ShowsNoData;
             roboportsRow.IsVisible = vm.ShowsRoboports && !vm.ShowsNoData;
-            roboportsValue.Text = vm.RoboportsText;
+            CrossFadeText(roboportsValue, vm.RoboportsText);
             roboportsRow.Note = vm.RoboportsNote;
-            roboportsRow.SpokenLabel = $"Roboports, {vm.RoboportsText}";
+            roboportsRow.SpokenLabel = vm.RoboportsSpoken;
         }
 
         private void ApplyNodes(NetworkSegmentViewModel vm) {

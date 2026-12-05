@@ -8,12 +8,14 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Models;
 using Foreman.Mac.Canvas;
+using Foreman.Mac.Kit;
 using Foreman.Mac.Kit.Appearance;
 using Foreman.Mac.Kit.Composites;
 using Foreman.Mac.Kit.Controls;
@@ -42,6 +44,8 @@ namespace Foreman.Mac.Views.Inspector {
         private readonly Border identityBox;
         private readonly Grid identityGrid;
         private readonly NetworksListView networksList;
+        private bool showedNetworkBody;
+        private bool showedList;
         private readonly NetworkSegmentView networkSegmentView;
         private readonly Avalonia.Controls.Shapes.Path identityGlyph;
         private readonly Button networksBackButton;
@@ -186,6 +190,14 @@ namespace Foreman.Mac.Views.Inspector {
         private void Refresh() {
             if (inspectedViewer is not null)
                 networksList.Bind(inspectedViewer);
+            bool networkBody = boundViewModel?.OpenedNetwork is not null;
+            bool listHome = boundViewModel is { ShowsNetworksList: true };
+            if (networkBody && showedList)
+                FadeIn(segmentHost);
+            else if (listHome && showedNetworkBody)
+                FadeIn(networksList);
+            showedNetworkBody = networkBody;
+            showedList = listHome;
             if (boundViewModel?.OpenedNetwork is Network network) {
                 linkSegmentView.Unbind();
                 RefreshNetwork(network);
@@ -232,6 +244,17 @@ namespace Foreman.Mac.Views.Inspector {
                 segmentHost.Content = null;
                 SetQualityMiniSelect(null);
             }
+        }
+
+        private static void FadeIn(Control control) {
+            control.Transitions = null;
+            if (Motion.ReduceMotion) {
+                control.Opacity = 1;
+                return;
+            }
+            control.Opacity = 0;
+            control.Transitions = Motion.Transition(TransitionKind.CrossFade, Motion.CrossFadeDuration);
+            Dispatcher.UIThread.Post(() => control.Opacity = 1, DispatcherPriority.Render);
         }
 
         private void RefreshNetwork(Network network) {

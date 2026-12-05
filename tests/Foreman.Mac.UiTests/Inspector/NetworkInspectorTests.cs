@@ -558,6 +558,160 @@ namespace Foreman.Mac.UiTests.Inspector {
         }
 
         [AvaloniaFact]
+        public void Selection_ClearingItClosesABodyOpenedFromTheCanvas() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train();
+            NodeId node = rig.Node(network);
+            rig.Viewer.SetSelection([rig.Viewer.NodeElementDictionary[node]]);
+            rig.Pump();
+            rig.Vm.OpenNetwork(network, fromList: false);
+            rig.Pump();
+            Assert.True(rig.Vm.HasNetwork);
+
+            rig.Viewer.ClearSelection();
+            rig.Pump();
+
+            Assert.False(rig.Vm.HasNetwork);
+            Assert.True(rig.Vm.ShowsNetworksList);
+            Assert.False(rig.Vm.IsVisible);
+        }
+
+        [AvaloniaFact]
+        public void Selection_ClearingItKeepsABodyOpenedFromTheList() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train();
+            rig.Show(network, fromList: true);
+
+            rig.Viewer.ClearSelection();
+            rig.Pump();
+
+            Assert.True(rig.Vm.HasNetwork);
+        }
+
+        [AvaloniaFact]
+        public void Name_ARefreshKeepsTheTextBeingTyped() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train("Iron line");
+            rig.Show(network);
+
+            rig.Body.NameBox.Focus();
+            rig.Body.NameBox.Text = "Iron li";
+            rig.Graph.RecomputeLogistics();
+            rig.Pump();
+
+            Assert.Equal("Iron li", rig.Body.NameBox.Text);
+            Assert.Equal("Iron line", network.Name);
+        }
+
+        [AvaloniaFact]
+        public void Name_AnUnfocusedBoxFollowsARename() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train("Iron line");
+            rig.Show(network);
+
+            rig.Viewer.Session.Editor.RenameNetwork(network.Id, "Copper line");
+            rig.Pump();
+
+            Assert.Equal("Copper line", rig.Body.NameBox.Text);
+        }
+
+        [AvaloniaFact]
+        public void Figure_CommittingIntoAnEmptyStepperWritesOnce() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train(roundTrip: null);
+            rig.Show(network);
+            var written = new List<double?>();
+            rig.Graph.NetworksChanged += (_, _) => written.Add(network.RoundTripSeconds);
+
+            TextBox box = ValueBox(rig.Body.FigureStepper);
+            box.Text = "240";
+            Press(box, Key.Enter);
+            rig.Pump();
+
+            Assert.Equal(240, network.RoundTripSeconds);
+            Assert.Equal(240, Assert.Single(written));
+        }
+
+        [AvaloniaFact]
+        public void Figure_TypingTheSameValueAsTheLeftoverStillCommits() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train(roundTrip: 240);
+            rig.Show(network);
+            rig.Viewer.Session.Editor.SetNetworkFigure(network.Id, null);
+            rig.Pump();
+
+            TextBox box = ValueBox(rig.Body.FigureStepper);
+            box.Text = "240";
+            Press(box, Key.Enter);
+
+            Assert.Equal(240, network.RoundTripSeconds);
+        }
+
+        [AvaloniaFact]
+        public void Motion_OpeningTheBodyFromTheListCrossFades_AndReduceMotionIsInstant() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train();
+            rig.Vm.IsPinned = true;
+            rig.Pump();
+            ContentControl host = rig.Window.Inspector.FindControl<ContentControl>("SegmentHost")!;
+
+            rig.Vm.OpenNetwork(network, fromList: true);
+
+            Assert.Contains(host.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Property == Visual.OpacityProperty && d.Duration == Foreman.Mac.Kit.Motion.CrossFadeDuration);
+            Assert.Equal(0, host.Opacity);
+
+            rig.Vm.BackToList();
+            rig.Pump();
+            Foreman.Mac.Kit.Motion.ReduceMotion = true;
+            try {
+                rig.Vm.OpenNetwork(network, fromList: true);
+                Assert.Equal(1, host.Opacity);
+                Assert.True(host.Transitions is null || host.Transitions.Count == 0);
+            } finally {
+                Foreman.Mac.Kit.Motion.ReduceMotion = false;
+            }
+        }
+
+        [AvaloniaFact]
+        public void Motion_ReturningToTheListCrossFadesTheList() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train();
+            rig.Show(network);
+
+            rig.Vm.BackToList();
+
+            Assert.Equal(0, rig.Window.Inspector.NetworksListControl.Opacity);
+            Assert.Contains(rig.Window.Inspector.NetworksListControl.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Mac.Kit.Motion.CrossFadeDuration);
+        }
+
+        [AvaloniaFact]
+        public void Motion_ACountChangeCrossFadesTheNeedsValue() {
+            using var rig = NetworkInspectorRig.Open();
+            Network network = rig.Train(roundTrip: 240);
+            NodeId node = rig.Node(network);
+            rig.Load(node, "iron-plate", 10);
+            rig.Settle();
+            rig.Show(network);
+            string before = rig.Body.NeedsValue.Text!;
+
+            rig.Viewer.Session.Editor.SetNetworkFigure(network.Id, 2400);
+            rig.Settle();
+
+            Assert.NotEqual(before, rig.Body.NeedsValue.Text);
+            Assert.Contains(rig.Body.NeedsValue.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Mac.Kit.Motion.TabLabelCrossFadeDuration);
+        }
+
+        [AvaloniaFact]
+        public void States_TheNoDataPanelIsCompactAndLeftAligned() {
+            using var rig = NetworkInspectorRig.Open(withData: false);
+            Network network = rig.Train();
+            rig.Show(network);
+
+            Assert.True(rig.Body.NoDataPanel.ForceCompact);
+            Assert.Equal(Avalonia.Layout.HorizontalAlignment.Left, rig.Body.NoDataPanel.HorizontalAlignment);
+        }
+
+        [AvaloniaFact]
         public void Keyboard_EscapeStaysPutWhenTheBodyCameFromTheCanvas() {
             using var rig = NetworkInspectorRig.Open();
             Network network = rig.Train();
@@ -615,7 +769,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             Assert.Equal("Networks", AutomationProperties.GetName(rig.Window.Inspector.NetworksBackButton));
 
             rig.Body.FigureStepper.IsEmpty = true;
-            Assert.Equal("Not set", rig.Body.FigureStepper.PeerValue(), ignoreCase: true);
+            Assert.Equal("not set", rig.Body.FigureStepper.PeerValue());
         }
 
         [AvaloniaFact]
@@ -631,7 +785,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             Assert.Equal("Distance", AutomationProperties.GetName(rig.Body.FigureStepper));
             Assert.Equal("60 tiles", rig.Body.FigureStepper.PeerValue());
             Assert.Equal("Robot count", AutomationProperties.GetName(rig.Body.ModeSegmented));
-            Assert.Equal($"Roboports, {count.Roboports} roboport{(count.Roboports == 1 ? "" : "s")}", rig.Body.RoboportsRow.SpokenLabel);
+            Assert.Equal($"Roboports, {count.Roboports}", rig.Body.RoboportsRow.SpokenLabel);
         }
     }
 

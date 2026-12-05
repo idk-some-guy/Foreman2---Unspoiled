@@ -88,6 +88,7 @@ namespace Foreman.Mac.ViewModels {
         public bool NeedsIsStale { get; private set; }
         public bool ShowsRoboports { get; private set; }
         public string RoboportsText { get; private set; } = "";
+        public string RoboportsSpoken { get; private set; } = "";
         public string? RoboportsNote { get; private set; }
 
         public IReadOnlyList<NetworkNodeRow> Nodes { get; private set; } = [];
@@ -203,6 +204,7 @@ namespace Foreman.Mac.ViewModels {
             NeedsNote = null;
             ShowsRoboports = false;
             RoboportsText = "";
+            RoboportsSpoken = "";
             RoboportsNote = null;
             int? required = IsTrain ? counts?.Trains : counts?.Robots;
             string noun = IsTrain ? "train" : "robot";
@@ -253,6 +255,7 @@ namespace Foreman.Mac.ViewModels {
             if (!IsTrain && counts.Roboports is int roboports) {
                 ShowsRoboports = true;
                 RoboportsText = NetworkText.Roboports(roboports);
+                RoboportsSpoken = $"Roboports, {roboports.ToString(DisplayCulture.Format)}";
                 if (Graph.NetworkFigures.Roboport is { } roboport && counts.EnergyPerTrip is double energy)
                     RoboportsNote = $"Each trip uses {NetworkText.Energy(energy)}. A roboport charges {roboport.ChargingStations} robots at {NetworkText.Power(roboport.ChargingWatts)} each.";
             }

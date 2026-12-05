@@ -239,6 +239,24 @@ namespace Foreman.Mac.UiTests.Inspector {
         }
 
         [AvaloniaFact]
+        public void List_ARefreshKeepsTheRenameBoxAndItsTypedText() {
+            using NetworkInspectorRig rig = OpenPinned();
+            Network network = rig.Train("Iron line");
+            rig.Pump();
+            rig.List.Select(network);
+            rig.List.BeginRename(network);
+            rig.Pump();
+            rig.List.RenameBox!.Text = "Iron li";
+
+            rig.Graph.RecomputeLogistics();
+            rig.Pump();
+
+            Assert.NotNull(rig.List.RenameBox);
+            Assert.Equal("Iron li", rig.List.RenameBox!.Text);
+            Assert.Equal("Iron line", network.Name);
+        }
+
+        [AvaloniaFact]
         public void List_RowMenuHasTheFiveEntriesInOrder() {
             using NetworkInspectorRig rig = OpenPinned();
             rig.Train("Iron line");
