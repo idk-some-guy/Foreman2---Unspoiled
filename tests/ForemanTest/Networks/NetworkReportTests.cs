@@ -130,6 +130,28 @@ namespace ForemanTest.Networks {
         }
 
         [TestMethod]
+        public void Report_ShortageRaisesTrainCountFromWantedRate() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
+            GraphBuilder.NetworkMemberBuilder a = network.Node();
+            GraphBuilder.NetworkMemberBuilder b = network.Node();
+            builder.Link(builder.Supply("plate").Target(6), a);
+            GraphBuilder.SingletonNodeBuilder manual = builder.Consumer("plate").Target(10);
+            builder.Link(b, manual);
+            GraphBuilder.BuiltData data = builder.Build();
+            data.Graph.NetworkFigures = Figures();
+            data.Graph.SetNetworkFigure(network.Built!, 2400);
+            foreach (ItemPrototype item in data.Cache.Items.Values.OfType<ItemPrototype>())
+                item.StackSize = 100;
+            data.Solve();
+            data.Graph.RecomputeLogistics();
+
+            NetworkCount count = data.Graph.NetworkCounts.For(network.Built!)!;
+            Assert.AreEqual(10, count.MovedPerSec, 1e-6);
+            Assert.AreEqual(2, count.Trains);
+        }
+
+        [TestMethod]
         public void Report_InserterCappedConsumer_IsNotShort() {
             GraphBuilder builder = GraphBuilder.Create();
             GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
@@ -257,8 +279,8 @@ namespace ForemanTest.Networks {
 
             Assert.IsTrue(rig.Count.IsOverConstrained);
             Assert.AreEqual(1, rig.Count.OverBy);
-            Assert.IsNotNull(rig.Count.CapacityPerSec);
-            Assert.IsNotNull(rig.Count.CapacityLoadsPerMinute);
+            Assert.AreEqual(100, rig.Count.CapacityPerSec!.Value, 1e-9);
+            Assert.AreEqual(1.5, rig.Count.CapacityLoadsPerMinute!.Value, 1e-9);
         }
 
         [TestMethod]
@@ -276,6 +298,7 @@ namespace ForemanTest.Networks {
             SiloCount count = data.Graph.NetworkCounts.For(silo.BuiltNode)!;
             Assert.IsTrue(count.HasData);
             Assert.AreEqual(0.6, count.RocketsPerMinute, 1e-6);
+            Assert.AreEqual(0.6, count.WantedRocketsPerMinute, 1e-6);
             Assert.AreEqual(150, count.CycleSeconds, 1e-9);
             Assert.AreEqual(2, count.Silos);
             Assert.AreEqual(1000, count.Cargo[0].ItemsPerRocket);
@@ -328,7 +351,8 @@ namespace ForemanTest.Networks {
             data.Graph.RecomputeLogistics();
 
             SiloCount? count = data.Graph.NetworkCounts.For(silo.BuiltNode);
-            Assert.IsTrue(count is null || !count.HasData);
+            Assert.IsNotNull(count);
+            Assert.IsFalse(count.HasData);
         }
 
         [TestMethod]
