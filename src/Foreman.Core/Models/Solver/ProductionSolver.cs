@@ -143,6 +143,14 @@ namespace Foreman.Models.Solver {
             solver.SetObjectiveCoefficient(overrunVar, errorObjectiveCoefficient / 10);
         }
 
+        public void AddNetworkBalance(IEnumerable<NodeLink> incoming, IEnumerable<NodeLink> outgoing) {
+            ILpConstraint constraint = MakeConstraint(0, 0);
+            foreach (NodeLink link in incoming)
+                constraint.SetCoefficient(VariableFor(link), 1);
+            foreach (NodeLink link in outgoing)
+                constraint.SetCoefficient(VariableFor(link), -1);
+        }
+
         public void AddRateCeiling(BaseNode node, double maxRatePerSec) {
             ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, maxRatePerSec);
             constraint.SetCoefficient(VariableFor(node), 1);

@@ -3,6 +3,7 @@
 using Foreman.DataCaching;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Solver;
 using System;
@@ -47,6 +48,12 @@ namespace Foreman {
 
             foreach (BaseNode node in nodes)
                 node.AddConstraints(solver);
+
+            foreach (IGrouping<Network, NetworkNode> network in nodes.OfType<NetworkNode>().Where(n => n.Network is not null).GroupBy(n => n.Network!))
+                foreach (ItemQualityPair item in network.SelectMany(n => n.InputLinks.Concat(n.OutputLinks)).Select(l => l.Item).Distinct())
+                    solver.AddNetworkBalance(
+                        network.SelectMany(n => n.InputLinks).Where(l => l.Item.Equals(item)),
+                        network.SelectMany(n => n.OutputLinks).Where(l => l.Item.Equals(item)));
 
             return new SolveGroup(solver, nodes);
         }
