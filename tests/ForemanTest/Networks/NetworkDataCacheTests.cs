@@ -123,6 +123,36 @@ namespace ForemanTest.Networks {
         }
 
         [TestMethod]
+        public async Task Load_Version2WithNetworkRows_IgnoresThem() {
+            DataCache dc = await LoadInlineAsync(2, new JsonArray(
+                Row("silo", "rocket-silo", ("rocket_parts_required", 100), ("lift_weight", 1000000)),
+                Row("roboport", "roboport", ("charging_watts", 500000), ("charging_station_count", 4), ("logistics_radius", 25)),
+                Row("utility-constants", "utility-constants", ("rocket_lift_weight", 1000000))));
+
+            Assert.IsEmpty(dc.RocketSilos);
+            Assert.IsEmpty(dc.Roboports);
+            Assert.IsNull(dc.RocketLiftWeight);
+        }
+
+        [TestMethod]
+        public async Task Load_DerivedLaunchSeconds_WithoutBlinkFields_SumsTheRest() {
+            DataCache dc = await LoadInlineAsync(3, [
+                Row("silo", "rocket-silo", ("rocket_parts_required", 100), ("door_opening_speed", 0.1), ("rocket_rising_delay", 30),
+                    ("rising_speed", 0.01), ("launch_wait_time", 120), ("engine_starting_speed", 0.02))]);
+
+            Assert.AreEqual((20 + 30 + 100 + 120 + 50) / 60d, dc.RocketSilos["silo"].DerivedLaunchSeconds!.Value, 1e-6);
+        }
+
+        [TestMethod]
+        public async Task Load_SiloLiftWeight_WinsOverUtilityConstants() {
+            DataCache dc = await LoadInlineAsync(3, new JsonArray(
+                Row("silo", "rocket-silo", ("rocket_parts_required", 100), ("lift_weight", 500000)),
+                Row("utility-constants", "utility-constants", ("rocket_lift_weight", 1000000))));
+
+            Assert.AreEqual(500000d, dc.RocketLiftWeight);
+        }
+
+        [TestMethod]
         public async Task Load_RowWithZeroFigures_IsSkipped() {
             DataCache dc = await LoadInlineAsync(3, new JsonArray(
                 Row("silo", "rocket-silo", ("rocket_parts_required", 0)),
