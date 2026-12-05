@@ -11,10 +11,12 @@ namespace Foreman.DataCaching.Loading {
 
         private readonly DataCache _owner = owner;
         private readonly DataCacheStore _store = store;
+        private double? _utilityLiftWeight;
 
         public void Load(JsonObject jsonData, Dictionary<string, IconColorPair> iconCache) {
             foreach (JsonNode row in PresetJson.EnumerateArray(jsonData, "logistics"))
                 ProcessRow(row, iconCache);
+            _store.RocketLiftWeight ??= _utilityLiftWeight;
         }
 
         private void ProcessRow(JsonNode row, Dictionary<string, IconColorPair> iconCache) {
@@ -56,6 +58,93 @@ namespace Foreman.DataCaching.Loading {
                     }
                     break;
             }
+
+            if (_owner.HasNetworkData)
+                ProcessNetworkRow(row, type, name, friendlyName, iconCache);
+        }
+
+        private void ProcessNetworkRow(JsonNode row, string type, string name, string friendlyName, Dictionary<string, IconColorPair> iconCache) {
+            switch (type) {
+                case "rocket-silo":
+                    if (PresetJson.GetInt32(row, "rocket_parts_required") is int parts && parts > 0) {
+                        var silo = new RocketSiloPrototype(_owner, name, friendlyName) {
+                            PartsPerRocket = parts,
+                            PartsStorageCap = PresetJson.GetInt32(row, "rocket_parts_storage_cap"),
+                            FixedRecipe = PresetJson.GetString(row, "fixed_recipe") ?? string.Empty,
+                            LiftWeight = Positive(row, "lift_weight"),
+                            DerivedLaunchSeconds = DeriveLaunchSeconds(row),
+                        };
+                        SetIcon(silo, row, name, iconCache);
+                        _store.RocketSilos[name] = silo;
+                        if (silo.LiftWeight is not null)
+                            _store.RocketLiftWeight ??= silo.LiftWeight;
+                    }
+                    break;
+                case "logistic-robot":
+                case "construction-robot":
+                    if (PresetJson.GetDouble(row, "speed") is double speed && speed > 0) {
+                        var robot = new RobotPrototype(_owner, name, friendlyName, speed * TicksPerSecond) {
+                            Payload = PresetJson.GetInt32(row, "max_payload_size") ?? 1,
+                            MaxEnergy = PresetJson.GetDouble(row, "max_energy") ?? 0,
+                            EnergyPerTile = PresetJson.GetDouble(row, "energy_per_move") ?? 0,
+                            IdleWatts = (PresetJson.GetDouble(row, "energy_per_tick") ?? 0) * TicksPerSecond,
+                        };
+                        SetIcon(robot, row, name, iconCache);
+                        _store.Robots[name] = robot;
+                    }
+                    break;
+                case "roboport":
+                    if (PresetJson.GetDouble(row, "charging_watts") is double chargingWatts && chargingWatts > 0) {
+                        var roboport = new RoboportPrototype(_owner, name, friendlyName, chargingWatts) {
+                            ChargingStations = PresetJson.GetInt32(row, "charging_station_count") ?? 0,
+                            LogisticsRadius = PresetJson.GetDouble(row, "logistics_radius") ?? 0,
+                        };
+                        SetIcon(roboport, row, name, iconCache);
+                        _store.Roboports[name] = roboport;
+                    }
+                    break;
+                case "cargo-wagon":
+                    if (PresetJson.GetInt32(row, "inventory_size") is int slots && slots > 0) {
+                        var wagon = new CargoWagonPrototype(_owner, name, friendlyName, slots);
+                        SetIcon(wagon, row, name, iconCache);
+                        _store.CargoWagons[name] = wagon;
+                    }
+                    break;
+                case "fluid-wagon":
+                    if (PresetJson.GetDouble(row, "capacity") is double capacity && capacity > 0) {
+                        var wagon = new FluidWagonPrototype(_owner, name, friendlyName, capacity);
+                        SetIcon(wagon, row, name, iconCache);
+                        _store.FluidWagons[name] = wagon;
+                    }
+                    break;
+                case "utility-constants":
+                    _utilityLiftWeight = Positive(row, "rocket_lift_weight");
+                    break;
+            }
+        }
+
+        private static double? Positive(JsonNode row, string property) =>
+            PresetJson.GetDouble(row, property) is double value && value > 0 ? value : null;
+
+        private static double? DeriveLaunchSeconds(JsonNode row) {
+            double ticks = 0;
+            bool any = false;
+            void Add(double? term) {
+                if (term is double t) {
+                    ticks += t;
+                    any = true;
+                }
+            }
+
+            double? blinks = Positive(row, "times_to_blink");
+            double? blinkSpeed = Positive(row, "light_blinking_speed");
+            Add(blinks is not null && blinkSpeed is not null ? 2 * blinks / blinkSpeed : null);
+            Add(2 / Positive(row, "door_opening_speed"));
+            Add(Positive(row, "rocket_rising_delay"));
+            Add(1 / Positive(row, "rising_speed"));
+            Add(Positive(row, "launch_wait_time"));
+            Add(1 / Positive(row, "engine_starting_speed"));
+            return any ? ticks / TicksPerSecond : null;
         }
 
         private static double VectorLength(JsonNode row, string property) {

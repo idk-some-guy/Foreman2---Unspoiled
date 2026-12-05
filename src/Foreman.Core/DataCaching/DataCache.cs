@@ -19,6 +19,7 @@ namespace Foreman.DataCaching {
         public int Version { get; private set; }
         public FactorioGameVersion? GameVersion { get; private set; }
         public bool HasLogisticsData => Version >= 2;
+        public bool HasNetworkData => Version >= 3;
 
         public IEnumerable<IGroup> AvailableGroups => _store.Groups.Values.Where(g => g.Available);
         public IEnumerable<ISubgroup> AvailableSubgroups => _store.Subgroups.Values.Where(g => g.Available);
@@ -41,6 +42,18 @@ namespace Foreman.DataCaching {
         public IReadOnlyDictionary<string, IBelt> Belts => _store.Belts;
         public IReadOnlyDictionary<string, IInserter> Inserters => _store.Inserters;
         public IReadOnlyDictionary<string, IPump> Pumps => _store.Pumps;
+        public IReadOnlyDictionary<string, IRocketSilo> RocketSilos => _store.RocketSilos;
+        public IReadOnlyDictionary<string, IRobot> Robots => _store.Robots;
+        public IReadOnlyDictionary<string, IRoboport> Roboports => _store.Roboports;
+        public IReadOnlyDictionary<string, ICargoWagon> CargoWagons => _store.CargoWagons;
+        public IReadOnlyDictionary<string, IFluidWagon> FluidWagons => _store.FluidWagons;
+        public double? RocketLiftWeight => _store.RocketLiftWeight;
+        public IRobot? LogisticRobot => _store.Robots.GetValueOrDefault("logistic-robot");
+        public IRoboport? Roboport => _store.Roboports.GetValueOrDefault("roboport");
+        public ICargoWagon? CargoWagon => _store.CargoWagons.GetValueOrDefault("cargo-wagon");
+        public IFluidWagon? FluidWagon => _store.FluidWagons.GetValueOrDefault("fluid-wagon");
+
+        public IRocketSilo? SiloFor(IRecipe recipe) => _store.RocketSilos.Values.FirstOrDefault(s => s.FixedRecipe == recipe.Name);
         public IReadOnlyList<IItem> SciencePacks => _store.SciencePacks;
         public IReadOnlyDictionary<IItem, ICollection<IItem>> SciencePackPrerequisites => _store.SciencePackPrerequisites;
 
