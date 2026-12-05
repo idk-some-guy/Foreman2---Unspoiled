@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-05
+
+Foreman now plans the logistics between machines and follows the research in your save. Every link
+shows the belts, lanes or pumps it needs, every recipe input the inserters per machine, and a sync
+from a Factorio save brings in productivity research so the graph solves with the bonuses you have.
+
 ### Added
 
 - Sync research from a Factorio save (⌘R). Recipe and mining productivity follow the save's research, every bonus can be edited by hand in the new Research window, and the graph keeps what it synced, so it solves without the save.
@@ -257,7 +263,8 @@ Three defects present in upstream, fixed in this port rather than carried forwar
 - The "graph has unsaved changes" prompt's Yes button silently discarded the graph instead of
   saving it first. Yes now saves, then continues, as its label promises.
 
-[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.0
 [2.0.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.0.0
 [1.0.2]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v1.0.2
 [1.0.1]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v1.0.1
