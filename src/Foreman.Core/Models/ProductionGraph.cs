@@ -2,6 +2,7 @@
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using Foreman.Models.Solver;
@@ -13,7 +14,7 @@ using System.Drawing;
 using System.Linq;
 
 namespace Foreman {
-    public enum NodeType { Supplier, Consumer, Passthrough, Recipe, Spoil, Plant }
+    public enum NodeType { Supplier, Consumer, Passthrough, Recipe, Spoil, Plant, Network, RocketSilo }
     public enum LinkType { Input, Output }
 
     public class NodeEventArgs(BaseNode node) : EventArgs {
@@ -109,6 +110,7 @@ namespace Foreman {
         public event EventHandler<NodeLinkEventArgs>? LinkDeleted;
         public event EventHandler<EventArgs>? NodeValuesUpdated;
         public event EventHandler? GraphCleared;
+        public event EventHandler? NetworksChanged;
 
         internal event EventHandler? NodeMutated;
         internal void NotifyNodeMutated() {
@@ -205,7 +207,10 @@ namespace Foreman {
             defaultPump = pump is not null && cache.Pumps.TryGetValue(pump, out IPump? p) ? p : LogisticsMath.Slowest(cache.Pumps.Values);
             defaultFluidTransport = fluid;
             (seededBelt, seededInserter, seededPump, seededFluid) = (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport);
+            NetworkFigures = NetworkFigures.From(cache);
         }
+
+        public NetworkFigures NetworkFigures { get; internal set; } = NetworkFigures.None;
 
         public LogisticsReport Logistics { get; private set; } = LogisticsReport.Empty;
 
@@ -285,7 +290,9 @@ namespace Foreman {
 
         private readonly HashSet<BaseNode> nodes;
         private readonly HashSet<NodeLink> nodeLinks;
+        private readonly List<Network> networks = [];
         private int lastNodeID;
+        private int lastNetworkID;
 
         public ProductionGraph() {
             DefaultNodeDirection = NodeDirection.Up;
@@ -330,6 +337,13 @@ namespace Foreman {
         public PlantNode CreatePlantNode(IPlantProcess plantProcess, IQuality quality, Point location) =>
             (PlantNode)SetupNodeOfType(new PlantNode(this, lastNodeID++, plantProcess, quality), location);
 
+        public NetworkNode CreateNetworkNode(Network network, Point location) {
+            RequireNetwork(network);
+            var node = (NetworkNode)SetupNodeOfType(new NetworkNode(this, lastNodeID++, network), location);
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return node;
+        }
+
         public RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location) =>
             CreateRecipeNode(recipe, location, null);
 
@@ -354,7 +368,7 @@ namespace Foreman {
         }
 
         public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) {
-            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplier.Outputs.Contains(item) || !consumer.Inputs.Contains(item))
+            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplier.CanGiveOutput(item) || !consumer.CanTakeInput(item))
                 Trace.Fail(string.Format(CultureInfo.InvariantCulture, "Node link creation called with invalid parameters! consumer:{0}. supplier:{1}. item:{2}.", consumer, supplier, item));
             if (supplier.OutputLinks.Any(l => l.Item == item && l.ConsumerNode == consumer))
                 return supplier.OutputLinks.First(l => l.Item == item && l.ConsumerNode == consumer);
@@ -368,6 +382,7 @@ namespace Foreman {
             nodeLinks.Add(link);
             Bump();
             LinkAdded?.Invoke(this, new NodeLinkEventArgs(link));
+            NotifyNetworksIfNetworkLink(link);
             return link;
         }
 
@@ -419,6 +434,8 @@ namespace Foreman {
             nodes.Remove(node);
             Bump();
             NodeDeleted?.Invoke(this, new NodeEventArgs(node));
+            if (node is NetworkNode)
+                NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void DeleteNodes(IEnumerable<BaseNode> nodesToDelete) {
@@ -438,6 +455,12 @@ namespace Foreman {
             nodeLinks.Remove(link);
             Bump();
             LinkDeleted?.Invoke(this, new NodeLinkEventArgs(link));
+            NotifyNetworksIfNetworkLink(link);
+        }
+
+        private void NotifyNetworksIfNetworkLink(NodeLink link) {
+            if (link.NetworkEnd is not null)
+                NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void ClearGraph() {
@@ -448,8 +471,11 @@ namespace Foreman {
             (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport) = (seededBelt, seededInserter, seededPump, seededFluid);
             SerializeNodeIdSet = null;
             lastNodeID = 0;
+            networks.Clear();
+            lastNetworkID = 0;
             Bump();
             GraphCleared?.Invoke(this, EventArgs.Empty);
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void UpdateNodeMaxQualities() {
@@ -509,6 +535,11 @@ namespace Foreman {
                         if (unvisitedNodes.Contains(link.ConsumerNode))
                             toVisitNext.Add(link.ConsumerNode);
 
+                    if (currentNode is NetworkNode { Network: { } network })
+                        foreach (NetworkNode member in MembersOf(network))
+                            if (unvisitedNodes.Contains(member))
+                                toVisitNext.Add(member);
+
                     newSet.Add(currentNode);
                     toVisitNext.Remove(currentNode);
                     unvisitedNodes.Remove(currentNode);
@@ -518,6 +549,108 @@ namespace Foreman {
                     connectedComponents.Add(newSet);
             }
             return connectedComponents;
+        }
+
+        public IReadOnlyList<Network> Networks => networks;
+
+        public Network CreateNetwork(NetworkKind kind, string? name = null) {
+            string trimmed = name?.Trim() ?? "";
+            if (trimmed.Length == 0) {
+                string prefix = kind == NetworkKind.Train ? "Train network " : "Bot network ";
+                int n = 1;
+                while (networks.Any(x => x.Kind == kind && x.Name == prefix + n.ToString(CultureInfo.InvariantCulture)))
+                    n++;
+                trimmed = prefix + n.ToString(CultureInfo.InvariantCulture);
+            }
+            var network = new Network(lastNetworkID++, kind, trimmed);
+            networks.Add(network);
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return network;
+        }
+
+        public bool RenameNetwork(Network network, string name) {
+            RequireNetwork(network);
+            string trimmed = name.Trim();
+            if (trimmed.Length == 0 || networks.Any(x => x != network && x.Kind == network.Kind && string.Equals(x.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
+                return false;
+            if (network.Name == trimmed)
+                return true;
+            network.Name = trimmed;
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        public void DeleteNetwork(Network network) {
+            RequireNetwork(network);
+            DeleteNodes(MembersOf(network));
+            networks.Remove(network);
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void SetNetworkFigure(Network network, double? value) {
+            RequireNetwork(network);
+            double? clamped = value is double v ? Math.Clamp(v, 1, network.Kind == NetworkKind.Train ? 3600 : 10000) : null;
+            if (network.Figure == clamped)
+                return;
+            if (network.Kind == NetworkKind.Train)
+                network.RoundTripSeconds = clamped;
+            else
+                network.FlightDistanceTiles = clamped;
+            NotifyNetworkLogisticsChanged(network, network.FixedCount is not null);
+        }
+
+        public void SetNetworkLayout(Network network, int locomotives, int wagons) {
+            RequireNetwork(network);
+            int clampedLocomotives = Math.Clamp(locomotives, 1, 20), clampedWagons = Math.Clamp(wagons, 1, 50);
+            if (network.Locomotives == clampedLocomotives && network.Wagons == clampedWagons)
+                return;
+            network.Locomotives = clampedLocomotives;
+            network.Wagons = clampedWagons;
+            NotifyNetworkLogisticsChanged(network, network.FixedCount is not null);
+        }
+
+        public void SetNetworkFixed(Network network, int? count) {
+            RequireNetwork(network);
+            int? clamped = count is int n ? Math.Clamp(n, 1, network.Kind == NetworkKind.Train ? 999 : 99999) : null;
+            if (network.FixedCount == clamped)
+                return;
+            bool fixedBefore = network.FixedCount is not null;
+            if (network.Kind == NetworkKind.Train)
+                network.FixedTrains = clamped;
+            else
+                network.FixedRobots = clamped;
+            NotifyNetworkLogisticsChanged(network, fixedBefore || clamped is not null);
+        }
+
+        public IEnumerable<NetworkNode> MembersOf(Network network) =>
+            nodes.OfType<NetworkNode>().Where(n => n.Network == network).OrderBy(n => n.NodeID);
+
+        public IReadOnlyList<ItemQualityPair> ItemsOn(Network network) =>
+            [.. MembersOf(network).SelectMany(n => n.InputLinks).Select(l => l.Item).Distinct()];
+
+        public void MoveToNetwork(NetworkNode node, Network network) {
+            RequireNetwork(network);
+            Network? old = node.Network;
+            if (old is not null && old.Kind != network.Kind)
+                throw new ArgumentException("A node can only move between networks of the same kind.", nameof(network));
+            if (old == network)
+                return;
+            node.Network = network;
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            NotifyLogisticsChanged(old?.FixedCount is not null || network.FixedCount is not null, node);
+        }
+
+        private void NotifyNetworkLogisticsChanged(Network network, bool affectsSolve) {
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            NotifyLogisticsChanged(affectsSolve, MembersOf(network));
+        }
+
+        private void RequireNetwork(Network network) {
+            if (!networks.Contains(network))
+                throw new ArgumentException("The network is not part of this graph.", nameof(network));
         }
 
         public void UpdateNodeValues() {

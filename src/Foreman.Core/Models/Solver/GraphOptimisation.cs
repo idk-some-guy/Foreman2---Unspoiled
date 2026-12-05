@@ -106,6 +106,11 @@ namespace Foreman {
         }
 
         internal void AddConstraints(ProductionSolver solver) {
+            if (this is NetworkNode) {
+                solver.AddNode(this);
+                return;
+            }
+
             if (this is RecipeNode rNode)
                 solver.AddRecipeNode(rNode, rNode.FactoryRate()); //add node with minimization requirement on number of buildings
             else

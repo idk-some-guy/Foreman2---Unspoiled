@@ -67,6 +67,9 @@ namespace Foreman {
         public abstract IEnumerable<ItemQualityPair> Inputs { get; }
         public abstract IEnumerable<ItemQualityPair> Outputs { get; }
 
+        public virtual bool CanTakeInput(ItemQualityPair item) => Inputs.Contains(item);
+        public virtual bool CanGiveOutput(ItemQualityPair item) => Outputs.Contains(item);
+
         public List<NodeLink> InputLinks { get; private set; }
         public List<NodeLink> OutputLinks { get; private set; }
 

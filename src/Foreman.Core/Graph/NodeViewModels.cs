@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -55,6 +56,8 @@ namespace Foreman.Graph {
         public bool IsOverproducing() => Node.IsOverproducing();
         public bool IsOverproducing(ItemQualityPair item) => Node.IsOverproducing(item);
         public bool ManualRateNotMet() => Node.ManualRateNotMet();
+        public bool CanTakeInput(ItemQualityPair item) => Node.CanTakeInput(item);
+        public bool CanGiveOutput(ItemQualityPair item) => Node.CanGiveOutput(item);
 
         public virtual List<string> GetErrors() => Node.GetErrors();
         public virtual List<string> GetWarnings() => Node.GetWarnings();
@@ -179,6 +182,13 @@ namespace Foreman.Graph {
         public double GetProductivityBonus() => _plantNode.GetProductivityBonus();
     }
 
+    internal sealed class NetworkNodeViewModel(NodeId id, NetworkNode node, ProductionGraphSession session) : NodeViewModelBase(id, node, session), INetworkNodeViewModel {
+        private readonly NetworkNode _networkNode = node;
+
+        public override NodeType NodeType => NodeType.Network;
+        public Network? Network => _networkNode.Network;
+    }
+
     internal static class NodeViewModelFactory {
         public static INodeViewModel Create(NodeId id, BaseNode node, ProductionGraphSession session) =>
             node switch {
@@ -188,6 +198,7 @@ namespace Foreman.Graph {
                 RecipeNode recipe => new RecipeNodeViewModel(id, recipe, session),
                 SpoilNode spoil => new SpoilNodeViewModel(id, spoil, session),
                 PlantNode plant => new PlantNodeViewModel(id, plant, session),
+                NetworkNode network => new NetworkNodeViewModel(id, network, session),
                 _ => throw new ArgumentException($"Unsupported node type: {node.GetType().Name}", nameof(node)),
             };
     }

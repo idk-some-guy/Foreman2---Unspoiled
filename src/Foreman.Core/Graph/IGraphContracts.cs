@@ -1,6 +1,7 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -55,6 +56,8 @@ namespace Foreman.Graph {
         bool IsOverproducing();
         bool IsOverproducing(ItemQualityPair item);
         bool ManualRateNotMet();
+        bool CanTakeInput(ItemQualityPair item);
+        bool CanGiveOutput(ItemQualityPair item);
         List<string> GetErrors();
         List<string> GetWarnings();
         event EventHandler? NodeStateChanged;
@@ -140,6 +143,10 @@ namespace Foreman.Graph {
         double GetProductivityBonus();
     }
 
+    public interface INetworkNodeViewModel : INodeViewModel {
+        Network? Network { get; }
+    }
+
     public interface IProductionGraphEditor {
         ProductionGraph Graph { get; }
         NodeId CreateSupplierNode(ItemQualityPair item, Point location);
@@ -148,6 +155,18 @@ namespace Foreman.Graph {
         NodeId CreateRecipeNode(RecipeQualityPair recipe, Point location);
         NodeId CreateSpoilNode(ItemQualityPair inputItem, IItem outputItem, Point location);
         NodeId CreatePlantNode(IPlantProcess plantProcess, IQuality quality, Point location);
+        Network CreateNetwork(NetworkKind kind);
+        bool RenameNetwork(int networkId, string name);
+        void DeleteNetwork(int networkId);
+        void SetNetworkFigure(int networkId, double? value);
+        void SetNetworkLayout(int networkId, int locomotives, int wagons);
+        void SetNetworkFixed(int networkId, int? count);
+        NodeId CreateNetworkNode(int networkId, Point location);
+        void MoveToNetwork(NodeId id, int networkId);
+        void SetStationInserter(NodeId id, string? inserterName);
+        void SetInsertersPerWagon(NodeId id, int count);
+        void SetStationPump(NodeId id, string? pumpName);
+        void SetPumpsPerWagon(NodeId id, int count);
         LinkRouting DefaultLinkRouting { get; set; }
         LinkId CreateLink(NodeId supplierId, NodeId consumerId, ItemQualityPair item, LinkRouting? routing = null);
         void SetLinkRouting(LinkId id, LinkRouting routing);
@@ -181,6 +200,7 @@ namespace Foreman.Graph {
         event EventHandler<LinkViewModelEventArgs>? LinkViewModelRemoved;
         event EventHandler? GraphCleared;
         event EventHandler? NodeValuesUpdated;
+        event EventHandler? NetworksChanged;
         void Attach();
         void Detach();
     }

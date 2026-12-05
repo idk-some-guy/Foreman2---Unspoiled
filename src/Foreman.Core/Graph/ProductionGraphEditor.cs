@@ -2,6 +2,7 @@
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -32,6 +33,61 @@ namespace Foreman.Graph {
 
         public NodeId CreatePlantNode(IPlantProcess plantProcess, IQuality quality, Point location) =>
             RegisterCreatedNode(_graph.CreatePlantNode(plantProcess, quality, location));
+
+        public Network CreateNetwork(NetworkKind kind) => _graph.CreateNetwork(kind);
+
+        public bool RenameNetwork(int networkId, string name) =>
+            FindNetwork(networkId) is { } network && _graph.RenameNetwork(network, name);
+
+        public void DeleteNetwork(int networkId) {
+            if (FindNetwork(networkId) is { } network)
+                _graph.DeleteNetwork(network);
+        }
+
+        public void SetNetworkFigure(int networkId, double? value) {
+            if (FindNetwork(networkId) is { } network)
+                _graph.SetNetworkFigure(network, value);
+        }
+
+        public void SetNetworkLayout(int networkId, int locomotives, int wagons) {
+            if (FindNetwork(networkId) is { } network)
+                _graph.SetNetworkLayout(network, locomotives, wagons);
+        }
+
+        public void SetNetworkFixed(int networkId, int? count) {
+            if (FindNetwork(networkId) is { } network)
+                _graph.SetNetworkFixed(network, count);
+        }
+
+        public NodeId CreateNetworkNode(int networkId, Point location) =>
+            RegisterCreatedNode(_graph.CreateNetworkNode(FindNetwork(networkId) ?? throw new InvalidOperationException("Network does not exist."), location));
+
+        public void MoveToNetwork(NodeId id, int networkId) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is NetworkNode networkNode && FindNetwork(networkId) is { } network)
+                _graph.MoveToNetwork(networkNode, network);
+        }
+
+        public void SetStationInserter(NodeId id, string? inserterName) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is NetworkNode networkNode)
+                ((NetworkNodeController)networkNode.Controller).SetStationInserter(inserterName is not null && _graph.LogisticsCache?.Inserters.TryGetValue(inserterName, out IInserter? inserter) == true ? inserter : null);
+        }
+
+        public void SetInsertersPerWagon(NodeId id, int count) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is NetworkNode networkNode)
+                ((NetworkNodeController)networkNode.Controller).SetInsertersPerWagon(count);
+        }
+
+        public void SetStationPump(NodeId id, string? pumpName) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is NetworkNode networkNode)
+                ((NetworkNodeController)networkNode.Controller).SetStationPump(pumpName is not null && _graph.LogisticsCache?.Pumps.TryGetValue(pumpName, out IPump? pump) == true ? pump : null);
+        }
+
+        public void SetPumpsPerWagon(NodeId id, int count) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is NetworkNode networkNode)
+                ((NetworkNodeController)networkNode.Controller).SetPumpsPerWagon(count);
+        }
+
+        private Network? FindNetwork(int networkId) => _graph.Networks.FirstOrDefault(n => n.Id == networkId);
 
         public LinkRouting DefaultLinkRouting { get; set; } = LinkRouting.Rounded;
 

@@ -2,6 +2,7 @@
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -13,6 +14,7 @@ namespace ForemanTest.support {
     public class GraphBuilder {
         private readonly List<Tuple<ProductionNodeBuilder, ProductionNodeBuilder>> links = [];
         private readonly HashSet<ProductionNodeBuilder> nodes = [];
+        private readonly List<NetworkBuilder> networks = [];
 
         private GraphBuilder() { }
 
@@ -42,6 +44,12 @@ namespace ForemanTest.support {
             return node;
         }
 
+        internal NetworkBuilder Network(NetworkKind kind, string name) {
+            var network = new NetworkBuilder(this, kind, name);
+            networks.Add(network);
+            return network;
+        }
+
         internal void Link(params ProductionNodeBuilder[] nodeBuilders) {
             var sequence = (IEnumerable<ProductionNodeBuilder>)nodeBuilders;
             links.AddRange(sequence.Zip(sequence.Skip(1), Tuple.Create));
@@ -56,11 +64,14 @@ namespace ForemanTest.support {
 
             var context = new BuildContext(cache, subgroup, quality);
 
+            foreach (var network in networks)
+                network.Resolve(graph);
+
             foreach (var node in nodes)
                 node.Build(context, graph);
 
             foreach (var (lhs, rhs) in links) {
-                foreach (var item in lhs.BuiltOutputs.Intersect(rhs.BuiltInputs, ItemQualityPairComparer.Instance))
+                foreach (var item in lhs.LinkableOutputs(graph).Where(rhs.Accepts).ToList())
                     graph.CreateLink(lhs.BuiltNode, rhs.BuiltNode, item);
             }
 
@@ -90,6 +101,43 @@ namespace ForemanTest.support {
             public IEnumerable<ItemQualityPair> BuiltOutputs { get; protected set; } = [];
 
             internal abstract void Build(BuildContext context, ProductionGraph graph);
+
+            internal virtual IEnumerable<ItemQualityPair> LinkableOutputs(ProductionGraph graph) => BuiltOutputs;
+            internal virtual bool Accepts(ItemQualityPair item) => BuiltInputs.Contains(item, ItemQualityPairComparer.Instance);
+        }
+
+        public sealed class NetworkBuilder {
+            private readonly GraphBuilder owner;
+            private readonly NetworkKind kind;
+            private readonly string name;
+
+            internal NetworkBuilder(GraphBuilder owner, NetworkKind kind, string name) {
+                this.owner = owner;
+                this.kind = kind;
+                this.name = name;
+            }
+
+            public Network? Built { get; private set; }
+
+            internal NetworkMemberBuilder Node() {
+                var member = new NetworkMemberBuilder(this);
+                owner.nodes.Add(member);
+                return member;
+            }
+
+            internal Network Resolve(ProductionGraph graph) => Built ??= graph.CreateNetwork(kind, name);
+        }
+
+        public sealed class NetworkMemberBuilder : ProductionNodeBuilder {
+            private readonly NetworkBuilder network;
+
+            internal NetworkMemberBuilder(NetworkBuilder network) => this.network = network;
+
+            internal override void Build(BuildContext context, ProductionGraph graph) =>
+                BuiltNode = graph.CreateNetworkNode(network.Resolve(graph), Point.Empty);
+
+            internal override IEnumerable<ItemQualityPair> LinkableOutputs(ProductionGraph graph) => graph.ItemsOn(network.Built!);
+            internal override bool Accepts(ItemQualityPair item) => BuiltNode.CanTakeInput(item);
         }
 
         public class SingletonNodeBuilder : ProductionNodeBuilder {
