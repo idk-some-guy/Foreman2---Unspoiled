@@ -26,6 +26,8 @@ namespace Foreman.Mac.Views.Networks {
 
         public static string Nodes(int n) => n == 0 ? "No nodes" : Counted(n, "node");
 
+        public static string Silos(int n) => Counted(n, "silo");
+
         public static string Items(int n) => n == 0 ? "No items" : Counted(n, "item");
 
         private static string Counted(int n, string word) => n.ToString(DisplayCulture.Format) + " " + word + (n == 1 ? "" : "s");
@@ -62,6 +64,20 @@ namespace Foreman.Mac.Views.Networks {
             double rounded = Math.Round(perMinute, 1);
             return rounded.ToString("0.#", DisplayCulture.Format) + (rounded == 1 ? " rocket per minute" : " rockets per minute");
         }
+
+        public static string RocketsNumber(double perMinute) => Math.Round(perMinute, 1).ToString("0.#", DisplayCulture.Format);
+
+        public static string SpokenWeight(double grams) {
+            if (Math.Round(grams) < 1000) {
+                string value = Trimmed(grams);
+                return value + (value == "1" ? " gram" : " grams");
+            }
+            string kilograms = Trimmed(grams / 1000);
+            return kilograms + (kilograms == "1" ? " kilogram" : " kilograms");
+        }
+
+        public static string SiloNoDataSentence(string preset) =>
+            $"“{preset}” was made by an older version of Foreman. Import it again from Factorio to count silos.";
 
         public static string ItemList(IEnumerable<string> names) {
             List<string> list = [.. names];

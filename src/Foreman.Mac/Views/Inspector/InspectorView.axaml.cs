@@ -118,6 +118,10 @@ namespace Foreman.Mac.Views.Inspector {
             recipeSegmentView.OpenPresetsRequested += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
             recipeSegmentView.PickAnotherRecipeRequested += (_, node) => PickAnotherRecipeRequested?.Invoke(this, node);
             recipeSegmentView.RateUnitChanged += (_, unit) => RateUnitChanged?.Invoke(this, unit);
+            recipeSegmentView.SiloChanged += (_, _) => {
+                if (boundViewModel?.Node is IRocketSiloNodeViewModel siloNode)
+                    UpdateIdentityText(siloNode);
+            };
             recipeSegmentView.QualitySwitched += (_, _) => {
                 UpdateLayout();
                 FocusFirstControl();
@@ -413,6 +417,8 @@ namespace Foreman.Mac.Views.Inspector {
 
         public bool FocusNetworkNode() => segmentHost.Content == networkNodeSegmentView && networkNodeSegmentView.FocusNetwork();
 
+        public bool FocusSilo() => segmentHost.Content == recipeSegmentView && recipeSegmentView.FocusCargo();
+
         public bool FocusLinkKind() => segmentHost.Content == linkSegmentView && linkSegmentView.FocusKind();
 
         public void RefreshSegment() {
@@ -427,6 +433,10 @@ namespace Foreman.Mac.Views.Inspector {
         }
 
         private static (string Name, string Subtitle, SKBitmap? Icon) Describe(INodeViewModel node) => node switch {
+            IRocketSiloNodeViewModel silo => (
+                silo.HasCargo ? "Rocket launch" : silo.BaseRecipe.FriendlyName ?? "",
+                SiloSegmentViewModel.SubtitleFor(silo.CargoItems.Count),
+                silo.HasCargo && silo.SelectedAssembler.Icon is { } siloIcon && !ReferenceEquals(siloIcon, DataCache.UnknownIcon) ? siloIcon : silo.BaseRecipe.Icon),
             IRecipeNodeViewModel recipe => (
                 recipe.BaseRecipe.FriendlyName ?? "",
                 $"Recipe node · {recipe.SelectedAssembler.Assembler.FriendlyName}{QualitySuffix(recipe.SelectedAssembler.Quality)}",

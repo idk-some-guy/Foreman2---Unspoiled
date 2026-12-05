@@ -339,7 +339,7 @@ namespace Foreman.Mac.Views.Networks {
             }
         }
 
-        private static void CrossFadeText(TextBlock target, string text) {
+        internal static void CrossFadeText(TextBlock target, string text) {
             string? previous = target.Text;
             if (previous == text)
                 return;

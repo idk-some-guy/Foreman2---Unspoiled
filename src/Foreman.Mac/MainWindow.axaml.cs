@@ -521,7 +521,7 @@ namespace Foreman.Mac {
 
         private void FocusInspector() {
             Inspector.UpdateLayout();
-            if (!Inspector.FocusNetworkNode())
+            if (!Inspector.FocusNetworkNode() && !Inspector.FocusSilo())
                 Inspector.FocusFirstControl();
         }
 

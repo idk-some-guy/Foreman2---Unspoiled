@@ -95,6 +95,8 @@ namespace Foreman.Mac.ViewModels {
         public IReadOnlyList<InputInserterViewModel> InserterInputs { get; private set; } = [];
         public event EventHandler? InsertersRefreshed;
 
+        public SiloSegmentViewModel? Silo { get; }
+
         public RecipeCardViewModel? Card { get; private set; }
         public bool HasCard => Card is not null;
 
@@ -121,16 +123,22 @@ namespace Foreman.Mac.ViewModels {
             if (viewer.Session.Editor.RequestNodeController(node.Id) is not RecipeNodeController requestedController)
                 throw new InvalidOperationException("Recipe node has no controller.");
             controller = requestedController;
+            if (node is IRocketSiloNodeViewModel)
+                Silo = new SiloSegmentViewModel(viewer, node.Id, cache.PresetName ?? "");
             Refresh();
             viewer.Graph.LogisticsUpdated += OnLogisticsUpdated;
         }
 
-        public void Detach() => viewer.Graph.LogisticsUpdated -= OnLogisticsUpdated;
+        public void Detach() {
+            viewer.Graph.LogisticsUpdated -= OnLogisticsUpdated;
+            Silo?.Dispose();
+        }
 
         private void OnLogisticsUpdated(object? sender, EventArgs e) => RefreshInserters();
 
         private void RefreshInserters() {
-            List<ItemQualityPair> wanted = [.. node.Inputs.Where(i => i.Item is not IFluid)];
+            IReadOnlyList<ItemQualityPair> cargo = (node as IRocketSiloNodeViewModel)?.CargoItems ?? [];
+            List<ItemQualityPair> wanted = [.. node.Inputs.Where(i => i.Item is not IFluid && !cargo.Contains(i))];
             if (InserterInputs.Select(v => v.Item).SequenceEqual(wanted))
                 foreach (InputInserterViewModel input in InserterInputs)
                     input.Refresh();
@@ -204,6 +212,7 @@ namespace Foreman.Mac.ViewModels {
             RefreshModules();
             RefreshBeacon();
             RefreshQuality();
+            Silo?.Refresh();
         }
 
         private void RefreshModules() {
