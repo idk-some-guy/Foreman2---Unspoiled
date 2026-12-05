@@ -2,7 +2,9 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Mac.Canvas.KitSkia;
 using Foreman.Mac.Views.Logistics;
+using Foreman.Mac.Views.Networks;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -13,13 +15,14 @@ namespace Foreman.Mac.Canvas.Elements {
     internal readonly record struct PillPlacement(bool Visible, float Slide, SKRect Bounds);
 
     internal sealed class LinkPill(LinkElement link, NodeElementContext context) {
-        private enum Shape { None, Count, Over, Badge, Mark, Dot }
+        private enum Shape { None, Count, Over, Badge, Mark, Dot, Short }
 
         private const float MinZoom = 0.5f, MarkSize = 16, MarkRadius = 5, DotSize = 10, MinPathMargin = 24, SlideStep = 8;
         private static readonly float[] Slides = [0, SlideStep, -SlideStep, 2 * SlideStep, -2 * SlideStep, 3 * SlideStep, -3 * SlideStep];
 
         private readonly LabelFade label = new();
         private LinkCount? count;
+        private NetworkLinkCount? networkCount;
         private Shape shape, baseShape;
         private bool classified;
         private CanvasTokens? classifiedTokens;
@@ -36,7 +39,8 @@ namespace Foreman.Mac.Canvas.Elements {
         public string? IconKey { get; private set; }
         public bool ShowsShareGlyph => shape == Shape.Count && count?.SharesWith is not null;
         public bool IsFixed => shape == Shape.Count && count is { NeverSolved: false, Fixed: not null };
-        public bool IsOver => shape is Shape.Over or Shape.Dot;
+        public bool IsOver => baseShape == Shape.Over && shape is Shape.Over or Shape.Dot;
+        public bool IsShort => baseShape == Shape.Short;
         public bool IsStale => count is { Stale: true, NeverSolved: false };
         public bool IsMark => shape == Shape.Mark;
         public bool IsBadge => shape == Shape.Badge;
@@ -54,13 +58,14 @@ namespace Foreman.Mac.Canvas.Elements {
         public void Refresh() {
             CanvasTokens tokens = TokenBridge.Current;
             LinkCount? current = link.Count;
+            NetworkLinkCount? currentNetwork = link.NetworkCount;
             TransportKind transport = current?.Kind ?? link.DomainLink?.EffectiveTransport ?? TransportKind.Belt;
-            if (!classified || !ReferenceEquals(current, count) || !ReferenceEquals(tokens, classifiedTokens) || transport != classifiedTransport) {
-                (classified, classifiedTokens, classifiedTransport, count) = (true, tokens, transport, current);
+            if (!classified || !ReferenceEquals(current, count) || !ReferenceEquals(currentNetwork, networkCount) || !ReferenceEquals(tokens, classifiedTokens) || transport != classifiedTransport) {
+                (classified, classifiedTokens, classifiedTransport, count, networkCount) = (true, tokens, transport, current, currentNetwork);
                 Classify(tokens, transport);
                 baseSize = new SKSize(Width(tokens), tokens.NodeBadgeHeight);
             }
-            shape = baseShape == Shape.Over && Zoom < MinZoom ? Shape.Dot : baseShape;
+            shape = baseShape is Shape.Over or Shape.Short && Zoom < MinZoom ? Shape.Dot : baseShape;
 
             IReadOnlyList<SKPoint> line = link.Polyline;
             if (!ReferenceEquals(line, anchoredLine)) {
@@ -76,9 +81,9 @@ namespace Foreman.Mac.Canvas.Elements {
                 _ => baseSize,
             };
 
-            bool layer = context.IsLogisticsLayerShown || shape == Shape.Over;
+            bool layer = context.IsLogisticsLayerShown || shape is Shape.Over or Shape.Short;
             bool detail = context.PillDetailAllowed && context.LevelOfDetail != LevelOfDetail.Low;
-            Wanted = link.Visible && shape is Shape.Count or Shape.Over or Shape.Badge or Shape.Mark
+            Wanted = link.Visible && shape is Shape.Count or Shape.Over or Shape.Badge or Shape.Mark or Shape.Short
                 && Zoom >= MinZoom && detail && layer && pathLength >= Size.Width + MinPathMargin;
             Slide = 0;
             Bounds = RectAt(new PillSlot(line, Along, Size), 0);
@@ -96,7 +101,11 @@ namespace Foreman.Mac.Canvas.Elements {
             Text = null;
             IconKey = null;
             iconBitmap = null;
-            if (current is not null && LogisticsText.IsOver(current)) {
+            if (networkCount is { ShortPerSec: > 0 } shortCount && transport is TransportKind.Train or TransportKind.Bots) {
+                baseShape = Shape.Short;
+                Text = NetworkText.ShortText(shortCount.ShortPerSec, context.RateUnit);
+                IconKey = transport == TransportKind.Train ? "Kit.Glyph.Train" : "Kit.Glyph.Bots";
+            } else if (current is not null && LogisticsText.IsOver(current)) {
                 baseShape = Shape.Over;
                 Text = LogisticsText.OverText(current);
                 IconKey = "Kit.Glyph.Node.Over";
@@ -141,6 +150,7 @@ namespace Foreman.Mac.Canvas.Elements {
             return shape switch {
                 Shape.Count => MathF.Ceiling(lead + tokens.GlyphMicro + gap + textWidth + (ShowsShareGlyph ? tokens.NodeGapTight + tokens.Glyph10 : 0) + pad),
                 Shape.Over => MathF.Ceiling(lead + tokens.Glyph10 + gap + textWidth + pad),
+                Shape.Short => MathF.Ceiling(lead + tokens.Glyph10 + gap + tokens.Glyph10 + gap + textWidth + pad),
                 Shape.Badge => MathF.Ceiling((2 * tokens.Space15) + tokens.Glyph10 + tokens.NodeGapTight + textWidth),
                 _ => 0,
             };
@@ -201,7 +211,7 @@ namespace Foreman.Mac.Canvas.Elements {
             if (!IsVisible && !IsDot)
                 return;
             CanvasTokens tokens = TokenBridge.Current;
-            float opacity = shape is Shape.Over or Shape.Dot ? 1f : context.LogisticsOpacity;
+            float opacity = shape is Shape.Over or Shape.Dot or Shape.Short ? 1f : context.LogisticsOpacity;
             if (opacity <= 0)
                 return;
             if (opacity < 1)
@@ -215,6 +225,9 @@ namespace Foreman.Mac.Canvas.Elements {
                     break;
                 case Shape.Mark:
                     PaintMark(canvas, tokens);
+                    break;
+                case Shape.Short:
+                    PaintShort(canvas, tokens);
                     break;
                 default:
                     PaintCount(canvas, tokens);
@@ -230,6 +243,23 @@ namespace Foreman.Mac.Canvas.Elements {
             float x = Bounds.MidX - (tokens.Glyph10 / 2), y = Bounds.MidY - (tokens.Glyph10 / 2);
             NodeCardPainter.DrawGlyph(canvas, IconKey!, SKRect.Create(x, y, tokens.Glyph10, tokens.Glyph10), tokens.TextSecondary, tokens.NodeBadgeStroke);
             PaintStates(canvas, tokens, MarkRadius);
+        }
+
+        private void PaintShort(SKCanvas canvas, CanvasTokens tokens) {
+            bool hovered = link.IsHovered && !context.IsExporting;
+            float radius = Math.Min(tokens.PillRadius, Bounds.Height / 2);
+            NodeCardPainter.DrawRoundedBox(canvas, Bounds, radius, hovered ? tokens.ControlBackgroundHover : tokens.WellBackground, 0, tokens.Error);
+            NodeCardPainter.StrokeInside(canvas, Bounds, radius, NodeCardPainter.CardStrokeWidth, tokens.Error);
+
+            float x = Bounds.Left + tokens.NodeGapTight;
+            NodeCardPainter.DrawGlyph(canvas, IconKey!, SKRect.Create(x, Bounds.MidY - (tokens.Glyph10 / 2), tokens.Glyph10, tokens.Glyph10), tokens.TextSecondary, tokens.NodeBadgeStroke);
+            x += tokens.Glyph10 + tokens.Space1;
+            NodeCardPainter.DrawGlyph(canvas, "Kit.Glyph.Node.Short", SKRect.Create(x, Bounds.MidY - (tokens.Glyph10 / 2), tokens.Glyph10, tokens.Glyph10), IsStale ? tokens.TextTertiary : tokens.Error, tokens.NodeBadgeStroke);
+            x += tokens.Glyph10 + tokens.Space1;
+
+            var text = new NodeText(NodeTextRole.Badge, Text ?? "", new SKRect(x, Bounds.Top, x + textWidth, Bounds.Bottom), tokens.CanvasFontSize, tokens.CanvasEmphasizedWeight, IsStale ? tokens.TextSecondary : tokens.Error, IsStale);
+            NodeCardPainter.DrawLabel(canvas, text, 0, 0, label.State(context));
+            PaintStates(canvas, tokens, radius);
         }
 
         private void PaintCount(SKCanvas canvas, CanvasTokens tokens) {

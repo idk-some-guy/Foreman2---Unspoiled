@@ -149,6 +149,8 @@ namespace Foreman.Mac.Canvas {
             Viewer.Context.StartLinkDrag = StartLinkDrag;
             Viewer.Context.EditNode = EditNode;
             Viewer.Context.LabelValuesChanged = StartLabelFade;
+            Viewer.Context.MotionClock = () => MotionClock();
+            Viewer.Context.MotionRequested = RequestMotionRedraw;
             Viewer.ShowAnnotationPropertiesDialog = ShowAnnotationProperties;
             ClipToBounds = true;
             Focusable = true;
@@ -608,6 +610,10 @@ namespace Foreman.Mac.Canvas {
             TrackHoverTarget(null);
             if (Viewer.SetHoveredLink(null))
                 RequestRedraw();
+            if (Viewer.Context.HoveredNode is not null) {
+                Viewer.Context.HoveredNode = null;
+                RequestRedraw();
+            }
             if (Viewer.Context.HoveredTab is null)
                 return;
             Viewer.Context.HoveredTab = null;
@@ -749,6 +755,10 @@ namespace Foreman.Mac.Canvas {
             DrawingPoint graphPoint = Viewport.ScreenToGraph(screenPoint);
             BaseNodeElement? hoveredNode = GetNodeAtPoint(graphPoint);
             Viewer.Context.HoveredTab = hoveredNode?.SubElements.OfType<ItemTabElement>().FirstOrDefault(tab => tab.ContainsPoint(graphPoint));
+            if (!ReferenceEquals(Viewer.Context.HoveredNode, hoveredNode)) {
+                Viewer.Context.HoveredNode = hoveredNode;
+                RequestRedraw();
+            }
             TrackHoverTarget(hoveredNode?.HoverTargetAt(graphPoint) ?? AnnotationLoader.GetAnnotationAtPoint(Annotations, graphPoint));
             UpdateLinkHover(graphPoint, hoveredNode);
             PointerPointProperties properties = e.GetCurrentPoint(this).Properties;
@@ -1252,6 +1262,11 @@ namespace Foreman.Mac.Canvas {
             alignMoves = moves;
             alignTween = new ProgressTween(MotionClock, KitMotion.AlignTweenDuration, KitMotion.EntranceEasing);
             QueueMotionFrame();
+        }
+
+        private void RequestMotionRedraw() {
+            if (TopLevel.GetTopLevel(this) is { } top)
+                top.RequestAnimationFrame(_ => RequestRedraw());
         }
 
         private void QueueMotionFrame() {

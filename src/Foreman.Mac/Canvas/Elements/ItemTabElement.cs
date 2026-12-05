@@ -15,17 +15,31 @@ using System.Drawing;
 using System.Linq;
 
 namespace Foreman.Mac.Canvas.Elements {
+    public enum TabVariant { Item, Pull, LaunchCap }
+
     //Ports ProductionGraphView/Elements/ItemTabElement.cs: draw/tooltip path plus the right-click delete-
     //connection menu (reference §4d).
     public sealed class ItemTabElement : GraphElement {
         private enum TabStroke { Regular, Overproduced, Short }
 
         public LinkType LinkType { get; }
+        public TabVariant Variant { get; }
         public ItemQualityPair Item { get; }
         public IEnumerable<INodeLinkViewModel> Links =>
             LinkType == LinkType.Input ? nodeViewModel.InputLinks.Where(l => l.Item == Item) : nodeViewModel.OutputLinks.Where(l => l.Item == Item);
 
         public bool HideItemTab { get; set; }
+        internal float Opacity { get; set; } = 1;
+        internal bool IsPull => Variant == TabVariant.Pull;
+        private bool preview;
+
+        internal bool Preview {
+            get => preview;
+            set {
+                preview = value;
+                Layout();
+            }
+        }
 
         private readonly NodeElementContext context;
         private readonly BaseNodeElement node;
@@ -41,12 +55,13 @@ namespace Foreman.Mac.Canvas.Elements {
         private NodeText inserterText;
         private SKRect dividerRect, capsuleRect, inserterIconRect;
 
-        public ItemTabElement(ItemQualityPair item, LinkType type, NodeElementContext context, BaseNodeElement node) : base(node) {
+        public ItemTabElement(ItemQualityPair item, LinkType type, NodeElementContext context, BaseNodeElement node, TabVariant variant = TabVariant.Item) : base(node) {
             this.context = context;
             this.node = node;
             nodeViewModel = node.ViewModel;
             Item = item;
             LinkType = type;
+            Variant = variant;
             Layout();
             X = 0;
             Y = 0;
@@ -66,6 +81,8 @@ namespace Foreman.Mac.Canvas.Elements {
 
         public string AutomationName {
             get {
+                if (IsPull)
+                    return NetworkNodeElement.PullTabName(node);
                 string lead = $"{Item.FriendlyName ?? ""}, {(LinkType == LinkType.Output ? "output" : "input")}";
                 if (node.SolveState == NodeSolveState.NeverSolved)
                     return lead + ", not yet solved";
@@ -73,6 +90,8 @@ namespace Foreman.Mac.Canvas.Elements {
                     string spoken = $"{Item.FriendlyName ?? ""}, {NodeCardPainter.Rate(rateValue, context.RateUnit)} in, {PerMachineText(count)}, {count.Inserter.FriendlyName}";
                     return spoken + (count.Fixed is not null ? ", fixed" : "") + (count.IsShort ? ", short" : stroke == TabStroke.Short ? ", short of supply" : "");
                 }
+                if (node is NetworkNodeElement networkNode)
+                    return networkNode.SpokenTab(this, rateValue);
                 string text = $"{lead}, {NodeCardPainter.Number(rateValue)} per {NodeCardPainter.UnitWord(context.RateUnit)}";
                 return stroke switch {
                     TabStroke.Overproduced => text + ", overproducing",
@@ -94,6 +113,11 @@ namespace Foreman.Mac.Canvas.Elements {
 
         private void Layout() {
             CanvasTokens tokens = TokenBridge.Current;
+            if (IsPull || preview) {
+                Width = Height = (int)Math.Round(tokens.NodeTabHeight);
+                showsRate = false;
+                return;
+            }
             int weight = tokens.CanvasEmphasizedWeight;
             showsRate = context.IsTextLegible(tokens.CanvasFontSize);
             float textWidth = NodeCardPainter.Measure(rate.Text, tokens.CanvasFontSize, weight);
@@ -170,6 +194,10 @@ namespace Foreman.Mac.Canvas.Elements {
             Point centre = LocalToGraph(new Point(0, 0));
             float width = showsRate ? Width : Height;
             SKRect rect = SKRect.Create(centre.X - (width / 2f), centre.Y - (Height / 2f), width, Height);
+            if (IsPull) {
+                SKColor pullFill = !context.IsExporting && ReferenceEquals(context.HoveredTab, this) ? tokens.ControlBackgroundHover : SKColor.Empty;
+                return new TabGeometry(rect, tokens.NodeTabRadius, NodeCardPainter.TabStrokeWidth, tokens.NodeTabBorder, pullFill, tokens.NodeTabOverhang, PullDash);
+            }
             if (!context.IsExporting && ReferenceEquals(context.ArmedTab, this))
                 return new TabGeometry(rect, tokens.NodeTabRadius, ArmedStrokeWidth, tokens.Accent, tokens.AccentSoft, tokens.NodeTabOverhang);
             SKColor strokeColor = stroke switch {
@@ -183,6 +211,7 @@ namespace Foreman.Mac.Canvas.Elements {
         }
 
         private const float ArmedStrokeWidth = 2;
+        private static readonly float[] PullDash = [3, 2];
 
         public Point GetConnectionPoint() =>
             (LinkType == LinkType.Input && nodeViewModel.NodeDirection == NodeDirection.Up) || (LinkType == LinkType.Output && nodeViewModel.NodeDirection == NodeDirection.Down)
@@ -194,9 +223,13 @@ namespace Foreman.Mac.Canvas.Elements {
                 return;
 
             TabGeometry geometry = TabGeometry();
+            CanvasTokens tokens = TokenBridge.Current;
+            if (IsPull) {
+                DrawPull(canvas, geometry, tokens);
+                return;
+            }
             NodeCardPainter.DrawRoundedBox(canvas, geometry.Rect, geometry.Radius, geometry.Fill, geometry.StrokeWidth, geometry.Stroke, geometry.Dash);
 
-            CanvasTokens tokens = TokenBridge.Current;
             float iconLeft = showsRate ? geometry.Rect.Left + tokens.NodeGapTight : geometry.Rect.MidX - (tokens.NodeTabIcon / 2);
             NodeCardPainter.DrawIcon(canvas, Item.Icon ?? IconCache.UnknownIcon, SKRect.Create(iconLeft, geometry.Rect.MidY - (tokens.NodeTabIcon / 2), tokens.NodeTabIcon, tokens.NodeTabIcon));
             if (!showsRate)
@@ -205,6 +238,18 @@ namespace Foreman.Mac.Canvas.Elements {
             NodeCardPainter.DrawLabel(canvas, rateText, centre.X, centre.Y, rate.State(context));
             if (showsInserter)
                 PaintInserter(canvas, tokens, centre);
+        }
+
+        private void DrawPull(SKCanvas canvas, TabGeometry geometry, CanvasTokens tokens) {
+            if (Opacity <= 0)
+                return;
+            if (Opacity < 1)
+                NodeCardPainter.BeginOpacityLayer(canvas, Opacity);
+            NodeCardPainter.DrawRoundedBox(canvas, geometry.Rect, geometry.Radius, geometry.Fill, geometry.StrokeWidth, geometry.Stroke, geometry.Dash);
+            float glyph = tokens.GlyphMicro;
+            NodeCardPainter.FillGlyph(canvas, "Kit.Glyph.Plus", SKRect.Create(geometry.Rect.MidX - (glyph / 2), geometry.Rect.MidY - (glyph / 2), glyph, glyph), tokens.TextSecondary);
+            if (Opacity < 1)
+                canvas.Restore();
         }
 
         private void PaintInserter(SKCanvas canvas, CanvasTokens tokens, Point centre) {
@@ -223,6 +268,8 @@ namespace Foreman.Mac.Canvas.Elements {
         public override List<TooltipInfo> GetToolTips(Point graphPoint) {
             if (Parent is not BaseNodeElement)
                 return [];
+            if (IsPull)
+                return [new TooltipInfo(context.Viewport.GraphToScreen(GetConnectionPoint()), Direction.Up, NetworkNodeElement.PullTabName(node))];
 
             //RecipeNodeViewModel ingredient/product naming and LinkChecker temperature-range resolution are
             //deferred (RecipeNodeElement and its session-backed link resolution aren't ported yet); both fall
@@ -254,6 +301,8 @@ namespace Foreman.Mac.Canvas.Elements {
         //Ports ItemTabElement.MouseUp's right-click body (reference §4d): a single "Delete connections" item
         //covering every link on this node for this item+direction, disabled when there are none.
         public List<MenuEntry> BuildRightClickMenu() {
+            if (IsPull)
+                return [];
             var connections = new List<LinkId>(Links.Select(l => l.Id));
             return [
                 MenuEntry.Item("Delete connections", () => {

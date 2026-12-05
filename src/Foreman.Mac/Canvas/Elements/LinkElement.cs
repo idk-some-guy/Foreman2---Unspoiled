@@ -1,8 +1,10 @@
 using Foreman.Graph;
 using Foreman.Mac.Canvas.KitSkia;
 using Foreman.Mac.Views.Logistics;
+using Foreman.Mac.Views.Networks;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using SkiaSharp;
 using System;
@@ -33,6 +35,7 @@ namespace Foreman.Mac.Canvas.Elements {
 
         internal LinkPill Pill { get; }
         internal NodeLink? DomainLink => Context.DomainLinkLookup?.Invoke(ViewModel.Id);
+        internal NetworkLinkCount? NetworkCount => DomainLink is { } domain ? Context.Networks.For(domain) : null;
         internal LinkCount? Count => DomainLink is { } domain ? Context.LogisticsLookup?.Invoke().For(domain) : null;
 
         public LinkElement(NodeElementContext context, INodeLinkViewModel viewModel, BaseNodeElement supplierElement, BaseNodeElement consumerElement) : base(context) {
@@ -78,7 +81,31 @@ namespace Foreman.Mac.Canvas.Elements {
         public override List<TooltipInfo> GetToolTips(Point graphPoint) {
             if (Count is not { NeverSolved: false } count)
                 return [];
-            return [new TooltipInfo(Context.Viewport.GraphToScreen(graphPoint), Direction.Up, LogisticsText.Tooltip(count, Context.RateUnit))];
+            string text = NetworkTooltip(count) ?? LogisticsText.Tooltip(count, Context.RateUnit);
+            return [new TooltipInfo(Context.Viewport.GraphToScreen(graphPoint), Direction.Up, text)];
+        }
+
+        private string? NetworkTooltip(LinkCount count) {
+            if (DomainLink?.NetworkEnd?.Network is not { } network)
+                return null;
+            NetworkLinkCount? net = NetworkCount;
+            string? shortage = net is { ShortPerSec: > 0 } ? ShortSentence(network) : null;
+            NetworkCount? total = Context.Networks.For(network);
+            return NetworkText.LinkTooltip(count.Link.Item.FriendlyName ?? "", network.Kind, network.Name, count.RatePerSec, net?.LoadsPerMinute ?? 0, net?.RobotsShare, total?.Robots, shortage, Context.RateUnit);
+        }
+
+        private string ShortSentence(Network network) {
+            ItemQualityPair item = Item;
+            double supplied = 0, wanted = 0;
+            bool fixedCause = false;
+            foreach (NetworkNode member in DomainLink!.MyGraph.MembersOf(network))
+                if (Context.Networks.For(member) is { } memberCount)
+                    foreach (NetworkItemCount entry in memberCount.Items.Where(i => i.Item == item)) {
+                        supplied += entry.Loading ? entry.InPerSec : 0;
+                        wanted += entry.Loading ? 0 : entry.WantedOutPerSec;
+                        fixedCause |= entry.CausedByFixed;
+                    }
+            return NetworkText.ShortSentence(network.Kind, network.Name, item.FriendlyName ?? "", supplied, wanted, network.FixedCount, fixedCause, Context.RateUnit);
         }
 
         protected override Tuple<Point, Point> GetCurveEndpoints() {
@@ -166,7 +193,9 @@ namespace Foreman.Mac.Canvas.Elements {
             get {
                 string unit = NodeCardPainter.UnitWord(Context.RateUnit);
                 string supplier = SupplierElement!.NodeName, consumer = ConsumerElement!.NodeName;
-                string head = Count is { } count ? LogisticsText.SpokenLink(count, supplier, consumer) : $"{Item.FriendlyName} link from {supplier} to {consumer}";
+                string head = Count is { } count ? LogisticsText.SpokenLink(count, supplier, consumer, DomainLink?.NetworkEnd?.Network is null) : $"{Item.FriendlyName} link from {supplier} to {consumer}";
+                if (DomainLink?.NetworkEnd?.Network is { } network && Count is not null)
+                    head += NetworkText.SpokenLinkSuffix(network.Kind, network.Name, NetworkCount?.ShortPerSec ?? 0, Context.RateUnit);
                 string name = $"{head}, {NodeCardPainter.Number(ViewModel.Throughput)} per {unit}, {ViewModel.Routing}";
                 int waypoints = ViewModel.Waypoints.Count;
                 if (waypoints > 0)
