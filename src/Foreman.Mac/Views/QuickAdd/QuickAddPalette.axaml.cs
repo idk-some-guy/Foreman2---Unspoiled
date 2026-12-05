@@ -95,7 +95,7 @@ namespace Foreman.Mac.Views.QuickAdd {
             rowFor.Clear();
             List<PaletteResult> results = [];
             foreach (QuickAddRow row in vm.Rows.Take(MaxRows)) {
-                var result = new PaletteResult(row.Name, row.Sub, IconBrush(row.Icon));
+                var result = new PaletteResult(row.Name, row.Sub, IconBrush(row.Icon), row.Candidate.Glyph, row.Candidate.Spoken);
                 rowFor.TryAdd(result, row);
                 results.Add(result);
             }

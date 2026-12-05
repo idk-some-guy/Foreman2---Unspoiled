@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Services;
+using Foreman.Models;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -38,11 +39,13 @@ namespace Foreman.Mac.ViewModels {
         private readonly string qualitySuffix;
         private readonly string lockedQualitySuffix;
         private readonly Func<SKBitmap, IImage?> bakeIcon;
+        private readonly ProductionGraph? graph;
         private readonly ObservableCollection<QuickAddRow> rows = [];
         private AddRequest request;
 
-        public QuickAddViewModel(AddCatalog catalog, AddRequest request, IQuality? quality, Func<SKBitmap, IImage?> bakeIcon) {
+        public QuickAddViewModel(AddCatalog catalog, AddRequest request, IQuality? quality, Func<SKBitmap, IImage?> bakeIcon, ProductionGraph? graph = null) {
             this.catalog = catalog;
+            this.graph = graph;
             this.request = request;
             this.bakeIcon = bakeIcon;
             qualitySuffix = catalog.ShowsQuality && quality is not null ? $" · {quality.FriendlyName}" : "";
@@ -105,8 +108,8 @@ namespace Foreman.Mac.ViewModels {
         }
 
         private void Refresh() {
-            var desired = catalog.Search(Query, request.Scope, request.Link, limit: 200)
-                .Select(c => new QuickAddRow(c, c.Name, c.KindLabel, c.Kind != AddKind.Recipe ? "" : c.Recipe is { CanSetQuality: false } ? lockedQualitySuffix : qualitySuffix, bakeIcon(c.Entry.Icon)))
+            var desired = catalog.Search(Query, request.Scope, request.Link, graph?.Networks, graph, limit: 200)
+                .Select(c => new QuickAddRow(c, c.Name, c.KindLabel, c.Kind != AddKind.Recipe ? "" : c.Recipe is { CanSetQuality: false } ? lockedQualitySuffix : qualitySuffix, c.Entry is { } entry ? bakeIcon(entry.Icon) : null))
                 .ToList();
             SyncRows(desired);
             RowsChanged?.Invoke(this, EventArgs.Empty);

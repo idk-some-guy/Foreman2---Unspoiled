@@ -3,8 +3,10 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using System;
 using System.Collections.Generic;
 
@@ -20,6 +22,9 @@ namespace Foreman.Mac.Kit.Composites {
 
         public static readonly StyledProperty<IBrush?> IconProperty =
             AvaloniaProperty.Register<PaletteRow, IBrush?>(nameof(Icon));
+
+        public static readonly StyledProperty<string?> GlyphProperty =
+            AvaloniaProperty.Register<PaletteRow, string?>(nameof(Glyph));
 
         public static readonly StyledProperty<bool> IsSelectedProperty =
             AvaloniaProperty.Register<PaletteRow, bool>(nameof(IsSelected));
@@ -42,6 +47,11 @@ namespace Foreman.Mac.Kit.Composites {
             set => SetValue(IconProperty, value);
         }
 
+        public string? Glyph {
+            get => GetValue(GlyphProperty);
+            set => SetValue(GlyphProperty, value);
+        }
+
         public bool IsSelected {
             get => GetValue(IsSelectedProperty);
             set => SetValue(IsSelectedProperty, value);
@@ -56,6 +66,8 @@ namespace Foreman.Mac.Kit.Composites {
 
         private Border? fill;
         private Border? selectionFill;
+        private Border? iconBox;
+        private Path? glyphPath;
         private TextBlock? labelText;
         private TextBlock? kindText;
         private bool hovering;
@@ -66,6 +78,9 @@ namespace Foreman.Mac.Kit.Composites {
         private IBrush text = Brushes.Transparent;
         private IBrush accentText = Brushes.Transparent;
         private IBrush textTertiary = Brushes.Transparent;
+        private IBrush wellBackground = Brushes.Transparent;
+        private IBrush border = Brushes.Transparent;
+        private static readonly IBrush SelectedGlyphBox = new ImmutableSolidColorBrush(Color.FromArgb(0x2E, 0xFF, 0xFF, 0xFF));
         private FontWeight normalWeight = FontWeight.Normal;
         private FontWeight selectedWeight = FontWeight.SemiBold;
         private readonly List<IDisposable> subs = [];
@@ -75,6 +90,7 @@ namespace Foreman.Mac.Kit.Composites {
             IsTabStopProperty.OverrideDefaultValue<PaletteRow>(false);
             IsSelectedProperty.Changed.AddClassHandler<PaletteRow>((r, _) => r.ApplyState());
             IsKeyProperty.Changed.AddClassHandler<PaletteRow>((r, _) => r.ApplyState());
+            GlyphProperty.Changed.AddClassHandler<PaletteRow>((r, _) => r.ApplyState());
             IsPointerOverProperty.Changed.AddClassHandler<PaletteRow>((r, e) => {
                 r.hovering = e.NewValue is true;
                 r.ApplyState();
@@ -105,6 +121,8 @@ namespace Foreman.Mac.Kit.Composites {
             selectionFill = e.NameScope.Find<Border>("PART_SelectionFill");
             labelText = e.NameScope.Find<TextBlock>("PART_Label");
             kindText = e.NameScope.Find<TextBlock>("PART_Kind");
+            iconBox = e.NameScope.Find<Border>("PART_Icon");
+            glyphPath = e.NameScope.Find<Path>("PART_Glyph");
             ApplyState();
         }
 
@@ -125,6 +143,8 @@ namespace Foreman.Mac.Kit.Composites {
             subs.Add(this.GetResourceObservable("Foreman.Color.ControlBackgroundHover").Subscribe(new ResourceSinks.BrushSink(v => { controlBackgroundHover = v; ApplyState(); }, controlBackgroundHover)));
             subs.Add(this.GetResourceObservable("Foreman.Color.Text").Subscribe(new ResourceSinks.BrushSink(v => { text = v; ApplyState(); }, text)));
             subs.Add(this.GetResourceObservable("Foreman.Color.AccentText").Subscribe(new ResourceSinks.BrushSink(v => { accentText = v; ApplyState(); }, accentText)));
+            subs.Add(this.GetResourceObservable("Foreman.Color.WellBackground").Subscribe(new ResourceSinks.BrushSink(v => { wellBackground = v; ApplyState(); }, wellBackground)));
+            subs.Add(this.GetResourceObservable("Foreman.Color.Border").Subscribe(new ResourceSinks.BrushSink(v => { border = v; ApplyState(); }, border)));
             subs.Add(this.GetResourceObservable("Foreman.Color.TextTertiary").Subscribe(new ResourceSinks.BrushSink(v => { textTertiary = v; ApplyState(); }, textTertiary)));
             subs.Add(this.GetResourceObservable("Foreman.Type.Callout.FontWeight").Subscribe(new ResourceSinks.WeightSink(v => { normalWeight = v; ApplyState(); }, normalWeight)));
             subs.Add(this.GetResourceObservable("Foreman.Type.SectionHeader.FontWeight").Subscribe(new ResourceSinks.WeightSink(v => { selectedWeight = v; ApplyState(); }, selectedWeight)));
@@ -153,6 +173,21 @@ namespace Foreman.Mac.Kit.Composites {
             }
             if (kindText is not null)
                 kindText.Foreground = textTertiary;
+            ApplyGlyph();
+        }
+
+        private void ApplyGlyph() {
+            if (glyphPath is null || iconBox is null)
+                return;
+            bool hasGlyph = !string.IsNullOrEmpty(Glyph);
+            glyphPath.IsVisible = hasGlyph;
+            if (!hasGlyph)
+                return;
+            bool accent = IsSelected && IsKey;
+            iconBox.Background = accent ? SelectedGlyphBox : wellBackground;
+            iconBox.BorderBrush = border;
+            glyphPath.Stroke = accent ? Brushes.White : text;
+            glyphPath.Data = this.TryFindResource(Glyph!, ActualThemeVariant, out object? geometry) ? geometry as Geometry : null;
         }
 
         protected override AutomationPeer OnCreateAutomationPeer() => new PaletteRowAutomationPeer(this);

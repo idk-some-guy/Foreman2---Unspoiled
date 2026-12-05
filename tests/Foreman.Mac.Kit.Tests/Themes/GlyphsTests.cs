@@ -76,7 +76,7 @@ namespace Foreman.Mac.Kit.Tests.Themes {
         public void Glyphs_Rocket_ShippedAtEverySize() {
             MergeKitIntoApplication();
 
-            foreach (int size in new[] { 10, 12, 16, 17, 18, 20 }) {
+            foreach (int size in new[] { 10, 12, 14, 16, 17, 18, 20 }) {
                 Geometry geometry = ResourceGeometry($"Kit.Glyph.Rocket.{size}");
                 double margin = size == 10 ? 1.0 : size * 1.5 / 20.0;
                 const double tolerance = 0.5;

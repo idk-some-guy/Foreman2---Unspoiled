@@ -829,9 +829,9 @@ namespace Foreman.Mac.ViewModels {
         private BrowserCell BuildCell(AddCandidate candidate) => new(
             candidate,
             candidate.Name,
-            CellIcon(candidate.Entry),
-            candidate.Entry.Available,
+            CellIcon(candidate.Entry!),
+            candidate.Entry!.Available,
             SelectedCell is not null && candidate.Equals(SelectedCell.Candidate),
-            failedCellIcons.Contains(candidate.Entry));
+            failedCellIcons.Contains(candidate.Entry!));
     }
 }

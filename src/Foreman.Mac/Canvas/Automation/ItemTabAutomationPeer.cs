@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 
 namespace Foreman.Mac.Canvas.Automation {
-    internal sealed class ItemTabAutomationPeer(CanvasAutomationPeer canvasPeer, NodeAutomationPeer nodePeer, ItemTabElement tab) : AutomationPeer {
+    internal class ItemTabAutomationPeer(CanvasAutomationPeer canvasPeer, NodeAutomationPeer nodePeer, ItemTabElement tab) : AutomationPeer {
         internal ItemTabElement Tab => tab;
 
         private Rectangle GraphBounds {

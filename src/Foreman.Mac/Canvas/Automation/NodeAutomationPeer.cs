@@ -42,7 +42,7 @@ namespace Foreman.Mac.Canvas.Automation {
             var children = new List<AutomationPeer>(tabs.Count);
             foreach (ItemTabElement tab in tabs) {
                 if (!tabPeers.TryGetValue(tab, out ItemTabAutomationPeer? peer))
-                    tabPeers[tab] = peer = new ItemTabAutomationPeer(canvasPeer, this, tab);
+                    tabPeers[tab] = peer = tab.IsPull ? new PullTabAutomationPeer(canvasPeer, this, tab) : new ItemTabAutomationPeer(canvasPeer, this, tab);
                 children.Add(peer);
             }
             return children;

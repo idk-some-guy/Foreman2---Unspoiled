@@ -297,7 +297,12 @@ namespace Foreman.Mac.Canvas.Elements {
         }
 
         protected override void TabClicked(ItemTabElement tab) {
-            if (tab.IsPull && Domain is { } domain)
+            if (tab.IsPull)
+                RequestPull();
+        }
+
+        internal void RequestPull() {
+            if (Domain is { } domain)
                 Context.PullItemRequested?.Invoke(domain);
         }
 
