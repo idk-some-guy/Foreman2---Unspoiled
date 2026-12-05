@@ -584,6 +584,9 @@ namespace Foreman {
 
         internal bool HasInserterCap => FactoryRate() > CraftingFactoryRate() * (1 + LogisticsMath.RatioTolerance);
 
+        public override double? WantedInputPerSec(ItemQualityPair item) =>
+            RateType != RateType.Manual ? null : inputRateFor(item) * (HasInserterCap ? Math.Min(DesiredRatePerSec, DesiredSetValue / FactoryRate()) : DesiredRatePerSec);
+
         public bool IsInserterLimited => ActualRatePerSec > 0 && HasInserterCap;
         public bool IsInserterShort => RateType == RateType.Manual && IsInserterLimited;
 

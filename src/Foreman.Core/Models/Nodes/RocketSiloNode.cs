@@ -45,7 +45,15 @@ namespace Foreman.Models.Nodes {
         public override double ActualSetValue => HasCargo ? RocketsPerSecond * CycleSeconds : base.ActualSetValue;
 
         public override double? WantedInputPerSec(ItemQualityPair item) =>
-            IsCargo(item) ? (RateFor(item) is { RateType: RateType.Manual } manual ? manual.DesiredPerSec : null) : HasCargo ? null : base.WantedInputPerSec(item);
+            IsCargo(item) ? (RateFor(item) is { RateType: RateType.Manual } manual ? CappedCargo(item, manual.DesiredPerSec) : null) : HasCargo ? null : base.WantedInputPerSec(item);
+
+        private double CappedCargo(ItemQualityPair item, double target) {
+            int perRocket = ItemsPerRocket(item);
+            if (RateType != RateType.Manual || !HasInserterCap || perRocket <= 0)
+                return target;
+            double cappedParts = DesiredSetValue / FactoryRate() * outputRateFor(base.Outputs.First());
+            return Math.Min(target, cappedParts * perRocket / Silo.PartsPerRocket);
+        }
 
         public override bool ManualRateNotMet() => !HasCargo && base.ManualRateNotMet();
 

@@ -130,6 +130,64 @@ namespace ForemanTest.Networks {
         }
 
         [TestMethod]
+        public void Report_InserterCappedConsumer_IsNotShort() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
+            GraphBuilder.NetworkMemberBuilder a = network.Node();
+            GraphBuilder.NetworkMemberBuilder b = network.Node();
+            builder.Link(builder.Supply("Ore"), a);
+            GraphBuilder.RecipeBuilder recipe = builder.Recipe().Input("Ore", 7.5f).Output("Plate", 1);
+            builder.Link(b, recipe, builder.Consumer("Plate"));
+            GraphBuilder.BuiltData data = builder.Build();
+            data.Graph.NetworkFigures = Figures();
+            data.Graph.DefaultInserter = TestPrototypeFactory.Inserter("fast-inserter", 0.04);
+            var controller = (RecipeNodeController)recipe.BuiltNode.Controller;
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(8);
+            controller.SetInputFixedInserters(((RecipeNode)recipe.BuiltNode).ItemInputs.Single(), 2);
+            data.Solve();
+            data.Graph.RecomputeLogistics();
+
+            NetworkReport report = data.Graph.NetworkCounts;
+            NodeLink link = recipe.BuiltNode.InputLinks.Single();
+            Assert.AreEqual(40, link.ThroughputPerSec, 1e-6);
+            Assert.AreEqual(0, report.For(link)!.ShortPerSec);
+            NetworkItemCount item = report.For((NetworkNode)b.BuiltNode)!.Items.Single();
+            Assert.IsFalse(item.IsShort);
+            Assert.AreEqual(40, item.WantedOutPerSec, 1e-6);
+        }
+
+        [TestMethod]
+        public void Report_InserterCappedSiloCargo_IsNotShort() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
+            GraphBuilder.NetworkMemberBuilder a = network.Node();
+            GraphBuilder.NetworkMemberBuilder b = network.Node();
+            GraphBuilder.SiloBuilder silo = builder.Silo().Launchable("plate");
+            foreach (string name in new[] { "rocket-fuel", "low-density-structure", "processing-unit" })
+                builder.Link(builder.Supply(name), silo);
+            builder.Link(builder.Supply("plate"), a);
+            builder.Link(b, silo);
+            GraphBuilder.BuiltData data = builder.Build();
+            data.Graph.DefaultInserter = TestPrototypeFactory.Inserter("fast-inserter", 0.04);
+            var controller = (RocketSiloNodeController)silo.BuiltNode.Controller;
+            controller.SetCargoRate(silo.Pair("plate"), new CargoRate(RateType.Manual, 100));
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(1);
+            controller.SetInputFixedInserters(silo.Pair("rocket-fuel"), 1);
+            data.Solve();
+            data.Graph.RecomputeLogistics();
+
+            NetworkReport report = data.Graph.NetworkCounts;
+            NodeLink link = silo.BuiltNode.InputLinks.Single(l => l.Item == silo.Pair("plate"));
+            Assert.AreEqual(5, link.ThroughputPerSec, 1e-6);
+            Assert.AreEqual(0, report.For(link)!.ShortPerSec);
+            CargoCount cargo = report.For(silo.BuiltNode)!.Cargo.Single();
+            Assert.IsFalse(cargo.IsShort);
+            Assert.AreEqual(5, cargo.WantedPerSec, 1e-6);
+        }
+
+        [TestMethod]
         public void Report_AutoConsumer_NeverShort() {
             GraphBuilder builder = GraphBuilder.Create();
             GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
