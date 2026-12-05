@@ -44,8 +44,6 @@ namespace Foreman.Mac.Canvas.Elements {
             SupplierElement = supplierElement;
             ConsumerElement = consumerElement;
 
-            //GetOutputLineItemTab/GetInputLineItemTab throw (via .First) rather than return null, so this
-            //check mirrors upstream's own dead code rather than guarding a reachable failure.
             ItemTabElement? supplierTab = supplierElement.GetOutputLineItemTab(Item);
             ItemTabElement? consumerTab = consumerElement.GetInputLineItemTab(Item);
             if (supplierTab is null || consumerTab is null)
