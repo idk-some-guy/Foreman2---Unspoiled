@@ -1,4 +1,5 @@
 using Avalonia.Headless.XUnit;
+using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
@@ -217,6 +218,28 @@ namespace Foreman.Mac.UiTests.Canvas {
                 Assert.False(node.IsDropTarget);
                 Assert.Single(node.InputTabs);
             }
+        }
+
+        [AvaloniaFact]
+        public void DropTarget_ACargoItemDraggedOverASiloNeitherThrowsNorLosesTheLanding() {
+            using NetworkRig rig = NetworkRig.Create();
+            rig.Graph.NetworkFigures = new NetworkFigures(null, null, null, null, 1_000_000d, true);
+            IRocketSilo silo = rig.Cache.RocketSilos.Values.First();
+            NodeId siloId = rig.Viewer.Session.Editor.CreateRocketSiloNode(new RecipeQualityPair(rig.Cache.Recipes[silo.FixedRecipe!], rig.Cache.DefaultQuality!), new Point(0, 0));
+            BaseNodeElement siloElement = rig.Viewer.NodeElementDictionary[siloId];
+            ItemQualityPair cargo = rig.Cache.Items.Values.Where(i => i is not IFluid && i.IsLaunchable).Select(i => new ItemQualityPair(i, rig.Cache.DefaultQuality!))
+                .First(pair => siloElement.ViewModel.CanTakeInput(pair) && !siloElement.ViewModel.Inputs.Contains(pair));
+            NodeId supplierId = rig.Viewer.Session.Editor.CreateSupplierNode(cargo, new Point(0, 350));
+            BaseNodeElement supplier = rig.Viewer.NodeElementDictionary[supplierId];
+            rig.Layout();
+
+            LinkDrag drag = rig.Fx.DragFrom(TabScreen(rig, supplier, LinkType.Output)).To(rig.Screen(0, 0));
+            rig.Layout();
+
+            Assert.Same(siloElement, rig.Viewer.Context.DropTarget);
+            Assert.NotNull(siloElement.GetInputLineItemTab(cargo));
+            drag.Release();
+            rig.Layout();
         }
 
         [AvaloniaFact]

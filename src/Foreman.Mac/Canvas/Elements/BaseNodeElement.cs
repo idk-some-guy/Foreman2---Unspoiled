@@ -372,12 +372,35 @@ namespace Foreman.Mac.Canvas.Elements {
         //Resolves a tab by item for LinkElement's endpoint lookup (upstream BaseNodeElement.cs:156-168).
         public virtual ItemTabElement GetOutputLineItemTab(ItemQualityPair item) {
             RefreshState();
-            return OutputTabs.First(it => it.Item == item);
+            return OutputTabs.FirstOrDefault(it => it.Item == item) ?? MissingTab(LinkType.Output, item);
         }
 
         public virtual ItemTabElement GetInputLineItemTab(ItemQualityPair item) {
             RefreshState();
-            return InputTabs.First(it => it.Item == item);
+            return InputTabs.FirstOrDefault(it => it.Item == item) ?? MissingTab(LinkType.Input, item);
+        }
+
+        private readonly Dictionary<(LinkType, ItemQualityPair), ItemTabElement> missingTabs = [];
+
+        private protected virtual ItemTabElement MissingTab(LinkType type, ItemQualityPair item) {
+            if (!missingTabs.TryGetValue((type, item), out ItemTabElement? tab)) {
+                tab = new ItemTabElement(item, type, Context, this) { Preview = true };
+                SubElements.Remove(tab);
+                missingTabs[(type, item)] = tab;
+            }
+            CanvasTokens tokens = TokenBridge.Current;
+            bool topEdge = (type == LinkType.Output) == (ViewModel.NodeDirection == NodeDirection.Up);
+            float y = topEdge ? Top - tokens.NodeTabOverhang + (tokens.NodeTabHeight / 2) : -Top + tokens.NodeTabOverhang - (tokens.NodeTabHeight / 2);
+            tab.Location = new Point(0, (int)Math.Round(y));
+            return tab;
+        }
+
+        public override void Dispose() {
+            foreach (ItemTabElement tab in missingTabs.Values)
+                tab.Dispose();
+            missingTabs.Clear();
+            base.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         private protected void RefreshState() {

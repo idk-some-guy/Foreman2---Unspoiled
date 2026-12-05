@@ -221,17 +221,7 @@ namespace Foreman.Mac.Canvas.Elements {
         private float EdgeCentreY(bool topEdge, CanvasTokens tokens) =>
             topEdge ? Top - tokens.NodeTabOverhang + (tokens.NodeTabHeight / 2) : -Top + tokens.NodeTabOverhang - (tokens.NodeTabHeight / 2);
 
-        public override ItemTabElement GetOutputLineItemTab(ItemQualityPair item) {
-            RefreshState();
-            return OutputTabs.FirstOrDefault(tab => tab.Item == item) ?? Preview(LinkType.Output, item);
-        }
-
-        public override ItemTabElement GetInputLineItemTab(ItemQualityPair item) {
-            RefreshState();
-            return InputTabs.FirstOrDefault(tab => tab.Item == item) ?? Preview(LinkType.Input, item);
-        }
-
-        private ItemTabElement Preview(LinkType type, ItemQualityPair item) {
+        private protected override ItemTabElement MissingTab(LinkType type, ItemQualityPair item) {
             if (!previews.TryGetValue((type, item), out ItemTabElement? tab)) {
                 tab = new ItemTabElement(item, type, Context, this) { Preview = true };
                 SubElements.Remove(tab);
