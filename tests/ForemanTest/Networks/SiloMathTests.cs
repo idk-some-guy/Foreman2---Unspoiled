@@ -1,3 +1,4 @@
+using Foreman.DataCaching.DataTypes;
 using Foreman.Models.Networks;
 using ForemanTest.support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -16,6 +17,18 @@ namespace ForemanTest.Networks {
         public void ItemsPerRocket_ZeroWeight_IsZero() {
             Assert.AreEqual(0, SiloMath.ItemsPerRocket(1_000_000, 0));
             Assert.AreEqual(0, SiloMath.ItemsPerRocket(1_000_000, -5));
+        }
+
+        [TestMethod]
+        public void WeightlessItem_IsNotLaunchable() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.SiloBuilder silo = builder.Silo().Launchable("plate");
+            builder.Build();
+            var item = (ItemPrototype)silo.Pair("plate").Item!;
+            Assert.IsTrue(item.IsLaunchable);
+            item.Weight = 0;
+
+            Assert.IsFalse(item.IsLaunchable);
         }
 
         [TestMethod]

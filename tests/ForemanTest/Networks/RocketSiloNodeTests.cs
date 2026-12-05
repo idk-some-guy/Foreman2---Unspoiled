@@ -66,13 +66,17 @@ namespace ForemanTest.Networks {
             GraphBuilder builder = GraphBuilder.Create();
             GraphBuilder.SiloBuilder silo = builder.Silo().Launchable("plate");
             FeedIngredients(builder, silo);
-            builder.Link(builder.Supply("plate").Target(5), silo);
+            builder.Link(builder.Supply("plate"), silo);
             GraphBuilder.BuiltData data = builder.Build();
+            data.Graph.PullOutputNodes = true;
+            var controller = (RocketSiloNodeController)silo.BuiltNode.Controller;
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(1.5f);
             data.Solve();
 
             Assert.AreEqual(0, data.Graph.LastSolveFailures.Count);
-            Assert.AreEqual(5, Carried(silo.BuiltNode, "plate"), 1e-6);
-            Assert.AreEqual(0.005, silo.BuiltNode.RocketsPerSecond, 1e-9);
+            Assert.AreEqual(10, Carried(silo.BuiltNode, "plate"), 1e-6);
+            Assert.AreEqual(0.01, silo.BuiltNode.RocketsPerSecond, 1e-9);
         }
 
         [TestMethod]
@@ -91,6 +95,21 @@ namespace ForemanTest.Networks {
             Assert.AreEqual(0, data.Graph.LastSolveFailures.Count);
             Assert.AreEqual(1d / 150, silo.BuiltNode.RocketsPerSecond, 1e-6);
             Assert.AreEqual(1, silo.BuiltNode.ActualSetValue, 1e-6);
+
+            GraphBuilder productive = GraphBuilder.Create();
+            GraphBuilder.SiloBuilder boosted = productive.Silo().Launchable("plate");
+            FeedIngredients(productive, boosted);
+            productive.Link(productive.Supply("plate"), boosted);
+            GraphBuilder.BuiltData boostedData = productive.Build();
+            boosted.BuiltNode.ExtraProductivityBonus = 0.5;
+            var boostedController = (RocketSiloNodeController)boosted.BuiltNode.Controller;
+            boostedController.SetCargoRate(boosted.Pair("plate"), new CargoRate(RateType.Manual, 100));
+            boostedController.SetRateType(RateType.Manual);
+            boostedController.SetDesiredSetValue(1);
+            boostedData.Solve();
+
+            Assert.AreEqual(0, boostedData.Graph.LastSolveFailures.Count);
+            Assert.AreEqual(1d / 100, boosted.BuiltNode.RocketsPerSecond, 1e-6);
         }
 
         [TestMethod]

@@ -113,10 +113,10 @@ namespace Foreman {
         }
 
         internal void AddConstraints(ProductionSolver solver) {
-            if (this is NetworkNode orphan) {
+            if (this is NetworkNode networkNode) {
                 solver.AddNode(this);
-                if (orphan.Network is null)
-                    solver.SetZero(orphan);
+                if (networkNode.Network is null)
+                    solver.SetZero(networkNode);
                 return;
             }
 

@@ -89,6 +89,9 @@ namespace Foreman.Models.Nodes {
 
             if (RateType == RateType.Manual && CycleSeconds > 0 && partsPerCraft > 0)
                 solver.AddRateCeiling(this, DesiredSetValue * Silo.PartsPerRocket / (CycleSeconds * partsPerCraft));
+
+            if (RateType == RateType.Manual && HasInserterCap)
+                solver.AddRateCeiling(this, DesiredSetValue / FactoryRate());
         }
 
         private bool IsCargo(ItemQualityPair item) => !RecipeInputs.Contains(item);
