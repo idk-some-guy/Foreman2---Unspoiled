@@ -73,6 +73,24 @@ namespace Foreman.Mac.Kit.Tests.Themes {
         }
 
         [AvaloniaFact]
+        public void Glyphs_Rocket_ShippedAtEverySize() {
+            MergeKitIntoApplication();
+
+            foreach (int size in new[] { 10, 12, 16, 17, 18, 20 }) {
+                Geometry geometry = ResourceGeometry($"Kit.Glyph.Rocket.{size}");
+                double margin = size == 10 ? 1.0 : size * 1.5 / 20.0;
+                const double tolerance = 0.5;
+                Rect bounds = geometry.Bounds;
+                Assert.True(bounds.Left >= margin - tolerance && bounds.Top >= margin - tolerance, $"Rocket.{size} {bounds}");
+                Assert.True(bounds.Right <= size - margin + tolerance && bounds.Bottom <= size - margin + tolerance, $"Rocket.{size} {bounds}");
+            }
+
+            foreach (string name in new[] { "Train", "Bots" })
+                foreach (int size in new[] { 14, 17 })
+                    ResourceGeometry($"Kit.Glyph.{name}.{size}");
+        }
+
+        [AvaloniaFact]
         public void Glyphs_NodeShort12_IsTheTwentyPathScaledByThreeFifths() {
             MergeKitIntoApplication();
             Rect twenty = ResourceGeometry("Kit.Glyph.Node.Short.20").Bounds;

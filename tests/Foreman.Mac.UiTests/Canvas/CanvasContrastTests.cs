@@ -152,6 +152,24 @@ namespace Foreman.Mac.UiTests.Canvas {
             }
         }
 
+        [AvaloniaFact]
+        public void Contrast_NodeNetwork() {
+            App app = (App)Application.Current!;
+            try {
+                foreach (ThemeMode mode in new[] { ThemeMode.Light, ThemeMode.Dark }) {
+                    app.ApplyTheme(mode);
+                    TokenBridge.Refresh();
+                    CanvasTokens tokens = TokenBridge.Current;
+
+                    Assert.True(Ratio(tokens.NodeNetwork, tokens.ControlBackground) >= 3.0, $"{mode} NodeNetwork on ControlBackground");
+                    Assert.True(Ratio(tokens.Error, tokens.WellBackground) >= 4.5, $"{mode} Error on WellBackground");
+                }
+            } finally {
+                app.ApplyTheme(ThemeMode.System);
+                TokenBridge.Refresh();
+            }
+        }
+
         private sealed record Claim(string Theme, string Name, double Measured, double Needs) {
             public bool Met => Measured >= Needs;
         }

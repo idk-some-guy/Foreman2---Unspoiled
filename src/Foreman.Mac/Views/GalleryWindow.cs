@@ -210,7 +210,7 @@ namespace Foreman.Mac.Views {
             "Category.Miners", "Category.Power", "Category.Modules",
             "Sync", "Research", "Revert",
             "Node.Over", "Node.Short", "Node.Error", "Node.Key", "Canvas.Paused", "Link.Orthogonal", "Link.Rounded",
-            "Belt", "Pipeline", "Pump", "Train", "Bots", "Share", "Inserter",
+            "Belt", "Pipeline", "Pump", "Train", "Bots", "Share", "Inserter", "Rocket",
         ];
 
         private static WrapPanel BuildGlyphSheetTile() {

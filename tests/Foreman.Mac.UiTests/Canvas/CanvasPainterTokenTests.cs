@@ -47,6 +47,15 @@ namespace Foreman.Mac.UiTests.Canvas {
         }
 
         [AvaloniaFact]
+        public void Tokens_NodeNetworkBridged() {
+            InBothThemes(tokens => {
+                var variant = Application.Current!.ActualThemeVariant;
+                Assert.Equal(TokenBridge.ColorIn("Foreman.Color.NodeNetwork", variant), tokens.NodeNetwork);
+                Assert.Equal(variant == Avalonia.Styling.ThemeVariant.Dark ? new SKColor(0x9D, 0x8C, 0xFF) : new SKColor(0x5E, 0x4F, 0xD6), tokens.NodeNetwork);
+            });
+        }
+
+        [AvaloniaFact]
         public void AnnotationChrome_ReadsTokens_InBothAppearances() {
             InBothThemes(tokens => {
                 using SKSurface surface = SKSurface.Create(new SKImageInfo(2 * Half, 2 * Half));

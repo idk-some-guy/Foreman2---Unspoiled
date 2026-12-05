@@ -12,7 +12,7 @@ using AvColor = Avalonia.Media.Color;
 namespace Foreman.Mac.Canvas.KitSkia {
     public sealed record CanvasTokens(
         double Scale, bool IncreaseContrast,
-        SKColor NodeRecipe, SKColor NodeSupplier, SKColor NodeConsumer, SKColor NodePassthrough,
+        SKColor NodeRecipe, SKColor NodeSupplier, SKColor NodeConsumer, SKColor NodePassthrough, SKColor NodeNetwork,
         SKColor NodeTabBorder, SKColor NodeSelected, SKColor FindMatchRing, SKColor FocusRing,
         SKColor Accent, SKColor AccentSoft, SKColor Warning, SKColor Error, SKColor TextOnAccent, SKColor TextOnWarning,
         SKColor Text, SKColor TextSecondary, SKColor ControlBackground, SKColor ControlBackgroundHover,
@@ -61,7 +61,7 @@ namespace Foreman.Mac.Canvas.KitSkia {
             double scale = WindowScaler.CurrentScale;
             return new CanvasTokens(
                 scale, AppearanceHub.Current?.IncreaseContrast ?? false,
-                ColorOf("Foreman.Color.NodeRecipe"), ColorOf("Foreman.Color.NodeSupplier"), ColorOf("Foreman.Color.NodeConsumer"), ColorOf("Foreman.Color.NodePassthrough"),
+                ColorOf("Foreman.Color.NodeRecipe"), ColorOf("Foreman.Color.NodeSupplier"), ColorOf("Foreman.Color.NodeConsumer"), ColorOf("Foreman.Color.NodePassthrough"), ColorOf("Foreman.Color.NodeNetwork"),
                 ColorOf("Foreman.Color.NodeTabBorder"), ColorOf("Foreman.Color.NodeSelected"), ColorOf("Foreman.Color.FindMatchRing"), ColorOf("Foreman.Color.FocusRing"),
                 ColorOf("Foreman.Color.Accent"), ColorOf("Foreman.Color.AccentSoft"), ColorOf("Foreman.Color.Warning"), ColorOf("Foreman.Color.Error"),
                 ColorOf("Foreman.Color.TextOnAccent"), ColorOf("Foreman.Color.TextOnWarning"),
