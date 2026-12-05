@@ -196,6 +196,59 @@ namespace ForemanTest.Networks {
         }
 
         [TestMethod]
+        public void MoveToNetwork_RefreshesStateAndDirtiesTheSolve() {
+            ProductionGraph graph = Context().NewGraph();
+            NetworkNode node = graph.CreateNetworkNode(graph.CreateNetwork(NetworkKind.Train), Point.Empty);
+            Network target = graph.CreateNetwork(NetworkKind.Train);
+            node.Network = null;
+            node.UpdateState();
+            Assert.AreEqual(NodeState.Error, node.State);
+            graph.UpdateNodeValues();
+            Assert.IsTrue(node.IsClean);
+            graph.PauseUpdates = true;
+
+            graph.MoveToNetwork(node, target);
+
+            Assert.AreNotEqual(NodeState.Error, node.State);
+            Assert.IsFalse(node.IsClean);
+            Assert.IsNotEmpty(graph.GetConnectedNodeGroups(false));
+        }
+
+        [TestMethod]
+        public void CreateNetwork_ExplicitDuplicateNames_GetASuffix() {
+            ProductionGraph graph = Context().NewGraph();
+
+            graph.CreateNetwork(NetworkKind.Train, "Main");
+            Assert.AreEqual("main 2", graph.CreateNetwork(NetworkKind.Train, "main").Name);
+            Assert.AreEqual("Main 3", graph.CreateNetwork(NetworkKind.Train, " Main ").Name);
+            Assert.AreEqual("Main", graph.CreateNetwork(NetworkKind.Bots, "Main").Name);
+
+            Network first = graph.CreateNetwork(NetworkKind.Train);
+            Assert.IsTrue(graph.RenameNetwork(first, "train network 1"));
+            Assert.AreEqual("Train network 2", graph.CreateNetwork(NetworkKind.Train).Name);
+        }
+
+        [TestMethod]
+        public void NetworkNodes_NeverLinkToEachOther() {
+            GraphSessionTestHelper.TestContext ctx = Context();
+            ProductionGraph graph = ctx.NewGraph();
+            ItemQualityPair plate = ctx.Item("plate");
+            Network train = graph.CreateNetwork(NetworkKind.Train);
+            NetworkNode a = graph.CreateNetworkNode(train, Point.Empty);
+            NetworkNode b = graph.CreateNetworkNode(train, Point.Empty);
+            NetworkNode otherTrain = graph.CreateNetworkNode(graph.CreateNetwork(NetworkKind.Train), Point.Empty);
+            NetworkNode bots = graph.CreateNetworkNode(graph.CreateNetwork(NetworkKind.Bots), Point.Empty);
+            graph.CreateLink(graph.CreateSupplierNode(plate, Point.Empty), a, plate);
+
+            foreach (NetworkNode consumer in new[] { b, otherTrain, bots }) {
+                Assert.IsFalse(LinkChecker.IsPossibleConnection(plate, a, consumer));
+                Assert.Throws<ArgumentException>(() => graph.CreateLink(a, consumer, plate));
+            }
+            Assert.IsFalse(LinkChecker.IsPossibleConnection(plate, bots, a));
+            Assert.HasCount(1, graph.NodeLinks);
+        }
+
+        [TestMethod]
         public void NetworkNode_WithoutNetwork_IsError() {
             ProductionGraph graph = Context().NewGraph();
             NetworkNode node = graph.CreateNetworkNode(graph.CreateNetwork(NetworkKind.Train), Point.Empty);

@@ -13,6 +13,8 @@ namespace Foreman.Models {
         }
 
         public static bool IsPossibleConnection(ItemQualityPair item, BaseNode supplier, BaseNode consumer) {
+            if (supplier is NetworkNode && consumer is NetworkNode)
+                return false;
             if (!supplier.CanGiveOutput(item) || !consumer.CanTakeInput(item))
                 return false;
             if (item.Item is not IFluid fluid || !fluid.IsTemperatureDependent)

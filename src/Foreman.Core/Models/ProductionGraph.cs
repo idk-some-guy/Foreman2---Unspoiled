@@ -368,6 +368,8 @@ namespace Foreman {
         }
 
         public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) {
+            if (supplier is NetworkNode && consumer is NetworkNode)
+                throw new ArgumentException("Network nodes cannot link to each other.", nameof(consumer));
             if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplier.CanGiveOutput(item) || !consumer.CanTakeInput(item))
                 Trace.Fail(string.Format(CultureInfo.InvariantCulture, "Node link creation called with invalid parameters! consumer:{0}. supplier:{1}. item:{2}.", consumer, supplier, item));
             if (supplier.OutputLinks.Any(l => l.Item == item && l.ConsumerNode == consumer))
@@ -558,9 +560,14 @@ namespace Foreman {
             if (trimmed.Length == 0) {
                 string prefix = kind == NetworkKind.Train ? "Train network " : "Bot network ";
                 int n = 1;
-                while (networks.Any(x => x.Kind == kind && x.Name == prefix + n.ToString(CultureInfo.InvariantCulture)))
+                while (NetworkNameTaken(kind, prefix + n.ToString(CultureInfo.InvariantCulture)))
                     n++;
                 trimmed = prefix + n.ToString(CultureInfo.InvariantCulture);
+            } else if (NetworkNameTaken(kind, trimmed)) {
+                int n = 2;
+                while (NetworkNameTaken(kind, trimmed + " " + n.ToString(CultureInfo.InvariantCulture)))
+                    n++;
+                trimmed += " " + n.ToString(CultureInfo.InvariantCulture);
             }
             var network = new Network(lastNetworkID++, kind, trimmed);
             networks.Add(network);
@@ -640,8 +647,11 @@ namespace Foreman {
                 return;
             node.Network = network;
             NetworksChanged?.Invoke(this, EventArgs.Empty);
-            NotifyLogisticsChanged(old?.FixedCount is not null || network.FixedCount is not null, node);
+            NotifyLogisticsChanged(true, node);
         }
+
+        private bool NetworkNameTaken(NetworkKind kind, string name) =>
+            networks.Any(x => x.Kind == kind && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
 
         private void NotifyNetworkLogisticsChanged(Network network, bool affectsSolve) {
             NetworksChanged?.Invoke(this, EventArgs.Empty);
