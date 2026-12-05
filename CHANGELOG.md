@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Global nodes: train and bot networks gather items from several nodes and count the wagon loads, stations, trains, robots and roboports they need, and a rocket silo node launches cargo and counts its silos. Fix a train, robot or silo count to make the solver respect it. Re-import custom presets from Factorio to count them.
+
 ## [2.1.0] - 2026-12-05
 
 Foreman now plans the logistics between machines and follows the research in your save. Every link

@@ -239,3 +239,8 @@ Running list of deliberate departures from `upstream/Foreman`, one line per dive
 - The exporter mods write a `logistics` array (belts, inserters, pumps, wagons, robots) and export format 2; upstream's exporter has neither.
 - `ProductionSolver` adds soft link caps with overrun variables and a hard rate ceiling for inserter-limited fixed-building nodes; `RecipeNode.FactoryRate` includes Fixed inserter caps; upstream has none.
 - Graph documents carry optional per-link transport fields, per-input inserter fields and four logistics defaults; upstream ignores them.
+- The exporter mods write rocket silo, roboport, robot energy, lift weight and `send_to_orbit_mode` figures at export format 3; upstream's exporter has none of them.
+- `ProductionSolver` balances each network across its nodes and adds cargo balances, link-sum targets and hard flow caps. Connected components join network members. Upstream has neither network nor silo nodes.
+- Graph documents carry optional `networks`, network node and silo cargo fields; upstream ignores them.
+- Rocket part productivity research is one field and never also a recipe productivity entry.
+- Robot battery research changes no network count. Under the per-trip charge model that the Robots count and the Fixed-robots cap use, the energy per trip and the charge time do not depend on battery size, so `RobotBattery` feeds no formula. Upstream has no robot counting at all.
