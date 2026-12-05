@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
@@ -25,6 +26,11 @@ namespace Foreman.Models {
 
             return supplierTempRange.Ignore || consumerTempRange.Ignore || consumerTempRange.Contains(supplierTempRange);
         }
+
+        public static bool IsRestorablePull(ItemQualityPair item, BaseNode supplier, BaseNode consumer) =>
+            supplier is NetworkNode { Network: { } network } && consumer is not NetworkNode
+            && (network.Kind == NetworkKind.Train || item.Item is not IFluid)
+            && consumer.CanTakeInput(item);
 
         public static FRange GetTemperatureRange(IFluid? fluid, INodeViewModel? node, LinkType direction, bool includeSelf, IProductionGraphSession session) {
             return node is null || !session.TryGetDomainNode(node.Id, out BaseNode? domainNode) || domainNode is null

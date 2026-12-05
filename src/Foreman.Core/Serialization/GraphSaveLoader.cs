@@ -63,8 +63,8 @@ namespace Foreman.Serialization {
                         ? new ItemQualityPair(cache.Items[link.ItemName], quality)
                         : new ItemQualityPair(cache.MissingItems[link.ItemName], quality);
 
-                    if (LinkChecker.IsPossibleConnection(item, supplier, consumer)) {
-                        NodeLink created = graph.CreateLink(supplier, consumer, item, link.Routing ?? defaultLinkRouting);
+                    if (LinkChecker.IsPossibleConnection(item, supplier, consumer) || LinkChecker.IsRestorablePull(item, supplier, consumer)) {
+                        NodeLink created = graph.CreateLink(supplier, consumer, item, link.Routing ?? defaultLinkRouting, restoring: true);
                         created.Waypoints = [.. link.Waypoints];
                         ApplyLinkLogistics(created, cache, link);
                         newNodeCollection.NewLinks.Add(created);

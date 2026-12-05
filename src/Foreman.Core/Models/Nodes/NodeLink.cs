@@ -49,7 +49,7 @@ namespace Foreman.Models.Nodes {
 
             controller = new NodeLinkController(this);
 
-            IsValid = LinkChecker.IsPossibleConnection(Item, SupplierNode, ConsumerNode); //only need to check once -> item & recipe temperatures cant change.
+            IsValid = LinkChecker.IsPossibleConnection(Item, SupplierNode, ConsumerNode) || LinkChecker.IsRestorablePull(Item, SupplierNode, ConsumerNode); //only need to check once -> item & recipe temperatures cant change.
         }
 
         public override string ToString() => string.Format(CultureInfo.InvariantCulture, "NodeLink for {0} ({1}) connecting {1} -> {2}", Item.Item?.Name, Item.Quality?.Name, SupplierNode.NodeID, ConsumerNode.NodeID);

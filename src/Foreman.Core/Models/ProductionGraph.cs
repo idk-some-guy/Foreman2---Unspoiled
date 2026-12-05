@@ -382,10 +382,14 @@ namespace Foreman {
             return node;
         }
 
-        public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) {
+        public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) =>
+            CreateLink(supplier, consumer, item, routing, restoring: false);
+
+        internal NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing, bool restoring) {
             if (supplier is NetworkNode && consumer is NetworkNode)
                 throw new ArgumentException("Network nodes cannot link to each other.", nameof(consumer));
-            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplier.CanGiveOutput(item) || !consumer.CanTakeInput(item))
+            bool supplierGives = supplier.CanGiveOutput(item) || (restoring && LinkChecker.IsRestorablePull(item, supplier, consumer));
+            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplierGives || !consumer.CanTakeInput(item))
                 Trace.Fail(string.Format(CultureInfo.InvariantCulture, "Node link creation called with invalid parameters! consumer:{0}. supplier:{1}. item:{2}.", consumer, supplier, item));
             if (supplier.OutputLinks.Any(l => l.Item == item && l.ConsumerNode == consumer))
                 return supplier.OutputLinks.First(l => l.Item == item && l.ConsumerNode == consumer);
@@ -430,7 +434,7 @@ namespace Foreman {
             foreach (NodeLink link in old.InputLinks.Concat(old.OutputLinks).Distinct().ToList()) {
                 BaseNode supplier = link.SupplierNode == old ? copy : link.SupplierNode;
                 BaseNode consumer = link.ConsumerNode == old ? copy : link.ConsumerNode;
-                if (supplier.Outputs.Contains(link.Item) && consumer.CanTakeInput(link.Item))
+                if (LinkChecker.IsPossibleConnection(link.Item, supplier, consumer))
                     CreateLink(supplier, consumer, link.Item, link.Routing).Waypoints = [.. link.Waypoints];
                 else
                     removed++;

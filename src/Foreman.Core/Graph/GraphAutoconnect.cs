@@ -1,4 +1,5 @@
 using Foreman.Models;
+using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +38,7 @@ namespace Foreman.Graph {
                         continue;
 
                     NodeId supplierId = suppliers
-                        .Where(id => id != consumer.Id)
+                        .Where(id => id != consumer.Id && CanLink(session, input, id, consumer.Id))
                         .OrderBy(id => ManhattanDistance(session, id, consumer.Id))
                         .FirstOrDefault();
 
@@ -84,7 +85,7 @@ namespace Foreman.Graph {
                         continue;
 
                     NodeId consumerId = consumers
-                        .Where(id => id != supplier.Id)
+                        .Where(id => id != supplier.Id && CanLink(session, output, supplier.Id, id))
                         .OrderBy(id => ManhattanDistance(session, id, supplier.Id))
                         .FirstOrDefault();
 
@@ -101,6 +102,11 @@ namespace Foreman.Graph {
 
             return linksCreated;
         }
+
+        private static bool CanLink(ProductionGraphSession session, ItemQualityPair item, NodeId supplierId, NodeId consumerId) =>
+            session.TryGetDomainNode(supplierId, out BaseNode? supplier) && supplier is not null
+            && session.TryGetDomainNode(consumerId, out BaseNode? consumer) && consumer is not null
+            && LinkChecker.IsPossibleConnection(item, supplier, consumer);
 
         private static IReadOnlyList<INodeViewModel> ScopedNodes(ProductionGraphSession session, IReadOnlyCollection<NodeId>? scope) =>
             scope is null ? session.View.Nodes : [.. session.View.Nodes.Where(n => scope.Contains(n.Id))];
