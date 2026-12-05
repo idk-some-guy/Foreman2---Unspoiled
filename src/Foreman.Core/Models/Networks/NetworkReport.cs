@@ -196,7 +196,7 @@ namespace Foreman.Models.Networks {
             double wantedPerMinute = wantedRockets * 60, cycle = silo.CycleSeconds;
             int count = SiloMath.Silos(wantedPerMinute, cycle);
             int? fixedSilos = silo.RateType == RateType.Manual && silo.DesiredSetValue > 0 ? LogisticsMath.CeilSnapped(silo.DesiredSetValue) : null;
-            bool over = fixedSilos is int fixedCount && wantedPerMinute * cycle / 60 > fixedCount;
+            bool over = fixedSilos is int fixedCount && count > fixedCount;
             return new SiloCount(silo, figures.HasData && figures.RocketLiftWeight is not null, silo.RocketsPerSecond * 60, wantedPerMinute, silo.CraftSecondsPerRocket, silo.LaunchSeconds,
                 silo.TypedLaunchSeconds is not null, cycle, silo.Silo.CraftsDuringLaunch, wantedPerMinute * cycle / 60, count, fixedSilos, over, over ? count - fixedSilos!.Value : 0, cargo);
         }

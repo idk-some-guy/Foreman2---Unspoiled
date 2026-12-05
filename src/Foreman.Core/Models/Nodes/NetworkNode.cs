@@ -64,7 +64,6 @@ namespace Foreman.Models.Nodes {
             Change(MyNode.PumpsPerWagon == value, () => MyNode.PumpsPerWagon = value);
         }
 
-
         private void Change(bool unchanged, Action apply) {
             if (unchanged)
                 return;

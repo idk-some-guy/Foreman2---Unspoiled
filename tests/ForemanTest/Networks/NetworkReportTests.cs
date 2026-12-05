@@ -330,6 +330,32 @@ namespace ForemanTest.Networks {
         }
 
         [TestMethod]
+        [DataRow(1)]
+        [DataRow(3)]
+        [DataRow(7)]
+        [DataRow(23)]
+        public void Report_SiloFixed_AutoCargoAtTheCap_IsNotOverConstrained(int silos) {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.SiloBuilder silo = builder.Silo().Launchable("plate");
+            foreach (string name in new[] { "rocket-fuel", "low-density-structure", "processing-unit" })
+                builder.Link(builder.Supply(name), silo);
+            builder.Link(builder.Supply("plate"), silo);
+            GraphBuilder.BuiltData data = builder.Build();
+            var controller = (RocketSiloNodeController)silo.BuiltNode.Controller;
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(silos);
+            data.Graph.PullOutputNodes = true;
+            data.Solve();
+            data.Graph.RecomputeLogistics();
+
+            SiloCount count = data.Graph.NetworkCounts.For(silo.BuiltNode)!;
+            Assert.AreEqual(silos, count.FixedSilos);
+            Assert.AreEqual(silos, count.Silos);
+            Assert.IsFalse(count.IsOverConstrained);
+            Assert.AreEqual(0, count.OverBy);
+        }
+
+        [TestMethod]
         public void Report_Version2_NoCounts() {
             Rig rig = Rig.Train();
             rig.Graph.NetworkFigures = NetworkFigures.None;
