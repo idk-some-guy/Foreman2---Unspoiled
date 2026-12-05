@@ -52,6 +52,19 @@ namespace ForemanTest.Research {
         }
 
         [TestMethod]
+        public async System.Threading.Tasks.Task ReadAsync_CacheWithModdedSilo_MapsItsRecipeToTheField() {
+            BuildSilo(out GraphBuilder.BuiltData data);
+            TestDataCacheHelper.RequireStore(data.Cache).RocketSilos["other-silo"] = TestPrototypeFactory.Silo("other-silo", "other-part");
+            var info = new SaveFileInfo();
+            info.RecipeProductivity["other-part"] = 0.2;
+            var result = new SaveFileReader.Result { Outcome = SaveFileLoadOutcome.Ok, SaveFileInfo = info };
+
+            ResearchRead read = await ResearchSync.ReadAsync("/tmp/x/saves/Megabase.zip", System.Threading.CancellationToken.None, (_, _) => result, null, data.Cache);
+
+            Assert.AreEqual(0.2, read.State!.RocketPartProductivity);
+        }
+
+        [TestMethod]
         public void OldGraph_RecipeEntry_MovesToField() {
             GraphBuilder.SiloBuilder silo = BuildSilo(out GraphBuilder.BuiltData data);
             data.Graph.Research = ResearchState.None.WithRecipe("rocket-part", 0.2).WithRecipe("steel-plate", 0.1);

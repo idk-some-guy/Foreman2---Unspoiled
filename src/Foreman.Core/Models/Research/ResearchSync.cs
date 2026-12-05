@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Foreman.Models.Research {
     internal static class ResearchSync {
-        public static Task<ResearchRead> ReadAsync(string savePath, CancellationToken token, Func<string, CancellationToken, SaveFileReader.Result>? load = null, TimeProvider? clock = null) {
+        public static Task<ResearchRead> ReadAsync(string savePath, CancellationToken token, Func<string, CancellationToken, SaveFileReader.Result>? load = null, TimeProvider? clock = null, DataCache? cache = null) {
             Func<string, CancellationToken, SaveFileReader.Result> loader = load ?? SaveFileReader.Load;
             TimeProvider time = clock ?? TimeProvider.System;
             return Task.Run(() => {
@@ -20,7 +20,7 @@ namespace Foreman.Models.Research {
                 SaveFileInfo? info = result.SaveFileInfo;
                 ResearchState? state = null;
                 if (result.Outcome == SaveFileLoadOutcome.Ok && result.Failure == FactorioRunFailure.None && info is not null)
-                    state = ResearchStateMapper.FromSave(info, savePath, time.GetUtcNow().UtcDateTime);
+                    state = ResearchStateMapper.FromSave(info, savePath, time.GetUtcNow().UtcDateTime, cache);
 
                 FactorioGameVersion? version = null;
                 if (info is not null && info.Mods.TryGetValue("base", out string? baseVersion) && FactorioGameVersion.TryParse(baseVersion, out FactorioGameVersion parsed))
