@@ -729,6 +729,7 @@ namespace Foreman.Mac.Canvas {
             ISupplierNodeViewModel supplier => new SupplierNodeElement(Context, supplier),
             IConsumerNodeViewModel consumer => new ConsumerNodeElement(Context, consumer),
             IPassthroughNodeViewModel passthrough => new PassthroughNodeElement(Context, passthrough),
+            IRocketSiloNodeViewModel silo => new RocketSiloNodeElement(Context, silo),
             IRecipeNodeViewModel recipe => new RecipeNodeElement(Context, recipe),
             ISpoilNodeViewModel spoil => new SpoilNodeElement(Context, spoil),
             IPlantNodeViewModel plant => new PlantNodeElement(Context, plant),

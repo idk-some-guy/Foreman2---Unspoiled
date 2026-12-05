@@ -50,6 +50,11 @@ namespace Foreman.Mac.Views.Networks {
             return rounded.ToString("0.#", DisplayCulture.Format) + (rounded == 1 ? " rocket/min" : " rockets/min");
         }
 
+        public static string SpokenRockets(double perMinute) {
+            double rounded = Math.Round(perMinute, 1);
+            return rounded.ToString("0.#", DisplayCulture.Format) + (rounded == 1 ? " rocket per minute" : " rockets per minute");
+        }
+
         public static string ItemList(IEnumerable<string> names) {
             List<string> list = [.. names];
             return list.Count switch {

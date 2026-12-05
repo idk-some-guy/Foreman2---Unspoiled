@@ -117,7 +117,7 @@ namespace Foreman.Mac.Canvas.Elements {
             dragEnded = true;
 
             if (SupplierElement is not null && ConsumerElement is not null) {
-                canvas.Viewer.Session.Editor.CreateLink(SupplierElement.ViewModel.Id, ConsumerElement.ViewModel.Id, Item);
+                canvas.CreateLinkConfirmingCargo(SupplierElement.ViewModel.Id, ConsumerElement.ViewModel.Id, Item);
                 canvas.Viewer.Graph.UpdateNodeValues();
                 canvas.DisposeLinkDrag();
                 canvas.RequestRedraw();

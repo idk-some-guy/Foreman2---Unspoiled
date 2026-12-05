@@ -9,6 +9,7 @@ using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using SkiaSharp;
 using System;
+using System.Linq;
 using System.Drawing;
 using AvaloniaPoint = Avalonia.Point;
 
@@ -23,8 +24,8 @@ namespace Foreman.Mac.UiTests.support {
         public DataCache Cache => Fx.Cache;
         public ProductionGraph Graph => Viewer.Graph;
 
-        public static NetworkRig Create() {
-            CanvasFixture fx = CanvasFixture.WithVanilla();
+        public static NetworkRig Create(bool sheetHost = false) {
+            CanvasFixture fx = CanvasFixture.WithVanilla(sheetHost);
             fx.Viewer.Graph.SeedLogisticsDefaults(fx.Cache, "transport-belt", null, "pump", TransportKind.Pipeline);
             return new NetworkRig { Fx = fx };
         }
@@ -35,6 +36,34 @@ namespace Foreman.Mac.UiTests.support {
                 new CargoWagonPrototype(new DataCache(false), "cargo-wagon", "cargo-wagon", 40),
                 new FluidWagonPrototype(new DataCache(false), "fluid-wagon", "fluid-wagon", 50000), null, null, null, true);
             return rig;
+        }
+
+        public static NetworkRig CreateWithRocketLift() {
+            NetworkRig rig = Create(sheetHost: true);
+            rig.Graph.NetworkFigures = new NetworkFigures(null, null, null, null, 1_000_000d, true);
+            return rig;
+        }
+
+        public RocketSiloNodeElement Silo(Point at) {
+            IRocketSilo silo = Cache.RocketSilos.Values.First();
+            NodeId id = Viewer.Session.Editor.CreateRocketSiloNode(new RecipeQualityPair(Cache.Recipes[silo.FixedRecipe!], Cache.DefaultQuality!), at);
+            return (RocketSiloNodeElement)Viewer.NodeElementDictionary[id];
+        }
+
+        public RocketSiloNode SiloDomain(RocketSiloNodeElement element) {
+            Viewer.Session.TryGetDomainNode(element.ViewModel.Id, out BaseNode? node);
+            return (RocketSiloNode)node!;
+        }
+
+        public ItemQualityPair CargoItem(RocketSiloNodeElement silo, int index) {
+            RocketSiloNode domain = SiloDomain(silo);
+            return Cache.Items.Values.OrderBy(i => i.Name).Select(i => new ItemQualityPair(i, Cache.DefaultQuality!))
+                .Where(pair => !domain.Inputs.Contains(pair) && domain.CanTakeInput(pair)).ElementAt(index);
+        }
+
+        public LinkElement Load(RocketSiloNodeElement silo, ItemQualityPair item, Point supplierAt, double ratePerSec) {
+            NodeId supplier = Viewer.Session.Editor.CreateSupplierNode(item, supplierAt);
+            return Connect(supplier, silo.ViewModel.Id, item, ratePerSec);
         }
 
         public Network Train(string? name = null) => Graph.CreateNetwork(NetworkKind.Train, name);

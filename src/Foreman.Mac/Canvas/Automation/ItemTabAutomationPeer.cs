@@ -21,6 +21,7 @@ namespace Foreman.Mac.Canvas.Automation {
         protected override string GetClassNameCore() => "GraphNodeTab";
         protected override string? GetAutomationIdCore() => tab.IsPull
             ? $"node-{nodePeer.Node.ViewModel.Id.Value}-pull"
+            : tab.IsLaunchCap ? $"node-{nodePeer.Node.ViewModel.Id.Value}-launch-cap"
             : $"node-{nodePeer.Node.ViewModel.Id.Value}-tab-{(tab.LinkType == LinkType.Output ? "output" : "input")}-{tab.Item.Item?.Name}";
         protected override string? GetAcceleratorKeyCore() => null;
         protected override string? GetAccessKeyCore() => null;

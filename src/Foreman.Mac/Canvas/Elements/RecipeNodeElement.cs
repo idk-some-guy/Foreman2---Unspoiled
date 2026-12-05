@@ -18,7 +18,7 @@ namespace Foreman.Mac.Canvas.Elements {
     //Ports ProductionGraphView/Elements/RecipeNodeElement.cs: Draw/DetailsDraw/UpdateState/UpdateValues/
     //tooltips (P3), plus the ~280-line paste-options right-click menu, AddRClickMenuOptions (P4, reference
     //§4c) - the only node subclass whose AddRClickMenuOptions isn't the base no-op.
-    public sealed class RecipeNodeElement : BaseNodeElement {
+    public class RecipeNodeElement : BaseNodeElement {
         internal AssemblerElement AssemblerElement { get; }
         internal BeaconElement BeaconElement { get; }
 
@@ -84,6 +84,8 @@ namespace Foreman.Mac.Canvas.Elements {
 
         protected override string DisplayName => RecipeName;
 
+        protected virtual string FixedChipText => "Fixed ×" + NodeCardPainter.Number(RecipeViewModel.DesiredSetValue);
+
         private protected override string? AutomationBuilding() {
             string building = RecipeViewModel.SelectedAssembler.FriendlyName ?? "";
             return RecipeViewModel.SelectedAssembler.Assembler.IsMissing ? building : $"{building} ×{NodeCardPainter.Count(RecipeViewModel.ActualSetValue, Context.RoundAssemblerCount)}";
@@ -120,7 +122,7 @@ namespace Foreman.Mac.Canvas.Elements {
             float x = buildingIconRect.Right + gap;
 
             if (RecipeViewModel.RateType == RateType.Manual) {
-                x = LayoutChip(tokens, detail, "Fixed ×" + NodeCardPainter.Number(RecipeViewModel.DesiredSetValue), x, rowTop, rowHeight) + gap;
+                x = LayoutChip(tokens, detail, FixedChipText, x, rowTop, rowHeight) + gap;
             } else {
                 count.Set(SolveState == NodeSolveState.NeverSolved ? "—"
                     : "×" + (RecipeViewModel.SelectedAssembler.Assembler.IsMissing ? "---" : NodeCardPainter.Count(RecipeViewModel.ActualSetValue, Context.RoundAssemblerCount)), Context);

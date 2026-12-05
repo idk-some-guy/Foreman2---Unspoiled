@@ -101,7 +101,7 @@ namespace Foreman.Mac.Canvas.Elements {
         protected virtual void UpdateValues() {
             bool shortOfSupply = FlowUndersupplied;
             foreach (ItemTabElement tab in InputTabs)
-                tab.UpdateValues(ViewModel.GetConsumeRate(tab.Item), 0, false, shortOfSupply);
+                tab.UpdateValues(ViewModel.GetConsumeRate(tab.Item), 0, false, InputTabShort(tab.Item, shortOfSupply));
             foreach (ItemTabElement tab in OutputTabs)
                 tab.UpdateValues(ViewModel.GetSupplyRate(tab.Item), ViewModel.GetSupplyUsedRate(tab.Item), ViewModel.IsOverproducing(tab.Item), OutputTabShort(tab.Item));
             LayoutNode();
@@ -118,6 +118,7 @@ namespace Foreman.Mac.Canvas.Elements {
 
         protected virtual bool SimpleDraw => false;
         protected virtual bool OutputTabShort(ItemQualityPair item) => false;
+        protected virtual bool InputTabShort(ItemQualityPair item, bool nodeShort) => nodeShort;
         protected virtual bool TabsStale => false;
         protected virtual bool ShowsShortBadge => Context.FlagOUSuppliedNodes && FlowUndersupplied;
         internal virtual bool ShowsDropTarget => false;
@@ -471,6 +472,7 @@ namespace Foreman.Mac.Canvas.Elements {
             NodeType.Recipe => "recipe",
             NodeType.Spoil => "spoil",
             NodeType.Network => "network",
+            NodeType.RocketSilo => "recipe",
             _ => "plant",
         };
 
@@ -494,7 +496,7 @@ namespace Foreman.Mac.Canvas.Elements {
             return rest.StartsWith(' ') ? rest[1..] : rest;
         }
 
-        private IEnumerable<string> StateWords() {
+        private protected IEnumerable<string> StateWords() {
             if (Unavailable)
                 yield return "unavailable";
             if (ViewModel.State == NodeState.Error)
