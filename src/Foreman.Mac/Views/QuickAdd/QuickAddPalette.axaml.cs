@@ -94,7 +94,7 @@ namespace Foreman.Mac.Views.QuickAdd {
                 return;
             rowFor.Clear();
             List<PaletteResult> results = [];
-            foreach (QuickAddRow row in vm.Rows.Take(MaxRows)) {
+            foreach (QuickAddRow row in VisibleRows(vm)) {
                 var result = new PaletteResult(row.Name, row.Sub, IconBrush(row.Icon), row.Candidate.Glyph, row.Candidate.Spoken);
                 rowFor.TryAdd(result, row);
                 results.Add(result);
@@ -102,6 +102,11 @@ namespace Foreman.Mac.Views.QuickAdd {
             panel.Results.Clear();
             panel.Results.AddRange(results);
         }
+
+        private static IEnumerable<QuickAddRow> VisibleRows(QuickAddViewModel vm) =>
+            vm.Link is null
+                ? vm.Rows.Take(MaxRows)
+                : vm.Rows.Where(r => r.Candidate.Kind is AddKind.Item or AddKind.Recipe).Take(MaxRows).Concat(vm.Rows.Where(r => r.Candidate.Kind is not (AddKind.Item or AddKind.Recipe)));
 
         private IBrush? IconBrush(IImage? icon) {
             if (icon is not IImageBrushSource source)

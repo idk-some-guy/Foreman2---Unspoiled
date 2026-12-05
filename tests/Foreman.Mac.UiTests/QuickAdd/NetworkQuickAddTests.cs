@@ -19,6 +19,7 @@ using Foreman.Mac.ViewModels;
 using Foreman.Models;
 using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -149,6 +150,39 @@ namespace Foreman.Mac.UiTests.QuickAdd {
         }
 
         [AvaloniaFact]
+        public void QuickAdd_NetworkOrigin_OffersNoNetworkRows() {
+            using NetworkRig rig = RigWithNetworks(out Network main, out _);
+            NetworkNodeElement origin = rig.Node(main, new DrawingPoint(-300, 0));
+            ItemQualityPair cargo = rig.Pair(Launchable(rig));
+
+            foreach (NewNodeType side in new[] { NewNodeType.Consumer, NewNodeType.Supplier }) {
+                var link = new AddLinkContext(cargo, side, new FRange(0, 0, true), origin, NodeDirection.Up);
+                IReadOnlyList<AddCandidate> rows = Search(rig, "", link);
+
+                Assert.DoesNotContain(rows, r => r.Kind is AddKind.Network or AddKind.NewNetwork);
+            }
+
+            var pull = new AddLinkContext(cargo, NewNodeType.Consumer, new FRange(0, 0, true), origin, NodeDirection.Up);
+            Assert.Contains(Search(rig, "", pull), r => r.Kind == AddKind.RocketSilo);
+        }
+
+        [AvaloniaFact]
+        public void QuickAdd_ManyConsumerRecipes_StillListsNetworkRows() {
+            using NetworkRig rig = RigWithNetworks(out _, out _);
+            (AddLinkContext plate, _) = DragFrom(rig, "iron-plate", outputSide: true);
+            Assert.True(Search(rig, "", plate).Count(r => r.Kind == AddKind.Recipe) > QuickAddPalette.MaxRows);
+
+            var palette = OpenPalette(rig, "", link: plate);
+
+            string[] labels = [.. Rows(palette).Select(r => r.Label ?? "")];
+            Assert.Equal(QuickAddPalette.MaxRows, Rows(palette).Count(r => r.Kind?.StartsWith("recipe", StringComparison.Ordinal) == true));
+            Assert.Contains("New Train Network", labels);
+            Assert.Contains("New Bot Network", labels);
+            Assert.Contains("Main", labels);
+            Assert.Contains("Air", labels);
+        }
+
+        [AvaloniaFact]
         public void QuickAdd_InputSideOnlyCarriers() {
             using NetworkRig rig = RigWithNetworks(out Network main, out Network air);
             Network dry = rig.Train("Dry");
@@ -240,7 +274,7 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             NetworkNodeElement puller = rig.Node(main, new DrawingPoint(300, 0));
             rig.Layout();
             var link = new AddLinkContext(rig.Pair("iron-plate"), NewNodeType.Consumer, new FRange(0, 0, true), puller, NodeDirection.Up);
-            AddCandidate row = Search(rig, "Main", link).Single(c => c.Network == main);
+            var row = new AddCandidate(AddKind.Network, null, null, null, main.Name, "Train network", main);
             int before = rig.Graph.NodeLinks.Count();
 
             rig.Control.PlaceCandidate(row, new AddRequest(new DrawingPoint(300, -300), AddScope.All, link));

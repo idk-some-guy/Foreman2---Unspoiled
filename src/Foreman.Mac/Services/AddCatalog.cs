@@ -1,6 +1,7 @@
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Mac.Canvas;
+using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Views.Networks;
 using Foreman.Models;
 using Foreman.Models.Networks;
@@ -67,7 +68,7 @@ namespace Foreman.Mac.Services {
                                                  .ThenBy(r => r.row.Kind)
                                                  .Select(r => r.row)];
             if (withNetworks && link is not null)
-                ordered.AddRange(LinkedNetworkRows(q, link, networks!, graph!));
+                return [.. ordered.Take(limit), .. LinkedNetworkRows(q, link, networks!, graph!)];
             return [.. ordered.Take(limit)];
         }
 
@@ -88,21 +89,24 @@ namespace Foreman.Mac.Services {
             if (!outputSide && !inputSide)
                 yield break;
 
-            string? carries = inputSide ? item.FriendlyName : null;
-            var networkRows = new List<(int tier, AddCandidate row)>();
-            foreach (Network network in networks)
-                if ((outputSide ? CanCarry(network.Kind, item) : graph.ItemsOn(network).Contains(link.Item)) && MatchesNetwork(network, q, out int tier))
-                    networkRows.Add((tier, NetworkRow(network, graph, carries)));
-            foreach ((int _, AddCandidate row) in networkRows.OrderBy(r => r.tier).ThenBy(r => r.row.Name, StringComparer.CurrentCultureIgnoreCase))
-                yield return row;
+            if (link.OriginElement is not NetworkNodeElement) {
+                string? carries = inputSide ? item.FriendlyName : null;
+                var networkRows = new List<(int tier, AddCandidate row)>();
+                foreach (Network network in networks)
+                    if ((outputSide ? CanCarry(network.Kind, item) : graph.ItemsOn(network).Contains(link.Item)) && MatchesNetwork(network, q, out int tier))
+                        networkRows.Add((tier, NetworkRow(network, graph, carries)));
+                foreach ((int _, AddCandidate row) in networkRows.OrderBy(r => r.tier).ThenBy(r => r.row.Name, StringComparer.CurrentCultureIgnoreCase))
+                    yield return row;
+            }
             if (!outputSide)
                 yield break;
 
-            foreach (NetworkKind kind in new[] { NetworkKind.Train, NetworkKind.Bots }) {
-                AddCandidate row = NewNetworkRow(kind);
-                if (CanCarry(kind, item) && (MatchesKindWords(kind, q, out _) || MatchesText(row.Name, row.Name, q, out _)))
-                    yield return row;
-            }
+            if (link.OriginElement is not NetworkNodeElement)
+                foreach (NetworkKind kind in new[] { NetworkKind.Train, NetworkKind.Bots }) {
+                    AddCandidate row = NewNetworkRow(kind);
+                    if (CanCarry(kind, item) && (MatchesKindWords(kind, q, out _) || MatchesText(row.Name, row.Name, q, out _)))
+                        yield return row;
+                }
 
             if (SiloRow(item, graph) is { } silo && MatchesText(silo.Name, silo.Name, q, out _))
                 yield return silo;
