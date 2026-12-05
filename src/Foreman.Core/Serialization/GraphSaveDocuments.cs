@@ -1,9 +1,11 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Research;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 
 namespace Foreman.Serialization {
@@ -77,7 +79,20 @@ namespace Foreman.Serialization {
         public IReadOnlyList<ModuleQualitySaveData> AssemblerModules { get; init; } = [];
     }
 
-    public sealed class RecipeNodeSaveData : GraphNodeSaveData {
+    public sealed record NetworkSaveData(int Id, NetworkKind Kind, string Name, double? RoundTripSeconds, double? FlightDistanceTiles, int? FixedTrains, int? FixedRobots, int Locomotives, int Wagons);
+
+    public sealed record CargoSaveData(string ItemName, string QualityName, RateType RateType, double DesiredPerSec);
+
+    public sealed class NetworkNodeSaveData : GraphNodeSaveData {
+        public override NodeType NodeType => NodeType.Network;
+        public required int NetworkId { get; init; }
+        public string? StationInserterName { get; init; }
+        public int InsertersPerWagon { get; init; } = 12;
+        public string? StationPumpName { get; init; }
+        public int PumpsPerWagon { get; init; } = 3;
+    }
+
+    public class RecipeNodeSaveData : GraphNodeSaveData {
         public override NodeType NodeType => NodeType.Recipe;
         public required long RecipeId { get; init; }
         public required string RecipeQualityName { get; init; }
@@ -96,6 +111,44 @@ namespace Foreman.Serialization {
         public double BeaconsPerAssembler { get; init; }
         public double BeaconsConst { get; init; }
         public IReadOnlyDictionary<string, InputLogisticsSaveData> Inputs { get; init; } = new Dictionary<string, InputLogisticsSaveData>();
+
+        public RecipeNodeSaveData() { }
+
+        [SetsRequiredMembers]
+        protected RecipeNodeSaveData(RecipeNodeSaveData source) {
+            NodeId = source.NodeId;
+            Location = source.Location;
+            RateType = source.RateType;
+            DesiredSetValue = source.DesiredSetValue;
+            Direction = source.Direction;
+            KeyNodeTitle = source.KeyNodeTitle;
+            RecipeId = source.RecipeId;
+            RecipeQualityName = source.RecipeQualityName;
+            NeighbourCount = source.NeighbourCount;
+            ExtraProductivityBonus = source.ExtraProductivityBonus;
+            LowPriority = source.LowPriority;
+            AssemblerName = source.AssemblerName;
+            AssemblerQualityName = source.AssemblerQualityName;
+            AssemblerModules = source.AssemblerModules;
+            FuelName = source.FuelName;
+            BurntResultName = source.BurntResultName;
+            BeaconName = source.BeaconName;
+            BeaconQualityName = source.BeaconQualityName;
+            BeaconModules = source.BeaconModules;
+            BeaconCount = source.BeaconCount;
+            BeaconsPerAssembler = source.BeaconsPerAssembler;
+            BeaconsConst = source.BeaconsConst;
+            Inputs = source.Inputs;
+        }
+    }
+
+    public sealed class RocketSiloNodeSaveData : RecipeNodeSaveData {
+        public override NodeType NodeType => NodeType.RocketSilo;
+        public IReadOnlyList<CargoSaveData> Cargo { get; init; } = [];
+        public double? LaunchSeconds { get; init; }
+
+        [SetsRequiredMembers]
+        public RocketSiloNodeSaveData(RecipeNodeSaveData source) : base(source) { }
     }
 
     public sealed class ProductionGraphSolverSaveData {
@@ -135,6 +188,7 @@ namespace Foreman.Serialization {
         public string? DefaultInserterName { get; init; }
         public string? DefaultPumpName { get; init; }
         public TransportKind? DefaultFluidTransport { get; init; }
+        public IReadOnlyList<NetworkSaveData> Networks { get; init; } = [];
         public IReadOnlyList<GraphNodeSaveData> Nodes { get; init; } = [];
         public IReadOnlyList<GraphLinkSaveData> Links { get; init; } = [];
     }

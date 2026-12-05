@@ -21,7 +21,7 @@ namespace Foreman.Models.Nodes {
         public override IEnumerable<ItemQualityPair> Inputs => InputLinks.Select(l => l.Item).Distinct();
         public override IEnumerable<ItemQualityPair> Outputs => OutputLinks.Select(l => l.Item).Distinct();
 
-        internal NetworkNode(ProductionGraph graph, int nodeID, Network network) : base(graph, nodeID) {
+        internal NetworkNode(ProductionGraph graph, int nodeID, Network? network) : base(graph, nodeID) {
             Network = network;
             controller = new NetworkNodeController(this);
         }
