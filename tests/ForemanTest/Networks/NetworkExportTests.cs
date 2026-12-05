@@ -72,8 +72,8 @@ namespace ForemanTest.Networks {
         [DataRow("Factorio 2.1 Space Age")]
         public void Preset_Roboport(string preset) {
             JsonObject roboport = Row(preset, "roboport");
-            Assert.IsGreaterThan(0, (double)roboport["charging_watts"]!);
-            Assert.IsGreaterThanOrEqualTo(1, (double)roboport["charging_station_count"]!);
+            Assert.AreEqual(500000, (double)roboport["charging_watts"]!);
+            Assert.AreEqual(4, (double)roboport["charging_station_count"]!);
             Assert.IsGreaterThan(0, (double)roboport["logistics_radius"]!);
         }
 

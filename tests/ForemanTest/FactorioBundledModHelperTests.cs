@@ -25,7 +25,7 @@ namespace ForemanTest {
         }
 
         [TestMethod]
-        public void CopyToModsFolder_ExportMod_LandsAllThreeFilesInOutputDir() {
+        public void CopyToModsFolder_ExportMod_LandsAllFourFilesInOutputDir() {
             string modsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(modsPath);
 
