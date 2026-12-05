@@ -1,6 +1,7 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Research;
 using System;
 using System.Collections.Generic;
@@ -28,6 +29,7 @@ namespace Foreman.Serialization {
             IncludedModules = [.. document.IncludedModules],
             IncludedBeacons = [.. document.IncludedBeacons],
             IncludedQualities = [.. document.IncludedQualities.Select(q => new QualityEntryWire { Key = q.Key, Value = q.Value })],
+            Networks = document.Networks.Count == 0 ? null : [.. document.Networks.Select(FromNetwork)],
             Nodes = [.. document.Nodes.Select(FromNode)],
             NodeLinks = [.. document.Links.Select(FromLink)],
             Research = document.Research is null ? null : FromResearch(document.Research),
@@ -96,6 +98,7 @@ namespace Foreman.Serialization {
             DefaultInserterName = wire.DefaultInserter,
             DefaultPumpName = wire.DefaultPump,
             DefaultFluidTransport = ParseTransport(wire.DefaultFluidTransport),
+            Networks = [.. (wire.Networks ?? []).Select(ToNetwork).OfType<NetworkSaveData>()],
             Nodes = [.. (wire.Nodes ?? []).Select(ToNode).OfType<GraphNodeSaveData>()],
             Links = [.. (wire.NodeLinks ?? []).Select(ToLink)]
         };
@@ -215,6 +218,49 @@ namespace Foreman.Serialization {
             DefaultQualityName = wire.DefaultQuality ?? "normal"
         };
 
+        private static NetworkWire FromNetwork(NetworkSaveData network) => new() {
+            Id = network.Id,
+            Kind = network.Kind.ToString(),
+            Name = network.Name,
+            RoundTripSeconds = network.RoundTripSeconds,
+            FlightDistanceTiles = network.FlightDistanceTiles,
+            FixedTrains = network.FixedTrains,
+            FixedRobots = network.FixedRobots,
+            Locomotives = network.Locomotives == 1 ? null : network.Locomotives,
+            Wagons = network.Wagons == 4 ? null : network.Wagons
+        };
+
+        private static NetworkSaveData? ToNetwork(NetworkWire wire) =>
+            Enum.TryParse(wire.Kind, out NetworkKind kind) && Enum.IsDefined(kind)
+                ? new NetworkSaveData(wire.Id, kind, wire.Name ?? "", wire.RoundTripSeconds, wire.FlightDistanceTiles, wire.FixedTrains, wire.FixedRobots, wire.Locomotives ?? 1, wire.Wagons ?? 4)
+                : null;
+
+        private static RecipeNodeSaveData ToRecipe(NodeWire wire, Point location, RateType rateType, NodeDirection direction) => new() {
+            NodeId = wire.NodeID,
+            Location = location,
+            RateType = rateType,
+            DesiredSetValue = wire.DesiredSetValue,
+            Direction = direction,
+            KeyNodeTitle = wire.KeyNode,
+            RecipeId = wire.RecipeID,
+            RecipeQualityName = wire.RecipeQuality ?? "normal",
+            NeighbourCount = wire.Neighbours,
+            ExtraProductivityBonus = wire.ExtraProductivity,
+            LowPriority = wire.LowPriority != 0,
+            Inputs = (wire.Inputs ?? []).ToDictionary(p => p.Key, p => new InputLogisticsSaveData(p.Value?.Inserter, p.Value?.FixedInserters)),
+            AssemblerName = wire.Assembler ?? "",
+            AssemblerQualityName = wire.AssemblerQuality ?? "normal",
+            AssemblerModules = [.. (wire.AssemblerModules ?? []).Select(ToModuleSave)],
+            FuelName = wire.Fuel,
+            BurntResultName = wire.Burnt,
+            BeaconName = wire.Beacon,
+            BeaconQualityName = wire.BeaconQuality,
+            BeaconModules = [.. (wire.BeaconModules ?? []).Select(ToModuleSave)],
+            BeaconCount = wire.BeaconCount,
+            BeaconsPerAssembler = wire.BeaconsPerAssembler,
+            BeaconsConst = wire.BeaconsConst
+        };
+
         private static GraphNodeSaveData? ToNode(NodeWire wire) {
             Point location = ParsePoint(wire.Location);
             var rateType = (RateType)wire.RateType;
@@ -279,30 +325,23 @@ namespace Foreman.Serialization {
                     AssemblerQualityName = wire.AssemblerQuality,
                     AssemblerModules = [.. (wire.AssemblerModules ?? []).Select(ToModuleSave)]
                 },
-                NodeType.Recipe => new RecipeNodeSaveData {
+                NodeType.Recipe => ToRecipe(wire, location, rateType, direction),
+                NodeType.RocketSilo => new RocketSiloNodeSaveData(ToRecipe(wire, location, rateType, direction)) {
+                    Cargo = [.. (wire.Cargo ?? []).Select(c => new CargoSaveData(c.Item ?? "ItemNameError", c.Quality ?? "QualityError", (RateType)c.RateType, c.DesiredPerSec))],
+                    LaunchSeconds = wire.LaunchSeconds
+                },
+                NodeType.Network => new NetworkNodeSaveData {
                     NodeId = wire.NodeID,
                     Location = location,
                     RateType = rateType,
                     DesiredSetValue = wire.DesiredSetValue,
                     Direction = direction,
                     KeyNodeTitle = keyNode,
-                    RecipeId = wire.RecipeID,
-                    RecipeQualityName = wire.RecipeQuality ?? "normal",
-                    NeighbourCount = wire.Neighbours,
-                    ExtraProductivityBonus = wire.ExtraProductivity,
-                    LowPriority = wire.LowPriority != 0,
-                    Inputs = (wire.Inputs ?? []).ToDictionary(p => p.Key, p => new InputLogisticsSaveData(p.Value?.Inserter, p.Value?.FixedInserters)),
-                    AssemblerName = wire.Assembler ?? "",
-                    AssemblerQualityName = wire.AssemblerQuality ?? "normal",
-                    AssemblerModules = [.. (wire.AssemblerModules ?? []).Select(ToModuleSave)],
-                    FuelName = wire.Fuel,
-                    BurntResultName = wire.Burnt,
-                    BeaconName = wire.Beacon,
-                    BeaconQualityName = wire.BeaconQuality,
-                    BeaconModules = [.. (wire.BeaconModules ?? []).Select(ToModuleSave)],
-                    BeaconCount = wire.BeaconCount,
-                    BeaconsPerAssembler = wire.BeaconsPerAssembler,
-                    BeaconsConst = wire.BeaconsConst
+                    NetworkId = wire.NetworkId ?? -1,
+                    StationInserterName = wire.StationInserter,
+                    InsertersPerWagon = wire.InsertersPerWagon ?? 12,
+                    StationPumpName = wire.StationPump,
+                    PumpsPerWagon = wire.PumpsPerWagon ?? 3
                 },
                 _ => null
             };
@@ -344,6 +383,18 @@ namespace Foreman.Serialization {
                         wire.BeaconsPerAssembler = recipe.BeaconsPerAssembler;
                         wire.BeaconsConst = recipe.BeaconsConst;
                     }
+                    if (recipe is RocketSiloNodeSaveData silo) {
+                        if (silo.Cargo.Count > 0)
+                            wire.Cargo = [.. silo.Cargo.Select(c => new CargoWire { Item = c.ItemName, Quality = c.QualityName, RateType = (int)c.RateType, DesiredPerSec = c.DesiredPerSec })];
+                        wire.LaunchSeconds = silo.LaunchSeconds;
+                    }
+                    break;
+                case NetworkNodeSaveData network:
+                    wire.NetworkId = network.NetworkId;
+                    wire.StationInserter = network.StationInserterName;
+                    wire.InsertersPerWagon = network.InsertersPerWagon == 12 ? null : network.InsertersPerWagon;
+                    wire.StationPump = network.StationPumpName;
+                    wire.PumpsPerWagon = network.PumpsPerWagon == 3 ? null : network.PumpsPerWagon;
                     break;
                 case PlantNodeSaveData plant:
                     wire.PlantProcessID = plant.PlantProcessId;

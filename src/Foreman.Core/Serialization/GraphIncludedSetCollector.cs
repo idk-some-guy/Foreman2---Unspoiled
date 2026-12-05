@@ -81,6 +81,8 @@ namespace Foreman.Serialization {
 
                 Items.UnionWith(node.Inputs.Select(i => i.Item?.Name).OfType<string>());
                 Items.UnionWith(node.Outputs.Select(i => i.Item?.Name).OfType<string>());
+                foreach (ItemQualityPair item in node.Inputs.Concat(node.Outputs))
+                    IncludeQuality(item.Quality);
             }
         }
 

@@ -19,7 +19,7 @@ using System.Linq;
 using System.Threading;
 
 namespace Foreman.Mac.Kit.Composites {
-    public sealed record PaletteResult(string Name, string Kind, IBrush? Icon);
+    public sealed record PaletteResult(string Name, string Kind, IBrush? Icon, string? Glyph = null, string? Spoken = null);
 
     public sealed class PaletteFooterHint {
         public string? KeyText { get; set; }
@@ -214,10 +214,11 @@ namespace Foreman.Mac.Kit.Composites {
         }
 
         private PaletteRow BuildRow(PaletteResult item, int index, int total, bool reduceMotion) {
-            var row = new PaletteRow { Label = item.Name, Kind = item.Kind, Icon = item.Icon, IsKey = isKey };
+            var row = new PaletteRow { Label = item.Name, Kind = item.Kind, Icon = item.Icon, Glyph = item.Glyph, IsKey = isKey };
             if (rowTheme is not null)
                 row.Theme = rowTheme;
-            AutomationProperties.SetName(row, $"{item.Name}, {item.Kind}, {index + 1} of {total}");
+            string spoken = item.Spoken ?? item.Name + ", " + item.Kind;
+            AutomationProperties.SetName(row, $"{spoken}, {index + 1} of {total}");
             row.Activated += (_, _) => {
                 SetCurrentValue(SelectedItemProperty, item);
                 if (row.OptionHeld)

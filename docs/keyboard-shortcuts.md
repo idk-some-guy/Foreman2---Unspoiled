@@ -33,6 +33,7 @@ Foreman 2 on the Mac uses ⌘ for its command shortcuts. On Linux, read Ctrl whe
 | View | Pause All Calculations | ⌥⌘P |
 | View | Show Inspector | ⌥⌘I |
 | View | Pin Inspector | ⇧⌥⌘I |
+| View | Show Networks | ⌥⌘N |
 | View | Show Toolbar | ⌥⌘T |
 | View | Enter Full Screen | ⌃⌘F (Mac only) |
 | Window | Minimize | ⌘M |

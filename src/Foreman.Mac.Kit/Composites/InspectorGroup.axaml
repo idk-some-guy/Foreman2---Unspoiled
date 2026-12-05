@@ -19,30 +19,35 @@
                   Cursor="Hand"
                   ctrl:FocusRing.IsEnabled="True"
                   ctrl:FocusRing.CornerRadius="{DynamicResource Foreman.Radius.InspectorGroupHeader}">
-            <StackPanel Orientation="Horizontal"
-                        Spacing="{DynamicResource Foreman.Size.ControlGlyphGap}"
-                        VerticalAlignment="Center">
-              <Viewbox Width="{DynamicResource Foreman.Size.GlyphMicro}"
-                       Height="{DynamicResource Foreman.Size.GlyphMicro}"
-                       Stretch="Uniform"
-                       StretchDirection="Both"
-                       VerticalAlignment="Center">
-                <Path x:Name="PART_Triangle"
-                      Data="{StaticResource Kit.Glyph.Disclosure.12}"
-                      Stretch="None"
-                      Width="12" Height="12"
-                      Fill="{DynamicResource Foreman.Color.TextSecondary}"
-                      RenderTransformOrigin="50%,50%"
-                      Transitions="{x:Static m:Motion.DisclosureTransitions}" />
-              </Viewbox>
-              <ContentPresenter x:Name="PART_HeaderText"
-                                 Content="{TemplateBinding Header}"
-                                 FontSize="{DynamicResource Foreman.Type.SectionHeader.FontSize}"
-                                 FontWeight="{DynamicResource Foreman.Type.SectionHeader.FontWeight}"
-                                 LetterSpacing="0"
-                                 Foreground="{DynamicResource Foreman.Color.TextSecondary}"
-                                 VerticalAlignment="Center" />
-            </StackPanel>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal"
+                          Spacing="{DynamicResource Foreman.Size.ControlGlyphGap}"
+                          VerticalAlignment="Center">
+                <Viewbox Width="{DynamicResource Foreman.Size.GlyphMicro}"
+                         Height="{DynamicResource Foreman.Size.GlyphMicro}"
+                         Stretch="Uniform"
+                         StretchDirection="Both"
+                         VerticalAlignment="Center">
+                  <Path x:Name="PART_Triangle"
+                        Data="{StaticResource Kit.Glyph.Disclosure.12}"
+                        Stretch="None"
+                        Width="12" Height="12"
+                        Fill="{DynamicResource Foreman.Color.TextSecondary}"
+                        RenderTransformOrigin="50%,50%"
+                        Transitions="{x:Static m:Motion.DisclosureTransitions}" />
+                </Viewbox>
+                <ContentPresenter x:Name="PART_HeaderText"
+                                   Content="{TemplateBinding Header}"
+                                   FontSize="{DynamicResource Foreman.Type.SectionHeader.FontSize}"
+                                   FontWeight="{DynamicResource Foreman.Type.SectionHeader.FontWeight}"
+                                   LetterSpacing="0"
+                                   Foreground="{DynamicResource Foreman.Color.TextSecondary}"
+                                   VerticalAlignment="Center" />
+              </StackPanel>
+              <ContentPresenter Grid.Column="1" x:Name="PART_HeaderTrailing"
+                                Content="{TemplateBinding HeaderTrailing}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" />
+            </Grid>
           </Border>
           <ContentPresenter x:Name="PART_ContentHost" IsVisible="False" />
         </StackPanel>

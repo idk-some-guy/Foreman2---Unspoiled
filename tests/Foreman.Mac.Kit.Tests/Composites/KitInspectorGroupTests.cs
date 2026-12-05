@@ -188,7 +188,7 @@ namespace Foreman.Mac.Kit.Tests.Composites {
             Border header = HeaderRow(group);
             Assert.Equal(new Thickness(4, 0, 0, 0), header.Padding);
 
-            StackPanel row = header.GetVisualChildren().OfType<StackPanel>().Single();
+            StackPanel row = header.GetVisualDescendants().OfType<StackPanel>().First();
             Point origin = row.TranslatePoint(new Point(0, 0), header) ?? default;
             Assert.Equal(4, origin.X, 2);
         }
@@ -315,6 +315,19 @@ namespace Foreman.Mac.Kit.Tests.Composites {
             var text = group.GetVisualDescendants().OfType<ContentPresenter>().Single(p => p.Name == "PART_HeaderText");
             Assert.Equal(0, text.LetterSpacing);
             Assert.Equal("Module slots", text.Content);
+        }
+
+        [AvaloniaFact]
+        public void HeaderTrailing_SitsAtTheRightEdgeOfTheHeaderRow() {
+            using var fixture = new KitFixture();
+            InspectorGroup group = Themed("Items");
+            group.HeaderTrailing = new TextBlock { Text = "3 stations" };
+            fixture.Window.Content = group;
+            Dispatcher.UIThread.RunJobs();
+
+            TextBlock trailing = group.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "3 stations");
+            Border header = HeaderRow(group);
+            Assert.Equal(header.Bounds.Width, trailing.TranslatePoint(new Point(trailing.Bounds.Width, 0), header)!.Value.X, 1);
         }
     }
 

@@ -52,6 +52,11 @@ namespace Foreman.Mac.Views.Inspector {
         private readonly StatePanel inserterNoDataPanel;
         private readonly List<InputInserterRow> inserterRowViews = [];
         private readonly StatePanel recipeErrorPanel;
+        private readonly Button pickAnotherRecipeButton;
+        private readonly InspectorGroup rateGroup;
+        private readonly Border rateRule;
+        private readonly FormRow buildingsRow;
+        private readonly SiloGroups silo = new();
         private readonly Image recipeQualityIcon;
         private readonly Button switchQualityButton;
         private readonly Dictionary<SKBitmap, Bitmap> qualityIconCache = [];
@@ -64,6 +69,8 @@ namespace Foreman.Mac.Views.Inspector {
         public event EventHandler<IRecipeNodeViewModel>? PickAnotherRecipeRequested;
 
         public event EventHandler? QualitySwitched;
+
+        public event EventHandler? SiloChanged;
 
         public event EventHandler<ProductionGraph.RateUnit>? RateUnitChanged;
 
@@ -112,6 +119,11 @@ namespace Foreman.Mac.Views.Inspector {
             inserterPresetsButton.Click += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
             inserterNoDataPanel.Buttons = new ButtonRow { Theme = KitTheme("Kit.ButtonRow"), Items = { inserterPresetsButton } };
             recipeErrorPanel = this.FindControl<StatePanel>("RecipeErrorPanel")!;
+            rateGroup = this.FindControl<InspectorGroup>("RateGroup")!;
+            rateRule = this.FindControl<Border>("RateRule")!;
+            buildingsRow = this.FindControl<FormRow>("BuildingsRow")!;
+            this.FindControl<StackPanel>("Sections")!.Children.InsertRange(2, silo.Sections);
+            silo.OpenPresetsRequested += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
             recipeQualityIcon = this.FindControl<Image>("RecipeQualityIcon")!;
             switchQualityButton = this.FindControl<Button>("SwitchQualityButton")!;
             switchQualityButton.Click += (_, _) => {
@@ -121,7 +133,7 @@ namespace Foreman.Mac.Views.Inspector {
             var openPresetsButton = new Button { Content = "Open Presets…", Theme = KitTheme("Kit.Button") };
             ButtonRow.SetRole(openPresetsButton, ButtonRowRole.Other);
             openPresetsButton.Click += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
-            var pickAnotherRecipeButton = new Button { Content = "Pick Another Recipe…", Theme = KitTheme("Kit.Button") };
+            pickAnotherRecipeButton = new Button { Content = "Pick Another Recipe…", Theme = KitTheme("Kit.Button") };
             ButtonRow.SetRole(pickAnotherRecipeButton, ButtonRowRole.Default);
             pickAnotherRecipeButton.Click += (_, _) => { if (ViewModel is not null) PickAnotherRecipeRequested?.Invoke(this, ViewModel.Node); };
             recipeErrorPanel.Buttons = new ButtonRow { Theme = KitTheme("Kit.ButtonRow"), Items = { openPresetsButton, pickAnotherRecipeButton } };
@@ -229,8 +241,39 @@ namespace Foreman.Mac.Views.Inspector {
             UpdateChoiceRows();
             ViewModel.PropertyChanged += OnRecipeViewModelPropertyChanged;
             ViewModel.InsertersRefreshed += OnInsertersRefreshed;
+            if (ViewModel.Silo is { } siloViewModel)
+                siloViewModel.Refreshed += OnSiloRefreshed;
+            ApplySilo();
             SyncInserters();
             viewer.Session.NodeValuesUpdated += OnNodeValuesUpdated;
+        }
+
+        internal SiloGroups SiloSections => silo;
+        internal FormRow BuildingsRow => buildingsRow;
+        internal Button RecipePickButton => pickAnotherRecipeButton;
+        internal InspectorGroup RateGroup => rateGroup;
+
+        internal bool FocusCargo() => ViewModel?.Silo is { HasCargo: true } && silo.FocusCargo();
+
+        private void OnSiloRefreshed(object? sender, EventArgs e) {
+            ApplySilo();
+            SiloChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void ApplySilo() {
+            if (ViewModel?.Silo is not { } vm) {
+                silo.Unbind();
+                rateGroup.IsVisible = true;
+                rateRule.IsVisible = true;
+                buildingsRow.Label = "Buildings";
+                pickAnotherRecipeButton.IsVisible = true;
+                return;
+            }
+            silo.Apply(vm);
+            rateGroup.IsVisible = !vm.HasCargo;
+            rateRule.IsVisible = !vm.HasCargo;
+            buildingsRow.Label = "Silos";
+            pickAnotherRecipeButton.IsVisible = false;
         }
 
         internal void Refresh() {
@@ -326,6 +369,8 @@ namespace Foreman.Mac.Views.Inspector {
             if (ViewModel is not null) {
                 ViewModel.PropertyChanged -= OnRecipeViewModelPropertyChanged;
                 ViewModel.InsertersRefreshed -= OnInsertersRefreshed;
+                if (ViewModel.Silo is { } siloViewModel)
+                    siloViewModel.Refreshed -= OnSiloRefreshed;
                 ViewModel.Detach();
             }
             ClearInserterRows();

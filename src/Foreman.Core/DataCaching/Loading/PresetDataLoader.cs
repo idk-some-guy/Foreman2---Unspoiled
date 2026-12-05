@@ -239,6 +239,7 @@ namespace Foreman.DataCaching.Loading {
 
             item.StackSize = stackSize;
             item.Weight = weight;
+            item.SendToOrbitMode = PresetJson.GetString(objJsonNode, "send_to_orbit_mode");
             item.IngredientToWeightCoefficient = ingredientToWeightCoeff;
 
             string[] fuelCategories = [.. PresetJson.EnumerateStrings(objJsonNode, "fuel_categories")];

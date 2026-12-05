@@ -156,7 +156,7 @@ namespace Foreman.Mac.Views.Sheets {
 
             ResearchRead read;
             try {
-                read = await ResearchSync.ReadAsync(savePath, token, LoadPipelineStub, Clock).ConfigureAwait(true);
+                read = await ResearchSync.ReadAsync(savePath, token, LoadPipelineStub, Clock, cache).ConfigureAwait(true);
             } finally {
                 StopAnnouncing();
             }

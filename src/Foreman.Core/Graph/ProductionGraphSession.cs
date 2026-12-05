@@ -31,6 +31,7 @@ namespace Foreman.Graph {
         public event EventHandler<LinkViewModelEventArgs>? LinkViewModelRemoved;
         public event EventHandler? GraphCleared;
         public event EventHandler? NodeValuesUpdated;
+        public event EventHandler? NetworksChanged;
 
         public event EventHandler? GraphMutated;
 
@@ -48,6 +49,7 @@ namespace Foreman.Graph {
             Graph.NodeValuesUpdated += OnNodeValuesUpdated;
             Graph.GraphCleared += OnGraphCleared;
             Graph.NodeMutated += OnNodeMutated;
+            Graph.NetworksChanged += OnNetworksChanged;
             BackfillExistingGraph();
         }
 
@@ -63,6 +65,7 @@ namespace Foreman.Graph {
             Graph.NodeValuesUpdated -= OnNodeValuesUpdated;
             Graph.GraphCleared -= OnGraphCleared;
             Graph.NodeMutated -= OnNodeMutated;
+            Graph.NetworksChanged -= OnNetworksChanged;
         }
 
         internal INodeLinkViewModel GetOrCreateLinkViewModel(NodeLink link) {
@@ -118,6 +121,8 @@ namespace Foreman.Graph {
         }
 
         private void OnNodeMutated(object? sender, EventArgs e) => NotifyMutated();
+
+        private void OnNetworksChanged(object? sender, EventArgs e) => NetworksChanged?.Invoke(this, EventArgs.Empty);
 
         private void OnNodeViewModelReplaced(object? sender, NodeReplacedEventArgs e) {
             if (_registry.TryGetNodeId(e.Old, out NodeId oldId) && _registry.TryGetNodeId(e.New, out NodeId newId))

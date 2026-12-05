@@ -26,6 +26,7 @@ namespace Foreman.Mac.Views.Research {
             ResearchField.RobotCargo => "Robot cargo size",
             ResearchField.RobotBattery => "Robot battery",
             ResearchField.TrainBrakingForce => "Braking force",
+            ResearchField.RocketPartProductivity => "Rocket part productivity",
             _ => throw new ArgumentOutOfRangeException(nameof(field)),
         };
 

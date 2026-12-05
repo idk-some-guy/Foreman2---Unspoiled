@@ -15,6 +15,8 @@ using Foreman.Mac.Canvas;
 using Foreman.Mac.Kit.Composites;
 using Foreman.Mac.Kit.Controls;
 using Foreman.Mac.ViewModels;
+using Foreman.Mac.Views.Networks;
+using Foreman.Models.Networks;
 using Foreman.Mac.Views.Research;
 using System;
 using System.Linq;
@@ -51,6 +53,16 @@ namespace Foreman.Mac.Views.Inspector {
         private readonly TextBlock needsValue;
         private readonly Button showLinkButton;
         private readonly TextBlock rateValue;
+        private readonly StackPanel kindReadOnly;
+        private readonly TextBlock kindReadOnlyText;
+        private string? kindGlyphKey;
+        private readonly Border networkRule;
+        private readonly InspectorGroup networkGroup;
+        private readonly NoticeBlock shortBlock;
+        private readonly TextBlock networkValue;
+        private readonly Button showNetworkButton;
+        private readonly FormRow figureRow;
+        private readonly TextBlock figureValue;
         private bool applying;
 
         public LinkSegmentViewModel? ViewModel { get; private set; }
@@ -58,7 +70,17 @@ namespace Foreman.Mac.Views.Inspector {
         public event EventHandler? OpenPresetsRequested;
         public event EventHandler<LinkId>? ShowLinkRequested;
         public event EventHandler? Refreshed;
+        public event EventHandler<Network>? ShowNetworkRequested;
 
+        internal StackPanel KindReadOnly => kindReadOnly;
+        internal TextBlock KindReadOnlyText => kindReadOnlyText;
+        internal string? KindGlyphKey => kindGlyphKey;
+        internal InspectorGroup NetworkGroup => networkGroup;
+        internal NoticeBlock ShortBlock => shortBlock;
+        internal TextBlock NetworkValue => networkValue;
+        internal Button ShowNetworkButton => showNetworkButton;
+        internal FormRow FigureRow => figureRow;
+        internal TextBlock FigureValue => figureValue;
         internal Segmented KindSegmented => kindSegmented;
         internal RevertButton KindRevert => kindRevert;
         internal Ellipse KindDot => kindDot;
@@ -120,6 +142,21 @@ namespace Foreman.Mac.Views.Inspector {
             showLinkButton.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             this.FindControl<StackPanel>("NeedsPanel")!.Children.Add(showLinkButton);
             rateValue = this.FindControl<TextBlock>("RateValue")!;
+            networkRule = this.FindControl<Border>("NetworkRule")!;
+            networkGroup = this.FindControl<InspectorGroup>("NetworkGroup")!;
+            shortBlock = this.FindControl<NoticeBlock>("ShortBlock")!;
+            networkValue = this.FindControl<TextBlock>("NetworkValue")!;
+            figureRow = this.FindControl<FormRow>("FigureRow")!;
+            figureValue = this.FindControl<TextBlock>("FigureValue")!;
+            showNetworkButton = ResearchSourceBar.NewMiniButton("Show Network");
+            showNetworkButton.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+            AutomationProperties.SetName(showNetworkButton, "Show Network");
+            this.FindControl<StackPanel>("NetworkPanel")!.Children.Add(showNetworkButton);
+            showNetworkButton.Click += (_, _) => ViewModel?.ShowNetworkCommand.Execute(null);
+            kindReadOnlyText = new TextBlock { Theme = KitTheme("Kit.Text"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+            kindReadOnlyText.Classes.Add("callout");
+            kindReadOnly = new StackPanel { Name = "KindReadOnly", Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6, IsVisible = false, Children = { kindReadOnlyText } };
+            ((Panel)kindRow.Content!).Children.Add(kindReadOnly);
 
             modeSegmented.Items.Add("Auto");
             modeSegmented.Items.Add("Fixed");
@@ -207,6 +244,7 @@ namespace Foreman.Mac.Views.Inspector {
             ViewModel = new LinkSegmentViewModel(viewer.Session, id, nodeId => viewer.NodeElementDictionary.TryGetValue(nodeId, out var element) ? element.NodeName : "");
             ViewModel.Refreshed += OnRefreshed;
             ViewModel.ShowLinkRequested += (_, partner) => ShowLinkRequested?.Invoke(this, partner);
+            ViewModel.NetworkRequested += (_, network) => ShowNetworkRequested?.Invoke(this, network);
             Refresh();
         }
 
@@ -245,7 +283,9 @@ namespace Foreman.Mac.Views.Inspector {
             applying = true;
             try {
                 rateValue.Text = vm.RateText;
+                rateValue.Classes.Set("error", vm.RateIsShort);
                 SyncKinds(vm);
+                SyncNetwork(vm);
                 SyncEntity(vm);
                 SyncOptions(vm);
                 SyncCount(vm);
@@ -268,6 +308,33 @@ namespace Foreman.Mac.Views.Inspector {
             AutomationProperties.SetHelpText(kindSegmented, vm.KindHelp);
             AutomationProperties.SetName(kindRevert, "Use graph default transport");
             AutomationProperties.SetHelpText(kindRevert, "Sets it back to " + vm.KindHelp["Graph default: ".Length..^1] + ".");
+        }
+
+        private void SyncNetwork(LinkSegmentViewModel vm) {
+            kindSegmented.IsVisible = !vm.IsNetworkLink;
+            kindReadOnly.IsVisible = vm.IsNetworkLink;
+            networkRule.IsVisible = vm.IsNetworkLink;
+            networkGroup.IsVisible = vm.IsNetworkLink;
+            if (!vm.IsNetworkLink)
+                return;
+            bool trains = vm.SelectedKind == TransportKind.Train;
+            kindReadOnlyText.Text = vm.SelectedKind.ToString();
+            string glyph = NetworkGlyphs.KindKey(trains, 14);
+            if (glyph != kindGlyphKey) {
+                kindGlyphKey = glyph;
+                if (kindReadOnly.Children.Count > 1)
+                    kindReadOnly.Children.RemoveAt(0);
+                kindReadOnly.Children.Insert(0, NetworkGlyphs.Create(glyph, "Foreman.Color.TextSecondary"));
+            }
+            networkGroup.Header = vm.NetworkGroupTitle;
+            shortBlock.IsVisible = vm.ShortText is not null;
+            shortBlock.Text = vm.ShortText;
+            networkValue.Text = vm.NetworkName;
+            figureRow.IsVisible = vm.ShowsFigure;
+            figureRow.Label = vm.FigureLabel;
+            figureRow.Note = vm.FigureNote;
+            figureRow.SpokenLabel = vm.FigureSpoken;
+            figureValue.Text = vm.FigureText;
         }
 
         private void SyncEntity(LinkSegmentViewModel vm) {

@@ -10,5 +10,6 @@ namespace Foreman.Models.Research {
         RobotCargo,
         RobotBattery,
         TrainBrakingForce,
+        RocketPartProductivity,
     }
 }

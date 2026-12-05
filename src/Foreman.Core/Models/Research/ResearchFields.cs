@@ -24,6 +24,7 @@ namespace Foreman.Models.Research {
             ResearchField.RobotCargo => "worker_robots_storage_bonus",
             ResearchField.RobotBattery => "worker_robots_battery_modifier",
             ResearchField.TrainBrakingForce => "train_braking_force_bonus",
+            ResearchField.RocketPartProductivity => "rocket_part_productivity",
             _ => throw new ArgumentOutOfRangeException(nameof(field)),
         };
     }

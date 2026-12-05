@@ -107,6 +107,18 @@ namespace Foreman.Mac.UiTests.Views.Research {
         }
 
         [AvaloniaFact]
+        public void AddRecipePopover_LeavesOutRocketPart() {
+            using var rig = new Rig();
+            ResearchWindow window = OpenRecipes(rig, ThreeRecipes());
+            AddRecipePopover popover = window.RecipesView.Popover;
+
+            OpenPopover(window);
+            popover.Search.Text = "rocket";
+
+            Assert.DoesNotContain("rocket-part", popover.ShownNames);
+        }
+
+        [AvaloniaFact]
         public void Recipes_AddByHand_ClickingARowAdds() {
             using var rig = new Rig();
             ResearchWindow window = OpenRecipes(rig, ThreeRecipes());

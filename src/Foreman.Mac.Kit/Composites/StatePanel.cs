@@ -234,6 +234,7 @@ namespace Foreman.Mac.Kit.Composites {
             bool hostHasOne = ExternalButtons switch {
                 ButtonRow row => row.Items.Count > 0,
                 Button => true,
+                Controls.MenuButton => true,
                 _ => false,
             };
             if ((Buttons?.Items.Count ?? 0) == 0 && !hostHasOne)

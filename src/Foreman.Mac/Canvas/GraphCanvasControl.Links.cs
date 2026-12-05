@@ -1,10 +1,15 @@
+using Avalonia.Controls;
 using Avalonia.Input;
 using System;
+using Foreman.DataCaching.DataTypes;
+using Foreman.Graph;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Models;
+using Foreman.Models.Nodes;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Foreman.Mac.Canvas {
     public sealed partial class GraphCanvasControl {
@@ -57,6 +62,42 @@ namespace Foreman.Mac.Canvas {
 
             if (Viewer.SetHoveredLink(hovered))
                 InvalidateVisual();
+        }
+
+        internal void CreateLinkConfirmingCargo(NodeId supplier, NodeId consumer, ItemQualityPair item) {
+            if (Viewer.Session.TryGetDomainNode(consumer, out BaseNode? node) && node is RocketSiloNode { HasCargo: false } silo
+                && silo.OutputLinks.Count > 0 && silo.CanTakeInput(item) && !silo.Inputs.Contains(item)) {
+                _ = LoadCargoAsync(silo, supplier, consumer, item);
+                return;
+            }
+            Viewer.Session.Editor.CreateLink(supplier, consumer, item);
+        }
+
+        private async Task LoadCargoAsync(RocketSiloNode silo, NodeId supplier, NodeId consumer, ItemQualityPair item) {
+            if (!await ConfirmLoadCargo(silo).ConfigureAwait(true))
+                return;
+            if (Viewer.NodeElementDictionary.ContainsKey(supplier) && Viewer.NodeElementDictionary.ContainsKey(consumer))
+                Viewer.Session.Editor.CreateLink(supplier, consumer, item);
+            Viewer.Graph.UpdateNodeValues();
+            RequestRedraw();
+        }
+
+        internal async Task<bool> ConfirmLoadCargo(RocketSiloNode silo) {
+            List<LinkElement> parts = [.. Viewer.LinkElementDictionary.Values.Where(link => Viewer.Session.TryGetDomainNode(link.ViewModel.SupplierId, out BaseNode? supplier) && ReferenceEquals(supplier, silo))];
+            if (parts.Count == 0)
+                return true;
+            if (TopLevel.GetTopLevel(this) is not Window owner)
+                return false;
+            string item = parts[0].ViewModel.Item.FriendlyName ?? "";
+            string text = parts.Count == 1
+                ? $"A silo with cargo uses its rocket parts itself, so the link from {item} to “{Viewer.NodeElementDictionary[parts[0].ViewModel.ConsumerId].NodeName}” is deleted."
+                : $"A silo with cargo uses its rocket parts itself, so the {parts.Count} links from {item} are deleted.";
+            if (!await Dialogs.ShowConfirmAsync(owner, "Load cargo into this silo?", text, "Load Cargo").ConfigureAwait(true))
+                return false;
+            foreach (LinkElement part in parts)
+                Viewer.Session.Editor.DeleteLink(part.ViewModel.Id);
+            Viewer.Graph.UpdateNodeValues();
+            return true;
         }
 
         internal event EventHandler<LinkElement>? LinkInspectorRequested;

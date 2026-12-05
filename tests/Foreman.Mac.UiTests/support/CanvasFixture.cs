@@ -24,9 +24,9 @@ namespace Foreman.Mac.UiTests.support {
 
         public GraphViewer Viewer => Control.Viewer;
 
-        public static CanvasFixture WithVanilla() {
+        public static CanvasFixture WithVanilla(bool sheetHost = false) {
             DataCache cache = VanillaCache.Value;
-            (GraphCanvasControl control, AvaloniaWindow window) = NewControl(cache);
+            (GraphCanvasControl control, AvaloniaWindow window) = NewControl(cache, sheetHost);
             return new CanvasFixture { Cache = cache, Control = control, Window = window };
         }
 
@@ -135,13 +135,13 @@ namespace Foreman.Mac.UiTests.support {
 
         public void Dispose() => Window.Close();
 
-        private static (GraphCanvasControl, AvaloniaWindow) NewControl(DataCache cache) {
+        private static (GraphCanvasControl, AvaloniaWindow) NewControl(DataCache cache, bool sheetHost = false) {
             ScaleGuard.AssertDefault();
             var control = new GraphCanvasControl();
             control.Viewport.SetSize(900, 700);
             control.Viewer.Context.DCache = cache;
             control.Viewer.Graph.DefaultAssemblerQuality = cache.DefaultQuality;
-            var window = new AvaloniaWindow { Content = control, Width = 900, Height = 700 };
+            var window = new AvaloniaWindow { Content = sheetHost ? new Avalonia.Controls.Panel { Children = { control } } : control, Width = 900, Height = 700 };
             window.Show();
             return (control, window);
         }

@@ -26,8 +26,8 @@ namespace ForemanTest.Logistics {
         [DataRow("Factorio 2.0 Space Age")]
         [DataRow("Factorio 2.1 Vanilla")]
         [DataRow("Factorio 2.1 Space Age")]
-        public void Preset_IsExportVersion2(string preset) =>
-            Assert.AreEqual(2, (int)ReadPreset(preset)["foreman_export_version"]!);
+        public void Preset_IsCurrentExportVersion(string preset) =>
+            Assert.AreEqual(3, (int)ReadPreset(preset)["foreman_export_version"]!);
 
         [TestMethod]
         [DataRow("Factorio 2.0 Vanilla", false)]

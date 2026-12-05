@@ -1,6 +1,7 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using System;
@@ -11,7 +12,7 @@ namespace Foreman.Serialization {
     /// <summary>Maps live graph / viewer state to <see cref="ProductionGraphSaveDocument"/> (inverse of <see cref="GraphSaveLoader"/>).</summary>
     public static class GraphSaveWriter {
         public static ProductionGraphSaveDocument WriteProductionGraph(ProductionGraph graph) {
-            (IReadOnlyCollection<BaseNode> includedNodes, IReadOnlyCollection<NodeLink> includedLinks) = graph.GetFragmentForSerialization();
+            (IReadOnlyCollection<BaseNode> includedNodes, IReadOnlyCollection<NodeLink> includedLinks, IReadOnlyCollection<Network> includedNetworks) = graph.GetFragmentForSerialization();
             GraphIncludedSetCollector included = new();
             included.CollectFromNodes(includedNodes, graph.DefaultAssemblerQuality);
 
@@ -30,6 +31,7 @@ namespace Foreman.Serialization {
                 DefaultPumpName = graph.DefaultPump?.Name,
                 DefaultFluidTransport = graph.DefaultFluidTransport == TransportKind.Pipeline && graph.DefaultBelt is null && graph.DefaultInserter is null && graph.DefaultPump is null ? null : graph.DefaultFluidTransport,
                 Research = graph.SerializeNodeIdSet is not null || graph.Research.Equals(ResearchState.None) ? null : WriteResearch(graph.Research),
+                Networks = [.. includedNetworks.Select(WriteNetwork)],
                 Nodes = [.. includedNodes.Select(WriteNode)],
                 Links = [.. includedLinks.Select(WriteLink)]
             };
@@ -60,6 +62,17 @@ namespace Foreman.Serialization {
             DefaultQualityName = graph.DefaultAssemblerQuality?.Name ?? "normal"
         };
 
+        private static NetworkSaveData WriteNetwork(Network network) => new(
+            network.Id,
+            network.Kind,
+            network.Name,
+            network.RoundTripSeconds,
+            network.FlightDistanceTiles,
+            network.FixedTrains,
+            network.FixedRobots,
+            network.Locomotives,
+            network.Wagons);
+
         private static GraphLinkSaveData WriteLink(NodeLink link) => new(
             link.SupplierNode.NodeID,
             link.ConsumerNode.NodeID,
@@ -86,7 +99,28 @@ namespace Foreman.Serialization {
                 node.KeyNode ? node.KeyNodeTitle : null);
 
             return node switch {
+                RocketSiloNode silo => new RocketSiloNodeSaveData(WriteRecipeNode(baseFields, silo)) {
+                    Cargo = [.. silo.CargoItems.Where(item => silo.RateFor(item) != CargoRate.Auto).Select(item => new CargoSaveData(
+                        item.Item?.Name ?? "ItemNameError",
+                        item.Quality?.Name ?? "QualityError",
+                        silo.RateFor(item).RateType,
+                        silo.RateFor(item).DesiredPerSec))],
+                    LaunchSeconds = silo.TypedLaunchSeconds
+                },
                 RecipeNode rnode => WriteRecipeNode(baseFields, rnode),
+                NetworkNode nnode => new NetworkNodeSaveData {
+                    NodeId = baseFields.NodeId,
+                    Location = baseFields.Location,
+                    RateType = baseFields.RateType,
+                    DesiredSetValue = baseFields.DesiredSetValue,
+                    Direction = baseFields.Direction,
+                    KeyNodeTitle = baseFields.KeyNodeTitle,
+                    NetworkId = nnode.Network?.Id ?? -1,
+                    StationInserterName = nnode.StationInserter?.Name,
+                    InsertersPerWagon = nnode.InsertersPerWagon,
+                    StationPumpName = nnode.StationPump?.Name,
+                    PumpsPerWagon = nnode.PumpsPerWagon
+                },
                 PlantNode pnode => new PlantNodeSaveData {
                     NodeId = baseFields.NodeId,
                     Location = baseFields.Location,

@@ -69,15 +69,15 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             shell.Window.OpenBrowser(new AddRequest(new DrawingPoint(0, 0), AddScope.Items, SeedText: "wood"));
             AddBrowserViewModel vm = shell.BrowserVm;
 
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "wood"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "wood"));
             Assert.False(vm.CanSpoil);
 
             vm.SearchText = "raw fish";
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "raw-fish"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "raw-fish"));
             Assert.True(vm.CanSpoil);
 
             vm.SearchText = "spoilage";
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "spoilage"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "spoilage"));
             Assert.True(vm.CanUnspoil);
 
             vm.Segment = BrowserSegment.Recipes;
@@ -89,16 +89,16 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             using ShellFixture shell = ShellFixture.OpenWithSpaceAge();
             shell.Window.OpenBrowser(new AddRequest(new DrawingPoint(0, 0), AddScope.Items, SeedText: "spoilage"));
             AddBrowserViewModel vm = shell.BrowserVm;
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "spoilage"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "spoilage"));
 
             vm.Place(NodeType.Spoil, NodeDirection.Down);
 
             Assert.Equal("Origins of Spoilage", vm.ChipText);
-            List<string> origins = [.. vm.Sections.SelectMany(s => s.Cells).Select(c => c.Candidate.Entry.Name)];
+            List<string> origins = [.. vm.Sections.SelectMany(s => s.Cells).Select(c => c.Candidate.Entry!.Name)];
             Assert.Contains("raw-fish", origins);
             Assert.DoesNotContain("spoilage", origins);
 
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "raw-fish"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "raw-fish"));
             vm.Place(NodeType.Spoil, NodeDirection.Down);
 
             SpoilNode node = Assert.Single(shell.Graph.Nodes.OfType<SpoilNode>());
@@ -107,7 +107,7 @@ namespace Foreman.Mac.UiTests.QuickAdd {
 
             vm.ClearChip();
             Assert.Null(vm.ChipText);
-            Assert.Contains(vm.Sections.SelectMany(s => s.Cells), c => c.Candidate.Entry.Name == "spoilage");
+            Assert.Contains(vm.Sections.SelectMany(s => s.Cells), c => c.Candidate.Entry!.Name == "spoilage");
         }
 
         [AvaloniaFact]
@@ -137,11 +137,11 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             using ShellFixture shell = ShellFixture.OpenWithSpaceAge();
             shell.Window.OpenBrowser(new AddRequest(new DrawingPoint(0, 0), AddScope.Items, SeedText: "spoilage"));
             AddBrowserViewModel vm = shell.BrowserVm;
-            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "spoilage"));
+            vm.SelectCell(vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "spoilage"));
             vm.Place(NodeType.Spoil, NodeDirection.Down);
             Assert.Equal("Origins of Spoilage", vm.ChipText);
 
-            BrowserCell originCell = vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry.Name == "raw-fish");
+            BrowserCell originCell = vm.Sections.SelectMany(s => s.Cells).First(c => c.Candidate.Entry!.Name == "raw-fish");
             vm.SelectCell(originCell);
             Dispatcher.UIThread.RunJobs();
 

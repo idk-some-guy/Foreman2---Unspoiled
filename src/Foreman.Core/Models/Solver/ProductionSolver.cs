@@ -143,6 +143,44 @@ namespace Foreman.Models.Solver {
             solver.SetObjectiveCoefficient(overrunVar, errorObjectiveCoefficient / 10);
         }
 
+        public void AddNetworkBalance(IEnumerable<NodeLink> incoming, IEnumerable<NodeLink> outgoing) {
+            ILpConstraint constraint = MakeConstraint(0, 0);
+            foreach (NodeLink link in incoming)
+                constraint.SetCoefficient(VariableFor(link), 1);
+            foreach (NodeLink link in outgoing)
+                constraint.SetCoefficient(VariableFor(link), -1);
+        }
+
+        public void AddFlowCap(IEnumerable<(NodeLink Link, double Weight)> terms, double max) {
+            ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, max);
+            foreach ((NodeLink link, double weight) in terms)
+                constraint.SetCoefficient(VariableFor(link), weight);
+        }
+
+        public void AddCargoBalance(RocketSiloNode node, IReadOnlyList<(IReadOnlyList<NodeLink> Links, double PartsPerItem)> cargo, double partsPerCraft) {
+            ILpConstraint constraint = MakeConstraint(0, 0);
+            foreach ((IReadOnlyList<NodeLink> links, double partsPerItem) in cargo)
+                foreach (NodeLink link in links)
+                    constraint.SetCoefficient(VariableFor(link), partsPerItem);
+            constraint.SetCoefficient(VariableFor(node), -partsPerCraft);
+        }
+
+        public void AddLinkSumTarget(object key, IEnumerable<NodeLink> links, double targetPerSec) {
+            ILpVariable errorVar = VariableFor(key);
+            ILpConstraint constraint = MakeConstraint(targetPerSec, targetPerSec);
+            foreach (NodeLink link in links)
+                constraint.SetCoefficient(VariableFor(link), 1);
+            constraint.SetCoefficient(errorVar, 1);
+            solver.SetObjectiveCoefficient(errorVar, errorObjectiveCoefficient);
+        }
+
+        public void AddLinkSumObjective(IEnumerable<NodeLink> links) {
+            if (outputObjectiveCoefficient <= 0)
+                return;
+            foreach (NodeLink link in links)
+                solver.SetObjectiveCoefficient(VariableFor(link), -outputObjectiveCoefficient);
+        }
+
         public void AddRateCeiling(BaseNode node, double maxRatePerSec) {
             ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, maxRatePerSec);
             constraint.SetCoefficient(VariableFor(node), 1);
@@ -161,6 +199,13 @@ namespace Foreman.Models.Solver {
             ILpVariable nodeVar = VariableFor(node);
             ILpConstraint constraint = MakeConstraint(0, 0);
             constraint.SetCoefficient(nodeVar, 1);
+        }
+
+        public void SetZero(NetworkNode node) {
+            foreach (NodeLink link in node.InputLinks.Concat(node.OutputLinks)) {
+                ILpConstraint constraint = MakeConstraint(0, 0);
+                constraint.SetCoefficient(VariableFor(link), 1);
+            }
         }
 
         // Constrain a ratio on the output side of a node. This is done for each unique item, and constrains the producted item (based on the node rate) to be equal to the amount of the item transported away by the links

@@ -20,6 +20,7 @@ namespace Foreman.Serialization {
         public List<string>? IncludedModules { get; set; }
         public List<string>? IncludedBeacons { get; set; }
         public List<QualityEntryWire>? IncludedQualities { get; set; }
+        public List<NetworkWire>? Networks { get; set; }
         public List<NodeWire>? Nodes { get; set; }
         public List<GraphLinkWire>? NodeLinks { get; set; }
         public ResearchWire? Research { get; set; }
@@ -27,6 +28,25 @@ namespace Foreman.Serialization {
         public string? DefaultInserter { get; set; }
         public string? DefaultPump { get; set; }
         public string? DefaultFluidTransport { get; set; }
+    }
+
+    internal sealed class NetworkWire {
+        public int Id { get; set; }
+        public string? Kind { get; set; }
+        public string? Name { get; set; }
+        public double? RoundTripSeconds { get; set; }
+        public double? FlightDistanceTiles { get; set; }
+        public int? FixedTrains { get; set; }
+        public int? FixedRobots { get; set; }
+        public int? Locomotives { get; set; }
+        public int? Wagons { get; set; }
+    }
+
+    internal sealed class CargoWire {
+        public string? Item { get; set; }
+        public string? Quality { get; set; }
+        public int RateType { get; set; }
+        public double DesiredPerSec { get; set; }
     }
 
     internal sealed class InputLogisticsWire {
@@ -180,5 +200,12 @@ namespace Foreman.Serialization {
         public double BeaconsConst { get; set; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public Dictionary<string, InputLogisticsWire>? Inputs { get; set; }
+        public int? NetworkId { get; set; }
+        public string? StationInserter { get; set; }
+        public int? InsertersPerWagon { get; set; }
+        public string? StationPump { get; set; }
+        public int? PumpsPerWagon { get; set; }
+        public List<CargoWire>? Cargo { get; set; }
+        public double? LaunchSeconds { get; set; }
     }
 }

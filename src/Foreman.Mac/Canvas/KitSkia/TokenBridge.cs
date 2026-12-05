@@ -12,10 +12,10 @@ using AvColor = Avalonia.Media.Color;
 namespace Foreman.Mac.Canvas.KitSkia {
     public sealed record CanvasTokens(
         double Scale, bool IncreaseContrast,
-        SKColor NodeRecipe, SKColor NodeSupplier, SKColor NodeConsumer, SKColor NodePassthrough,
+        SKColor NodeRecipe, SKColor NodeSupplier, SKColor NodeConsumer, SKColor NodePassthrough, SKColor NodeNetwork,
         SKColor NodeTabBorder, SKColor NodeSelected, SKColor FindMatchRing, SKColor FocusRing,
         SKColor Accent, SKColor AccentSoft, SKColor Warning, SKColor Error, SKColor TextOnAccent, SKColor TextOnWarning,
-        SKColor Text, SKColor TextSecondary, SKColor ControlBackground, SKColor ControlBackgroundHover,
+        SKColor Text, SKColor TextSecondary, SKColor TextTertiary, SKColor ControlBackground, SKColor ControlBackgroundHover,
         SKColor WellBackground, SKColor BorderStrong, SKColor Border, SKColor CanvasBackground, SKColor PopoverMaterial,
         SKColor CardShadowColor, float CardShadowOffsetY, float CardShadowBlur,
         float NodeUnavailableOpacity, float CanvasFontSize, float CalloutFontSize, float EmphasizedBodyFontSize, int CanvasEmphasizedWeight,
@@ -25,7 +25,7 @@ namespace Foreman.Mac.Canvas.KitSkia {
         float LinkWidth, float LinkWidthMax, float LinkHitWidth, float WaypointDiameter, float WaypointHitTarget,
         float NodeRadius, float NodeTabRadius, float LinkCornerRadius, float CanvasMinTextSize, float GridMinScreenSpacing,
         float FindRingDashOn, float FindRingDashOff, SKColor AccentText, float PillRadius,
-        float Glyph10, float GlyphMicro, float Space05, float Space1, float Space15, float Space2, float Space3, float Space5,
+        float Glyph10, float Glyph16, float GlyphMicro, float Space05, float Space1, float Space15, float Space2, float Space3, float Space5,
         float NodeTypeStripRadius, float NodeBeaconBadgeRadius, float NodeBadgeStroke, float FocusRingWidth, SKColor WindowBackground,
         SKColor TooltipMaterialOpaque, SKColor TooltipText, float LinkStub);
 
@@ -61,11 +61,11 @@ namespace Foreman.Mac.Canvas.KitSkia {
             double scale = WindowScaler.CurrentScale;
             return new CanvasTokens(
                 scale, AppearanceHub.Current?.IncreaseContrast ?? false,
-                ColorOf("Foreman.Color.NodeRecipe"), ColorOf("Foreman.Color.NodeSupplier"), ColorOf("Foreman.Color.NodeConsumer"), ColorOf("Foreman.Color.NodePassthrough"),
+                ColorOf("Foreman.Color.NodeRecipe"), ColorOf("Foreman.Color.NodeSupplier"), ColorOf("Foreman.Color.NodeConsumer"), ColorOf("Foreman.Color.NodePassthrough"), ColorOf("Foreman.Color.NodeNetwork"),
                 ColorOf("Foreman.Color.NodeTabBorder"), ColorOf("Foreman.Color.NodeSelected"), ColorOf("Foreman.Color.FindMatchRing"), ColorOf("Foreman.Color.FocusRing"),
                 ColorOf("Foreman.Color.Accent"), ColorOf("Foreman.Color.AccentSoft"), ColorOf("Foreman.Color.Warning"), ColorOf("Foreman.Color.Error"),
                 ColorOf("Foreman.Color.TextOnAccent"), ColorOf("Foreman.Color.TextOnWarning"),
-                ColorOf("Foreman.Color.Text"), ColorOf("Foreman.Color.TextSecondary"), ColorOf("Foreman.Color.ControlBackground"), ColorOf("Foreman.Color.ControlBackgroundHover"),
+                ColorOf("Foreman.Color.Text"), ColorOf("Foreman.Color.TextSecondary"), ColorOf("Foreman.Color.TextTertiary"), ColorOf("Foreman.Color.ControlBackground"), ColorOf("Foreman.Color.ControlBackgroundHover"),
                 ColorOf("Foreman.Color.WellBackground"), ColorOf("Foreman.Color.BorderStrong"), ColorOf("Foreman.Color.Border"), ColorOf("Foreman.Color.CanvasBackground"),
                 ColorOf("Foreman.Color.PopoverMaterial"),
                 ToSk(cardShadow.Color), (float)cardShadow.OffsetY, (float)cardShadow.Blur,
@@ -81,7 +81,7 @@ namespace Foreman.Mac.Canvas.KitSkia {
                 Radius("Foreman.Radius.Node"), Radius("Foreman.Radius.NodeTab"), Radius("Foreman.Radius.LinkCorner"),
                 Number("Foreman.Metrics.CanvasMinTextSize"), Number("Foreman.Metrics.GridMinScreenSpacing"),
                 dashOn, dashOff, ColorOf("Foreman.Color.AccentText"), Radius("Foreman.Radius.Pill"),
-                Number("Foreman.Size.Glyph10"), Number("Foreman.Size.GlyphMicro"),
+                Number("Foreman.Size.Glyph10"), Number("Foreman.Size.Glyph16"), Number("Foreman.Size.GlyphMicro"),
                 Space("Foreman.Space.Space05", scale), Space("Foreman.Space.Space1", scale), Space("Foreman.Space.Space15", scale), Space("Foreman.Space.Space2", scale),
                 Space("Foreman.Space.Space3", scale), Space("Foreman.Space.Space5", scale),
                 Radius("Foreman.Radius.NodeTypeStrip"), Radius("Foreman.Radius.NodeBeaconBadge"),

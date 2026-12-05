@@ -20,6 +20,14 @@ namespace Foreman.Mac.Kit.Composites {
         public static readonly StyledProperty<bool> IsExpandedProperty =
             AvaloniaProperty.Register<InspectorGroup, bool>(nameof(IsExpanded), true);
 
+        public static readonly StyledProperty<object?> HeaderTrailingProperty =
+            AvaloniaProperty.Register<InspectorGroup, object?>(nameof(HeaderTrailing));
+
+        public object? HeaderTrailing {
+            get => GetValue(HeaderTrailingProperty);
+            set => SetValue(HeaderTrailingProperty, value);
+        }
+
         public bool IsExpanded {
             get => GetValue(IsExpandedProperty);
             set => SetValue(IsExpandedProperty, value);

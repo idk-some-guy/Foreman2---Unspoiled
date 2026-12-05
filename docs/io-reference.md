@@ -162,7 +162,7 @@ Modal `Form`. Fields (`PresetImportForm.designer.cs`, captions verbatim): `Facto
 
 ### Bundled Lua mods that must ship with the mac build
 
-`upstream/Foreman/Mods/foremanexport_2.0.0/` (info.json, instrument-after-data.lua, instrument-control.lua) and `upstream/Foreman/Mods/foremansavereader_2.0.0/` (info.json, instrument-control.lua) are the only two folders this phase's pipelines need (the `_1.0.0` folders are pre-2.0-Factorio legacy, out of scope per `FactorioInstallValidator`'s 2.x-only gate). These need to become `Content`/`PreserveNewest` items in `Foreman.Mac.csproj` (or `Foreman.Core.csproj`, matching how `Graphics/*.png` was added — `docs/upstream-divergences.md:28`), read relative to `AppPaths.ExecutableDirectory` rather than `Application.StartupPath`.
+`upstream/Foreman/Mods/foremanexport_2.0.0/` (info.json, data-final-fixes.lua, instrument-after-data.lua, instrument-control.lua) and `upstream/Foreman/Mods/foremansavereader_2.0.0/` (info.json, instrument-control.lua) are the only two folders this phase's pipelines need (the `_1.0.0` folders are pre-2.0-Factorio legacy, out of scope per `FactorioInstallValidator`'s 2.x-only gate). These need to become `Content`/`PreserveNewest` items in `Foreman.Mac.csproj` (or `Foreman.Core.csproj`, matching how `Graphics/*.png` was added — `docs/upstream-divergences.md:28`), read relative to `AppPaths.ExecutableDirectory` rather than `Application.StartupPath`.
 
 ## 5. SaveFileLoadForm — enabled objects from a Factorio save (SavefileLoadForm.cs, full file)
 

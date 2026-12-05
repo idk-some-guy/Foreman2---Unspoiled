@@ -37,6 +37,8 @@ namespace Foreman.Mac.Canvas.Elements {
                 SupplierElement = startNode;
             StartConnectionType = startConnectionType;
             Item = item;
+            if (masterLink is null)
+                canvas.Viewer.Context.LinkDrag = new LinkDragInfo(item, startConnectionType);
         }
 
         public override void UpdateVisibility(Rectangle graphZone, int xborder = 0, int yborder = 0) => Visible = true;
@@ -115,7 +117,7 @@ namespace Foreman.Mac.Canvas.Elements {
             dragEnded = true;
 
             if (SupplierElement is not null && ConsumerElement is not null) {
-                canvas.Viewer.Session.Editor.CreateLink(SupplierElement.ViewModel.Id, ConsumerElement.ViewModel.Id, Item);
+                canvas.CreateLinkConfirmingCargo(SupplierElement.ViewModel.Id, ConsumerElement.ViewModel.Id, Item);
                 canvas.Viewer.Graph.UpdateNodeValues();
                 canvas.DisposeLinkDrag();
                 canvas.RequestRedraw();
@@ -173,9 +175,9 @@ namespace Foreman.Mac.Canvas.Elements {
 
             BaseNodeElement? mousedElement = canvas.GetNodeAtPoint(graphPoint);
             if (mousedElement is not null) {
-                if (StartConnectionType == LinkType.Input && mousedElement.ViewModel.Outputs.Contains(Item))
+                if (StartConnectionType == LinkType.Input && mousedElement.ViewModel.CanGiveOutput(Item))
                     SupplierElement = mousedElement;
-                else if (StartConnectionType == LinkType.Output && mousedElement.ViewModel.Inputs.Contains(Item))
+                else if (StartConnectionType == LinkType.Output && mousedElement.ViewModel.CanTakeInput(Item))
                     ConsumerElement = mousedElement;
 
                 //a possible connection was just found above, but fails the item temperature check -> break it
@@ -197,14 +199,19 @@ namespace Foreman.Mac.Canvas.Elements {
                     ConsumerElement = null;
             }
             UpdateEndpoint();
+            BaseNodeElement? landing = StartConnectionType == LinkType.Input ? SupplierElement : ConsumerElement;
+            canvas.Viewer.Context.DropTarget = mousedElement is not null && ReferenceEquals(landing, mousedElement) ? mousedElement : null;
             canvas.Viewer.Context.ArmedTab = StartConnectionType == LinkType.Input
                 ? SupplierElement?.GetOutputLineItemTab(Item)
                 : ConsumerElement?.GetInputLineItemTab(Item);
         }
 
         public override void Dispose() {
-            if (Parent is null)
+            if (Parent is null) {
                 canvas.Viewer.Context.ArmedTab = null;
+                canvas.Viewer.Context.DropTarget = null;
+                canvas.Viewer.Context.LinkDrag = null;
+            }
             base.Dispose();
         }
 

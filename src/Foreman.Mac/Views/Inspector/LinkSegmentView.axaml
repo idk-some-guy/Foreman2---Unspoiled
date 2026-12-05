@@ -8,6 +8,9 @@
     <Style Selector="TextBlock#NeedsValue.error">
       <Setter Property="Foreground" Value="{DynamicResource Foreman.Color.Error}" />
     </Style>
+    <Style Selector="TextBlock#RateValue.error">
+      <Setter Property="Foreground" Value="{DynamicResource Foreman.Color.Error}" />
+    </Style>
     <Style Selector="TextBlock#NeedsValue.stale">
       <Setter Property="Foreground" Value="{DynamicResource Foreman.Color.TextSecondary}" />
       <Setter Property="FontStyle" Value="Italic" />
@@ -72,6 +75,25 @@
           <kit:FormRow Name="NoCountRow" Theme="{StaticResource Kit.FormRow}" LabelColumn="Inspector" />
         </kit:FormGroup>
         <kit:StatePanel Name="NoDataPanel" Theme="{StaticResource Kit.StatePanel}" Shape="Error" IsVisible="False" />
+      </StackPanel>
+    </kit:InspectorGroup>
+
+    <Border Name="NetworkRule" Classes="inspector-group-rule" Height="1" Background="{DynamicResource Foreman.Color.Border}" IsVisible="False" />
+
+    <kit:InspectorGroup Name="NetworkGroup" Header="Train" Theme="{StaticResource Kit.InspectorGroup}" IsVisible="False">
+      <StackPanel Spacing="{DynamicResource Foreman.Space.Space2}">
+        <kit:NoticeBlock Name="ShortBlock" Theme="{StaticResource Kit.NoticeBlock}" Tone="Error" Margin="12,0,12,0"
+                         Transitions="{x:Static m:Motion.FormRowReflowTransitions}" IsVisible="False" />
+        <kit:FormGroup Theme="{StaticResource Kit.FormGroup}">
+          <kit:FormRow Name="NetworkRow" Theme="{StaticResource Kit.FormRow}" Label="Network" LabelColumn="Inspector">
+            <StackPanel Name="NetworkPanel" Orientation="Horizontal" Spacing="8">
+              <TextBlock Name="NetworkValue" Theme="{StaticResource Kit.Text}" Classes="callout" VerticalAlignment="Center" />
+            </StackPanel>
+          </kit:FormRow>
+          <kit:FormRow Name="FigureRow" Theme="{StaticResource Kit.FormRow}" Label="Loads" LabelColumn="Inspector">
+            <TextBlock Name="FigureValue" Theme="{StaticResource Kit.Text}" Classes="callout" VerticalAlignment="Center" />
+          </kit:FormRow>
+        </kit:FormGroup>
       </StackPanel>
     </kit:InspectorGroup>
 

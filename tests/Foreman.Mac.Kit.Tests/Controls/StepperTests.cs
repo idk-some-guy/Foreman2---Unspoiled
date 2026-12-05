@@ -15,6 +15,7 @@ using Avalonia.VisualTree;
 using Foreman.Mac.Kit.Appearance;
 using Foreman.Mac.Kit.Controls;
 using Foreman.Mac.Kit.Tests.support;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -534,6 +535,101 @@ namespace Foreman.Mac.Kit.Tests.Controls {
 
             Assert.False(stepper.IsEmpty);
             Assert.Equal(12, stepper.Value);
+        }
+
+        [AvaloniaFact]
+        public void Stepper_ClearableWithBlankText_BecomesEmpty() {
+            using var fixture = new KitFixture();
+            Stepper stepper = Themed();
+            stepper.IsClearable = true;
+            stepper.Placeholder = "Not set";
+            stepper.Maximum = 1000;
+            stepper.Value = 240;
+            fixture.Window.Content = stepper;
+            Dispatcher.UIThread.RunJobs();
+
+            TextBox box = ValueBox(stepper);
+            box.Text = "";
+            box.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+            Assert.True(stepper.IsEmpty);
+            Assert.Equal("", box.Text);
+        }
+
+        [AvaloniaFact]
+        public void Stepper_NotClearableWithBlankText_KeepsItsValue() {
+            using var fixture = new KitFixture();
+            Stepper stepper = Themed();
+            stepper.Maximum = 1000;
+            stepper.Value = 240;
+            fixture.Window.Content = stepper;
+            Dispatcher.UIThread.RunJobs();
+
+            TextBox box = ValueBox(stepper);
+            box.Text = "";
+            box.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+            Assert.False(stepper.IsEmpty);
+            Assert.Equal(240, stepper.Value);
+        }
+
+        [AvaloniaFact]
+        public void Stepper_ClearableAndEmpty_SpeaksThePlaceholderWithoutTheUnit() {
+            using var fixture = new KitFixture();
+            Stepper stepper = Themed();
+            stepper.IsClearable = true;
+            stepper.Placeholder = "Not set";
+            stepper.Unit = "s";
+            stepper.SpokenUnit = "seconds";
+            stepper.IsEmpty = true;
+            fixture.Window.Content = stepper;
+            Dispatcher.UIThread.RunJobs();
+
+            AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(stepper);
+
+            Assert.Equal("Not set", peer.GetProvider<IValueProvider>()!.Value);
+        }
+
+        [AvaloniaFact]
+        public void Stepper_SpokenPlaceholder_ReplacesThePlaceholderInSpeechOnly() {
+            using var fixture = new KitFixture();
+            Stepper stepper = Themed();
+            stepper.IsClearable = true;
+            stepper.Placeholder = "Not set";
+            stepper.SpokenPlaceholder = "not set";
+            stepper.IsEmpty = true;
+            fixture.Window.Content = stepper;
+            Dispatcher.UIThread.RunJobs();
+
+            AutomationPeer peer = ControlAutomationPeer.CreatePeerForElement(stepper);
+
+            Assert.Equal("not set", peer.GetProvider<IValueProvider>()!.Value);
+            Assert.Equal("Not set", ValueBox(stepper).PlaceholderText);
+        }
+
+        [AvaloniaFact]
+        public void Stepper_TypingAValueIntoAnEmptyStepper_RaisesValueBeforeItLeavesEmpty() {
+            using var fixture = new KitFixture();
+            Stepper stepper = Themed();
+            stepper.IsClearable = true;
+            stepper.Maximum = 1000;
+            stepper.Value = 240;
+            stepper.IsEmpty = true;
+            fixture.Window.Content = stepper;
+            Dispatcher.UIThread.RunJobs();
+            var seen = new List<string>();
+            stepper.PropertyChanged += (_, e) => {
+                if (e.Property == Stepper.ValueProperty)
+                    seen.Add($"value:{stepper.IsEmpty}");
+                else if (e.Property == Stepper.IsEmptyProperty)
+                    seen.Add($"empty:{stepper.IsEmpty}");
+            };
+
+            TextBox box = ValueBox(stepper);
+            box.Text = "300";
+            box.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+            Assert.Equal(["value:True", "empty:False"], seen);
         }
 
         [AvaloniaFact]

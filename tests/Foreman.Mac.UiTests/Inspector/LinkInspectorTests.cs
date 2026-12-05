@@ -21,6 +21,7 @@ using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using System;
@@ -94,6 +95,30 @@ namespace Foreman.Mac.UiTests.Inspector {
                 Dispatcher.UIThread.RunJobs();
                 Window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
+                return link;
+            }
+
+            public Network Network(NetworkKind kind) {
+                Graph.NetworkFigures = NetworkInspectorRig.Figures();
+                return Graph.CreateNetwork(kind, null);
+            }
+
+            public NodeId NetworkNode(Network network, int row) => Viewer.Session.Editor.CreateNetworkNode(network.Id, new Point(0, 300 * row));
+
+            public LinkElement Load(NodeId node, string item, double ratePerSec, int row) {
+                ItemQualityPair pair = Pair(item);
+                NodeId supplier = Viewer.Session.Editor.CreateSupplierNode(pair, new Point(-400, 300 * row));
+                return LinkBetween(supplier, node, pair, ratePerSec);
+            }
+
+            public LinkElement Unload(NodeId node, string item, double ratePerSec, double wantedPerSec, int row) {
+                ItemQualityPair pair = Pair(item);
+                NodeId consumer = Viewer.Session.Editor.CreateConsumerNode(pair, new Point(400, 300 * row));
+                LinkElement link = LinkBetween(node, consumer, pair, ratePerSec);
+                BaseNodeController controller = Viewer.Session.Editor.RequestNodeController(consumer)!;
+                controller.SetRateType(RateType.Manual);
+                controller.SetDesiredSetValue(wantedPerSec);
+                Recompute();
                 return link;
             }
 
@@ -497,12 +522,12 @@ namespace Foreman.Mac.UiTests.Inspector {
 
             view.KindSegmented.SelectedIndex = 1;
             Assert.True(view.NoCountRow.IsVisible);
-            Assert.Equal("Train links have no count yet. It comes with global nodes.", view.NoCountRow.Note);
+            Assert.Equal("Trains are counted on a train network. Route this item through a train node to count them.", view.NoCountRow.Note);
             Assert.False(view.EntityRow.IsVisible);
             Assert.False(view.OptionsRow.IsVisible);
             Assert.False(view.CountGroup.IsVisible);
             view.KindSegmented.SelectedIndex = 2;
-            Assert.Equal("Bot links have no count yet. It comes with global nodes.", view.NoCountRow.Note);
+            Assert.Equal("Robots are counted on a bot network. Route this item through a bot node to count them.", view.NoCountRow.Note);
             view.KindSegmented.SelectedIndex = 0;
             Assert.False(view.NoCountRow.IsVisible);
 
@@ -572,7 +597,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             TextBlock state = rig.Window.Inspector.FindControl<TextBlock>("SeveralLinksState")!;
             Assert.True(state.IsEffectivelyVisible);
             Assert.Equal("2 links selected", state.Text);
-            Assert.False(rig.Window.Inspector.FindControl<StatePanel>("EmptyState")!.IsEffectivelyVisible);
+            Assert.False(rig.Window.Inspector.FindControl<Foreman.Mac.Views.Networks.NetworksListView>("NetworksList")!.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -680,6 +705,92 @@ namespace Foreman.Mac.UiTests.Inspector {
             rig.Recompute();
             Assert.Equal("Pump count", AutomationProperties.GetName((Control)rig.View.ModeRow.Content!));
             Assert.Equal("Pump", AutomationProperties.GetName(rig.View.EntityGrid));
+        }
+
+        [AvaloniaFact]
+        public void LinkInspector_Network_KindIsReadOnlyAndTheTrainGroupShowsLoadsAndTheNetwork() {
+            using Rig rig = Rig.Open();
+            Network network = rig.Network(NetworkKind.Train);
+            NodeId node = rig.NetworkNode(network, 0);
+            LinkElement link = rig.Select(rig.Load(node, "iron-plate", 10, 1));
+            LinkSegmentView view = rig.View;
+
+            Assert.True(view.KindReadOnly.IsEffectivelyVisible);
+            Assert.False(view.KindSegmented.IsVisible);
+            Assert.Equal("Train", view.KindReadOnlyText.Text);
+            Assert.Equal("Kit.Glyph.Train.14", view.KindGlyphKey);
+            Assert.Equal("Set by the network node. Links into and out of a network node use its kind.", view.KindRow.Note);
+            Assert.True(view.KindRevert.IsReserved);
+            Assert.False(view.EntityRow.IsVisible);
+            Assert.False(view.OptionsRow.IsVisible);
+            Assert.False(view.CountGroup.IsVisible);
+            Assert.False(view.NoCountRow.IsVisible);
+
+            Assert.True(view.NetworkGroup.IsEffectivelyVisible);
+            Assert.Equal("Train", view.NetworkGroup.Header);
+            Assert.False(view.ShortBlock.IsVisible);
+            Assert.Equal(network.Name, view.NetworkValue.Text);
+            Assert.Equal("Show Network", view.ShowNetworkButton.Content);
+            Assert.Equal("Loads", view.FigureRow.Label);
+            Assert.Equal("0.15/min", view.FigureValue.Text);
+            Assert.Equal("Wagon loads of Iron plate on this link.", view.FigureRow.Note);
+            Assert.Equal("Loads, 0.15 per minute", AutomationProperties.GetName((Control)view.FigureRow.Content!));
+            Assert.Equal("10/s", view.RateValue.Text);
+            Assert.DoesNotContain("error", view.RateValue.Classes);
+            Assert.Same(link, rig.Viewer.SelectedLinks.Single());
+        }
+
+        [AvaloniaFact]
+        public void LinkInspector_Network_ShortLinkReadsGotOfWantedInErrorWithTheShortBlock() {
+            using Rig rig = Rig.Open();
+            Network network = rig.Network(NetworkKind.Train);
+            NodeId supplierNode = rig.NetworkNode(network, 0);
+            rig.Load(supplierNode, "iron-plate", 6, 1);
+            LinkElement pull = rig.Unload(supplierNode, "iron-plate", 6, 10, 2);
+            rig.Select(pull);
+            LinkSegmentView view = rig.View;
+
+            Assert.Equal("6 of 10/s", view.RateValue.Text);
+            Assert.Contains("error", view.RateValue.Classes);
+            Assert.True(view.ShortBlock.IsEffectivelyVisible);
+            Assert.Equal(NoticeTone.Error, view.ShortBlock.Tone);
+            Assert.Equal($"{network.Name} takes in 6/s of Iron plate, but its nodes pull 10/s. Feed more Iron plate into the network, or pull less.", view.ShortBlock.Text);
+        }
+
+        [AvaloniaFact]
+        public void LinkInspector_Network_BotLinksShowTheRobotShareAndShowNetworkOpensTheBody() {
+            using Rig rig = Rig.Open();
+            Network network = rig.Network(NetworkKind.Bots);
+            rig.Viewer.Session.Editor.SetNetworkFigure(network.Id, 100);
+            NodeId node = rig.NetworkNode(network, 0);
+            LinkElement link = rig.Select(rig.Load(node, "iron-plate", 10, 1));
+            rig.Recompute();
+            LinkSegmentView view = rig.View;
+
+            Assert.Equal("Bots", view.KindReadOnlyText.Text);
+            Assert.Equal("Bots", view.NetworkGroup.Header);
+            Assert.Equal("Robots", view.FigureRow.Label);
+            Assert.Matches(@"^about \d+ of \d+$", view.FigureValue.Text);
+            Assert.Equal($"This link’s share of {network.Name}.", view.FigureRow.Note);
+
+            Click(view.ShowNetworkButton);
+            Assert.Same(network, rig.Window.ViewModel.Inspector.OpenedNetwork);
+            Assert.False(rig.Window.ViewModel.Inspector.OpenedFromList);
+            Assert.Same(link, rig.Viewer.SelectedLinks.Single());
+        }
+
+        [AvaloniaFact]
+        public void LinkInspector_OrdinaryTrainLink_KeepsTheSegmentedKindAndTheNoteWithoutANetworkGroup() {
+            using Rig rig = Rig.Open();
+            rig.Select(rig.Link("iron-plate", "iron-gear-wheel", 3));
+            LinkSegmentView view = rig.View;
+
+            view.KindSegmented.SelectedIndex = 1;
+            Assert.True(view.KindSegmented.IsVisible);
+            Assert.False(view.KindReadOnly.IsVisible);
+            Assert.False(view.NetworkGroup.IsVisible);
+            Assert.Equal("Trains are counted on a train network. Route this item through a train node to count them.", view.NoCountRow.Note);
+            Assert.Equal("3/s", view.RateValue.Text);
         }
     }
 }

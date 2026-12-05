@@ -41,6 +41,12 @@ namespace Foreman.Mac.Kit.Controls {
         public static readonly StyledProperty<string?> PlaceholderProperty =
             AvaloniaProperty.Register<Stepper, string?>(nameof(Placeholder));
 
+        public static readonly StyledProperty<string?> SpokenPlaceholderProperty =
+            AvaloniaProperty.Register<Stepper, string?>(nameof(SpokenPlaceholder));
+
+        public static readonly StyledProperty<bool> IsClearableProperty =
+            AvaloniaProperty.Register<Stepper, bool>(nameof(IsClearable));
+
         public static readonly StyledProperty<bool> ShowsPlusSignProperty =
             AvaloniaProperty.Register<Stepper, bool>(nameof(ShowsPlusSign));
 
@@ -87,9 +93,19 @@ namespace Foreman.Mac.Kit.Controls {
             set => SetValue(IsEmptyProperty, value);
         }
 
+        public string? SpokenPlaceholder {
+            get => GetValue(SpokenPlaceholderProperty);
+            set => SetValue(SpokenPlaceholderProperty, value);
+        }
+
         public string? Placeholder {
             get => GetValue(PlaceholderProperty);
             set => SetValue(PlaceholderProperty, value);
+        }
+
+        public bool IsClearable {
+            get => GetValue(IsClearableProperty);
+            set => SetValue(IsClearableProperty, value);
         }
 
         public bool ShowsPlusSign {
@@ -235,17 +251,20 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             modifiers.HasFlag(KeyModifiers.Shift) ? Increment * 10 : Increment;
 
         private void Step(double delta) {
-            IsEmpty = false;
             Value += delta;
+            IsEmpty = false;
         }
 
         private void CommitText() {
             if (valueBox is null)
                 return;
 
-            if (double.TryParse(valueBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed)) {
-                IsEmpty = false;
+            if (IsClearable && string.IsNullOrWhiteSpace(valueBox.Text)) {
+                IsEmpty = true;
+                RefreshValueDisplay();
+            } else if (double.TryParse(valueBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed)) {
                 Value = parsed;
+                IsEmpty = false;
             }
             else
                 RefreshValueDisplay();
@@ -268,7 +287,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
         private string SpokenNumber {
             get {
                 if (IsEmpty)
-                    return Placeholder ?? "";
+                    return SpokenPlaceholder ?? Placeholder ?? "";
                 string text = Value.ToString(Decimals > 0 ? "0." + new string('#', Decimals) : "0", CultureInfo.InvariantCulture);
                 return ShowsPlusSign && Value > 0 ? "plus " + text : text;
             }
@@ -307,12 +326,12 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             double IRangeValueProvider.SmallChange => Stepper.Increment;
             double IRangeValueProvider.LargeChange => Stepper.StepAmount(KeyModifiers.Shift);
             void IRangeValueProvider.SetValue(double value) {
-                Stepper.IsEmpty = false;
                 Stepper.SetCurrentValue(ValueProperty, value);
+                Stepper.IsEmpty = false;
             }
 
             bool IValueProvider.IsReadOnly => true;
-            string? IValueProvider.Value => SpokenValue.Describe(Stepper.SpokenNumber, Stepper.Unit, Stepper.SpokenUnit);
+            string? IValueProvider.Value => Stepper.IsEmpty && Stepper.IsClearable ? Stepper.SpokenNumber : SpokenValue.Describe(Stepper.SpokenNumber, Stepper.Unit, Stepper.SpokenUnit);
             void IValueProvider.SetValue(string? value) { }
         }
 
