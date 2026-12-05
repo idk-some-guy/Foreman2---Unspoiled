@@ -171,6 +171,13 @@ namespace Foreman.Models.Solver {
             constraint.SetCoefficient(nodeVar, 1);
         }
 
+        public void SetZero(NetworkNode node) {
+            foreach (NodeLink link in node.InputLinks.Concat(node.OutputLinks)) {
+                ILpConstraint constraint = MakeConstraint(0, 0);
+                constraint.SetCoefficient(VariableFor(link), 1);
+            }
+        }
+
         // Constrain a ratio on the output side of a node. This is done for each unique item, and constrains the producted item (based on the node rate) to be equal to the amount of the item transported away by the links
         // Due to the possibility of an overflow, we introduce an 'overflow' variable here that accounts for any extra items produced that cant be consumed by the nodes above.
         //	BUT! this is done only for recipe nodes! all other nodes cant have overflows!

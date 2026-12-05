@@ -97,16 +97,37 @@ namespace ForemanTest.Networks {
             GraphBuilder.NetworkMemberBuilder secondOut = second.Node();
             builder.Link(builder.Supply("Plate").Target(5), firstIn);
             builder.Link(firstOut, builder.Consumer("Plate"));
-            builder.Link(builder.Supply("Plate").Target(8), secondIn);
-            builder.Link(secondOut, builder.Consumer("Plate").Target(8));
+            builder.Link(builder.Supply("Plate").Target(3), secondIn);
+            GraphBuilder.SingletonNodeBuilder secondConsumer = builder.Consumer("Plate").Target(8);
+            builder.Link(secondOut, secondConsumer);
             GraphBuilder.BuiltData data = builder.Build();
             data.Solve();
 
             Assert.AreEqual(0, data.Graph.LastSolveFailures.Count);
             Assert.AreEqual(5, InFlow(firstIn), 1e-6);
             Assert.AreEqual(5, OutFlow(firstOut), 1e-6);
-            Assert.AreEqual(8, InFlow(secondIn), 1e-6);
-            Assert.AreEqual(8, OutFlow(secondOut), 1e-6);
+            Assert.AreEqual(3, InFlow(secondIn), 1e-6);
+            Assert.AreEqual(3, OutFlow(secondOut), 1e-6);
+            Assert.IsTrue(secondConsumer.BuiltNode.ManualRateNotMet());
+        }
+
+        [TestMethod]
+        public void NetworklessNode_MovesNothing() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
+            GraphBuilder.NetworkMemberBuilder feeder = network.Node();
+            GraphBuilder.NetworkMemberBuilder member = network.Node();
+            builder.Link(builder.Supply("Plate"), feeder);
+            GraphBuilder.SingletonNodeBuilder consumer = builder.Consumer("Plate").Target(10);
+            builder.Link(member, consumer);
+            GraphBuilder.BuiltData data = builder.Build();
+            ((NetworkNode)member.BuiltNode).Network = null;
+            data.Graph.NotifyLogisticsChanged(true, member.BuiltNode);
+            data.Solve();
+
+            Assert.AreEqual(0, data.Graph.LastSolveFailures.Count);
+            Assert.AreEqual(0, consumer.BuiltNode.ActualRatePerSec, 1e-6);
+            Assert.IsTrue(consumer.BuiltNode.ManualRateNotMet());
         }
 
         [TestMethod]
