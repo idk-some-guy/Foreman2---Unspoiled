@@ -28,6 +28,11 @@ namespace Foreman.Graph {
         public NodeId CreateRecipeNode(RecipeQualityPair recipe, Point location) =>
             RegisterCreatedNode(_graph.CreateRecipeNode(recipe, location));
 
+        public NodeId CreateRocketSiloNode(RecipeQualityPair recipe, Point location) =>
+            RegisterCreatedNode(recipe.Recipe is { } definition && definition.Owner.SiloFor(definition) is { } silo
+                ? _graph.CreateRocketSiloNode(recipe, silo, location)
+                : _graph.CreateRecipeNode(recipe, location));
+
         public NodeId CreateSpoilNode(ItemQualityPair inputItem, IItem outputItem, Point location) =>
             RegisterCreatedNode(_graph.CreateSpoilNode(inputItem, outputItem, location));
 
@@ -169,6 +174,16 @@ namespace Foreman.Graph {
         public void SetInputFixedInserters(NodeId id, ItemQualityPair item, int? count) {
             if (_registry.TryGetNode(id, out BaseNode? node) && node is RecipeNode recipe)
                 ((RecipeNodeController)recipe.Controller).SetInputFixedInserters(item, count);
+        }
+
+        public void SetCargoRate(NodeId id, ItemQualityPair item, RateType rateType, double perSec) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is RocketSiloNode silo)
+                ((RocketSiloNodeController)silo.Controller).SetCargoRate(item, new CargoRate(rateType, perSec));
+        }
+
+        public void SetLaunchSeconds(NodeId id, double? seconds) {
+            if (_registry.TryGetNode(id, out BaseNode? node) && node is RocketSiloNode silo)
+                ((RocketSiloNodeController)silo.Controller).SetLaunchSeconds(seconds);
         }
 
         public void SetLogisticsDefaults(string? belt, string? inserter, string? pump, TransportKind fluid) {

@@ -151,6 +151,30 @@ namespace Foreman.Models.Solver {
                 constraint.SetCoefficient(VariableFor(link), -1);
         }
 
+        public void AddCargoBalance(RocketSiloNode node, IReadOnlyList<(IReadOnlyList<NodeLink> Links, double PartsPerItem)> cargo, double partsPerCraft) {
+            ILpConstraint constraint = MakeConstraint(0, 0);
+            foreach ((IReadOnlyList<NodeLink> links, double partsPerItem) in cargo)
+                foreach (NodeLink link in links)
+                    constraint.SetCoefficient(VariableFor(link), partsPerItem);
+            constraint.SetCoefficient(VariableFor(node), -partsPerCraft);
+        }
+
+        public void AddLinkSumTarget(object key, IEnumerable<NodeLink> links, double targetPerSec) {
+            ILpVariable errorVar = VariableFor(key);
+            ILpConstraint constraint = MakeConstraint(targetPerSec, targetPerSec);
+            foreach (NodeLink link in links)
+                constraint.SetCoefficient(VariableFor(link), 1);
+            constraint.SetCoefficient(errorVar, 1);
+            solver.SetObjectiveCoefficient(errorVar, errorObjectiveCoefficient);
+        }
+
+        public void AddLinkSumObjective(IEnumerable<NodeLink> links) {
+            if (outputObjectiveCoefficient <= 0)
+                return;
+            foreach (NodeLink link in links)
+                solver.SetObjectiveCoefficient(VariableFor(link), -outputObjectiveCoefficient);
+        }
+
         public void AddRateCeiling(BaseNode node, double maxRatePerSec) {
             ILpConstraint constraint = MakeConstraint(double.NegativeInfinity, maxRatePerSec);
             constraint.SetCoefficient(VariableFor(node), 1);

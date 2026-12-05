@@ -44,6 +44,12 @@ namespace ForemanTest.support {
             return node;
         }
 
+        internal SiloBuilder Silo() {
+            var node = new SiloBuilder();
+            nodes.Add(node);
+            return node;
+        }
+
         internal NetworkBuilder Network(NetworkKind kind, string name) {
             var network = new NetworkBuilder(this, kind, name);
             networks.Add(network);
@@ -138,6 +144,59 @@ namespace ForemanTest.support {
 
             internal override IEnumerable<ItemQualityPair> LinkableOutputs(ProductionGraph graph) => graph.ItemsOn(network.Built!);
             internal override bool Accepts(ItemQualityPair item) => BuiltNode.CanTakeInput(item);
+        }
+
+        sealed internal class SiloBuilder : ProductionNodeBuilder {
+            private readonly List<string> launchable = [];
+            private readonly List<string> notSendable = [];
+            private BuildContext? context;
+
+            public new RocketSiloNode BuiltNode => (RocketSiloNode)base.BuiltNode;
+            public IRocketSilo Silo { get; private set; } = null!;
+
+            internal SiloBuilder Launchable(params string[] names) {
+                launchable.AddRange(names);
+                return this;
+            }
+
+            internal SiloBuilder NotSendable(params string[] names) {
+                notSendable.AddRange(names);
+                return this;
+            }
+
+            internal ItemQualityPair Pair(string name) => (context ?? throw new InvalidOperationException("Call Build first.")).ItemPair(name);
+
+            internal override void Build(BuildContext buildContext, ProductionGraph graph) {
+                context = buildContext;
+                graph.NetworkFigures = new NetworkFigures(null, null, null, null, 1_000_000, true);
+
+                foreach (string name in new[] { "rocket-fuel", "low-density-structure", "processing-unit", "rocket-part" }.Concat(launchable))
+                    Configure(buildContext, name, "automated");
+                foreach (string name in notSendable)
+                    Configure(buildContext, name, "not-sendable");
+
+                var recipe = new RecipePrototype(buildContext.Cache, "rocket-part", "rocket-part", buildContext.Subgroup, "z");
+                TestPrototypeFactory.SetRecipeTime(recipe, 3);
+                TestPrototypeFactory.LinkRecipeAndAssembler(recipe, (AssemblerPrototype)buildContext.TestAssembler);
+                TestDataCacheHelper.RegisterRecipe(buildContext.Cache, recipe);
+                foreach ((string name, float amount) in new[] { ("rocket-fuel", 10f), ("low-density-structure", 5f), ("processing-unit", 2f) })
+                    recipe.InternalOneWayAddIngredient(TestDataCacheHelper.GetOrCreateItem(buildContext.Cache, buildContext.Subgroup, name), amount);
+                recipe.InternalOneWayAddProduct(TestDataCacheHelper.GetOrCreateItem(buildContext.Cache, buildContext.Subgroup, "rocket-part"), 1, 1);
+
+                Silo = TestPrototypeFactory.Silo("rocket-silo", "rocket-part", 50, launchSeconds: 40);
+                RocketSiloNode node = graph.CreateRocketSiloNode(new RecipeQualityPair(recipe, buildContext.Quality), Silo, Point.Empty);
+                base.BuiltNode = node;
+                BuiltInputs = node.Inputs;
+                BuiltOutputs = node.Outputs;
+            }
+
+            internal override bool Accepts(ItemQualityPair item) => base.BuiltNode.CanTakeInput(item);
+
+            private static void Configure(BuildContext buildContext, string name, string mode) {
+                ItemPrototype item = TestDataCacheHelper.GetOrCreateItem(buildContext.Cache, buildContext.Subgroup, name);
+                item.Weight = 1000;
+                item.SendToOrbitMode = mode;
+            }
         }
 
         public class SingletonNodeBuilder : ProductionNodeBuilder {

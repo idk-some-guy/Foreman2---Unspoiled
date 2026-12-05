@@ -120,7 +120,7 @@ namespace Foreman.Graph {
         public bool SimpleDraw => _passthroughNode.SimpleDraw;
     }
 
-    internal sealed class RecipeNodeViewModel(NodeId id, RecipeNode node, ProductionGraphSession session) : NodeViewModelBase(id, node, session), IRecipeNodeViewModel {
+    internal class RecipeNodeViewModel(NodeId id, RecipeNode node, ProductionGraphSession session) : NodeViewModelBase(id, node, session), IRecipeNodeViewModel {
         private readonly RecipeNode _recipeNode = node;
 
         public override NodeType NodeType => NodeType.Recipe;
@@ -163,6 +163,17 @@ namespace Foreman.Graph {
         public double GetTotalBeaconElectricalConsumption() => _recipeNode.GetTotalBeaconElectricalConsumption();
     }
 
+    internal sealed class RocketSiloNodeViewModel(NodeId id, RocketSiloNode node, ProductionGraphSession session) : RecipeNodeViewModel(id, node, session), IRocketSiloNodeViewModel {
+        private readonly RocketSiloNode _siloNode = node;
+
+        public override NodeType NodeType => NodeType.RocketSilo;
+        public bool HasCargo => _siloNode.HasCargo;
+        public IReadOnlyList<ItemQualityPair> CargoItems => _siloNode.CargoItems;
+        public CargoRate RateFor(ItemQualityPair item) => _siloNode.RateFor(item);
+        public double? TypedLaunchSeconds => _siloNode.TypedLaunchSeconds;
+        public double LaunchSeconds => _siloNode.LaunchSeconds;
+    }
+
     internal sealed class SpoilNodeViewModel(NodeId id, SpoilNode node, ProductionGraphSession session) : NodeViewModelBase(id, node, session), ISpoilNodeViewModel {
         private readonly SpoilNode _spoilNode = node;
 
@@ -195,6 +206,7 @@ namespace Foreman.Graph {
                 SupplierNode supplier => new SupplierNodeViewModel(id, supplier, session),
                 ConsumerNode consumer => new ConsumerNodeViewModel(id, consumer, session),
                 PassthroughNode passthrough => new PassthroughNodeViewModel(id, passthrough, session),
+                RocketSiloNode silo => new RocketSiloNodeViewModel(id, silo, session),
                 RecipeNode recipe => new RecipeNodeViewModel(id, recipe, session),
                 SpoilNode spoil => new SpoilNodeViewModel(id, spoil, session),
                 PlantNode plant => new PlantNodeViewModel(id, plant, session),

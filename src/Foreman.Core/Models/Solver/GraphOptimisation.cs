@@ -120,6 +120,11 @@ namespace Foreman {
                 return;
             }
 
+            if (this is RocketSiloNode { HasCargo: true } silo) {
+                silo.AddCargoConstraints(solver);
+                return;
+            }
+
             if (this is RecipeNode rNode)
                 solver.AddRecipeNode(rNode, rNode.FactoryRate()); //add node with minimization requirement on number of buildings
             else

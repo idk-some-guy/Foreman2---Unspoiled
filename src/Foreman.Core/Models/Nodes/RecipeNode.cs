@@ -138,7 +138,7 @@ namespace Foreman {
 
         private readonly Dictionary<string, InputLogistics> inputLogistics = [];
 
-        public IEnumerable<ItemQualityPair> ItemInputs => Inputs.Where(i => i.Item is not IFluid);
+        public virtual IEnumerable<ItemQualityPair> ItemInputs => Inputs.Where(i => i.Item is not IFluid);
 
         public InputLogistics GetInputLogistics(ItemQualityPair item) =>
             item.Item is not null && inputLogistics.TryGetValue(item.Item.Name, out InputLogistics? value) ? value : InputLogistics.Auto;
@@ -181,7 +181,7 @@ namespace Foreman {
             BaseRecipe = recipe;
             RecipeOwner = recipeDefinition.Owner;
 
-            controller = new RecipeNodeController(this);
+            controller = CreateController();
 
             inputSet = [];
             inputList = [];
@@ -201,6 +201,10 @@ namespace Foreman {
 
             ExtraProductivityBonus = 0;
         }
+
+        protected virtual RecipeNodeController CreateController() => new(this);
+
+        internal virtual bool KeepsInputLink(NodeLink link) => false;
 
         internal override NodeState GetUpdatedState() {
             WarningSet = Warnings.Clean;
@@ -390,7 +394,7 @@ namespace Foreman {
 
             //links
             foreach (NodeLink link in InputLinks.ToList()) {
-                if (!inputSet.ContainsKey(link.Item))
+                if (!inputSet.ContainsKey(link.Item) && !KeepsInputLink(link))
                     MyGraph.DeleteLink(link);
             }
             foreach (NodeLink link in OutputLinks.ToList()) {

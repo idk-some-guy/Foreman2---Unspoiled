@@ -130,6 +130,14 @@ namespace Foreman.Graph {
         double GetTotalBeaconElectricalConsumption();
     }
 
+    public interface IRocketSiloNodeViewModel : IRecipeNodeViewModel {
+        bool HasCargo { get; }
+        IReadOnlyList<ItemQualityPair> CargoItems { get; }
+        CargoRate RateFor(ItemQualityPair item);
+        double? TypedLaunchSeconds { get; }
+        double LaunchSeconds { get; }
+    }
+
     public interface ISpoilNodeViewModel : INodeViewModel {
         ItemQualityPair InputItem { get; }
         ItemQualityPair OutputItem { get; }
@@ -153,6 +161,7 @@ namespace Foreman.Graph {
         NodeId CreateConsumerNode(ItemQualityPair item, Point location);
         NodeId CreatePassthroughNode(ItemQualityPair item, Point location);
         NodeId CreateRecipeNode(RecipeQualityPair recipe, Point location);
+        NodeId CreateRocketSiloNode(RecipeQualityPair recipe, Point location);
         NodeId CreateSpoilNode(ItemQualityPair inputItem, IItem outputItem, Point location);
         NodeId CreatePlantNode(IPlantProcess plantProcess, IQuality quality, Point location);
         Network CreateNetwork(NetworkKind kind);
@@ -184,6 +193,8 @@ namespace Foreman.Graph {
         void SetLinkFixedCount(LinkId id, int? count);
         void SetInputInserter(NodeId id, ItemQualityPair item, string? inserterName);
         void SetInputFixedInserters(NodeId id, ItemQualityPair item, int? count);
+        void SetCargoRate(NodeId id, ItemQualityPair item, RateType rateType, double perSec);
+        void SetLaunchSeconds(NodeId id, double? seconds);
         void SetLogisticsDefaults(string? belt, string? inserter, string? pump, TransportKind fluid);
     }
 

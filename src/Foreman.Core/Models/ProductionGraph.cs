@@ -347,13 +347,15 @@ namespace Foreman {
         public RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location) =>
             CreateRecipeNode(recipe, location, null);
 
-        private RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location, Action<RecipeNode>? nodeSetupAction) {
+        public RocketSiloNode CreateRocketSiloNode(RecipeQualityPair recipe, IRocketSilo silo, Point location) =>
+            (RocketSiloNode)CreateRecipeNode(recipe, location, null, silo);
+
+        private RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location, Action<RecipeNode>? nodeSetupAction, IRocketSilo? silo = null) {
             if (DefaultAssemblerQuality is null)
                 throw new InvalidOperationException(nameof(DefaultAssemblerQuality));
-            var node = new RecipeNode(this, lastNodeID++, recipe, DefaultAssemblerQuality) {
-                Location = location,
-                NodeDirection = DefaultNodeDirection
-            };
+            RecipeNode node = silo is null ? new RecipeNode(this, lastNodeID++, recipe, DefaultAssemblerQuality) : new RocketSiloNode(this, lastNodeID++, recipe, DefaultAssemblerQuality, silo);
+            node.Location = location;
+            node.NodeDirection = DefaultNodeDirection;
             nodeSetupAction?.Invoke(node);
             if (nodeSetupAction == null) {
                 var rnController = (RecipeNodeController)node.Controller;
@@ -390,6 +392,8 @@ namespace Foreman {
 
         internal NodeReplacement ReplaceRecipeNodeQuality(RecipeNode old, IQuality quality) {
             RecipeNode copy = CreateRecipeNode(new RecipeQualityPair(old.BaseRecipe.Recipe!, quality), old.Location, node => {
+                if (node is RocketSiloNode silo && old is RocketSiloNode oldSilo)
+                    silo.CopyCargoSettingsFrom(oldSilo);
                 node.NodeDirection = old.NodeDirection;
                 node.SelectedAssembler = old.SelectedAssembler;
                 node.Fuel = old.Fuel;
@@ -408,12 +412,12 @@ namespace Foreman {
                 node.DesiredSetValue = old.DesiredSetValue;
                 node.KeyNode = old.KeyNode;
                 node.KeyNodeTitle = old.KeyNodeTitle;
-            });
+            }, (old as RocketSiloNode)?.Silo);
             int removed = 0;
             foreach (NodeLink link in old.InputLinks.Concat(old.OutputLinks).Distinct().ToList()) {
                 BaseNode supplier = link.SupplierNode == old ? copy : link.SupplierNode;
                 BaseNode consumer = link.ConsumerNode == old ? copy : link.ConsumerNode;
-                if (supplier.Outputs.Contains(link.Item) && consumer.Inputs.Contains(link.Item))
+                if (supplier.Outputs.Contains(link.Item) && consumer.CanTakeInput(link.Item))
                     CreateLink(supplier, consumer, link.Item, link.Routing).Waypoints = [.. link.Waypoints];
                 else
                     removed++;
