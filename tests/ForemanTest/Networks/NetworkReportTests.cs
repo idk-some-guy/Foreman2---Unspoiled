@@ -126,6 +126,7 @@ namespace ForemanTest.Networks {
             Assert.IsTrue(unloader.IsShort);
             Assert.AreEqual(10, unloader.Items.Single().WantedOutPerSec, 1e-6);
             Assert.AreEqual(6, unloader.Items.Single().OutPerSec, 1e-6);
+            Assert.AreEqual(report.For((NetworkNode)a.BuiltNode)!.Items.Single().LoadsPerMinute, unloader.Items.Single().LoadsPerMinute, 1e-9);
             Assert.IsFalse(report.For((NetworkNode)a.BuiltNode)!.IsShort);
         }
 

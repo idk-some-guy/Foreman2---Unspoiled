@@ -112,7 +112,7 @@ namespace Foreman.Mac.Views.Networks {
             blockHost = new StackPanel { Spacing = 0 };
             pullButton = new Button { Name = "PullItem", Theme = NetworkGlyphs.KitTheme("Kit.Button"), Content = "Pull Item…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(12, 8, 0, 0) };
             AutomationProperties.SetName(pullButton, "Pull Item…");
-            footnote = new TextBlock { Theme = NetworkGlyphs.KitTheme("Kit.Text"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 12, 0, 0), Text = NetworkText.StationFootnote };
+            footnote = new TextBlock { Theme = NetworkGlyphs.KitTheme("Kit.Text"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 6, 12, 0), Text = NetworkText.StationFootnote };
             footnote.Classes.Add("caption");
             footnote.Classes.Add("tertiary");
 
@@ -242,6 +242,7 @@ namespace Foreman.Mac.Views.Networks {
                     networkPopUp.ActionItems.Add(action);
             }
             networkPopUp.SelectedItem = vm.SelectedNetworkName;
+            networkPopUp.Icon = vm.IsMissing ? null : NetworkGlyphs.Image(NetworkGlyphs.KindKey(vm.IsTrain, 14), "Foreman.Color.TextSecondary");
             networkRow.Note = vm.NetworkNote;
             showNetworkRow.IsVisible = !vm.IsMissing;
         }

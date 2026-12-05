@@ -275,7 +275,7 @@ namespace Foreman.Mac.ViewModels {
         }
 
         private void BuildItems(NetworkNode node, Network? network, NetworkNodeCount? count, bool hasData, ProductionGraph.RateUnit unit) {
-            ShowsItems = network is not null && node.Inputs.Concat(node.Outputs).Any();
+            ShowsItems = network is not null;
             StationsHeader = null;
             Shortages = [];
             Items = [];
@@ -298,7 +298,7 @@ namespace Foreman.Mac.ViewModels {
             }
             Items = rows;
             Shortages = shortages;
-            StationsHeader = figures ? NetworkText.Stations(count!.Stations) : null;
+            StationsHeader = figures && items.Length > 0 ? NetworkText.Stations(count!.Stations) : null;
             ShowsFootnote = trains;
 
             bool anyLeft = Graph.ItemsOn(network).Any(item => !node.Outputs.Contains(item) && (trains || item.Item is not IFluid));

@@ -169,6 +169,10 @@ namespace Foreman.Mac.UiTests.Inspector {
             NodeId empty = rig.Node(rig.Train());
             rig.Select(empty);
             Assert.False(rig.NodeBody.StationGroup.IsEffectivelyVisible);
+            Assert.True(rig.NodeBody.ItemsGroup.IsEffectivelyVisible);
+            Assert.True(rig.NodeBody.PullButton.IsEffectivelyVisible);
+            Assert.Null(rig.NodeBody.ItemsGroup.HeaderTrailing);
+            Assert.Empty(rig.NodeBody.ItemBlocks);
 
             NodeId bot = rig.Node(rig.Bots());
             rig.Load(bot, "iron-plate", 3);
@@ -277,6 +281,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             Assert.Equal([first.Name, "Beta"], picker.Items);
             Assert.Equal(["New Train Network"], picker.ActionItems);
             Assert.Equal(first.Name, picker.SelectedItem);
+            Assert.NotNull(picker.Icon);
             Assert.Equal("Network", AutomationProperties.GetName(picker));
 
             picker.Command!.Execute("Beta");
@@ -440,6 +445,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             rig.Pump();
 
             PullPopover popover = Assert.IsType<PullPopover>(rig.Window.GraphCanvas.OpenPullPopover);
+            Assert.True(rig.NodeBody.PullButton.IsEffectivelyVisible);
             Assert.Same(rig.NodeBody.PullButton, popover.Frame.Anchor);
             Assert.Equal($"Pull from {network.Name}", popover.Title.Text);
         }
@@ -554,7 +560,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             NetworkItemBlock block = body.ItemBlocks[0];
             Assert.Equal("Iron plate, 30 of 40 per second out", AutomationProperties.GetName(block));
             Assert.Equal(AutomationControlType.Group, ControlAutomationPeer.CreatePeerForElement(block).GetAutomationControlType());
-            Assert.Equal("Loads, 0.6 per minute", AutomationProperties.GetName((Control)block.LoadsRow.Content!));
+            Assert.Equal("Loads, 0.45 per minute", AutomationProperties.GetName((Control)block.LoadsRow.Content!));
             NetworkItemCount iron = rig.Graph.NetworkCounts.For(rig.Domain(id))!.Items.Single();
             Assert.Equal($"Stations, {iron.Stations}. Empties a train in {Math.Round(iron.FillSeconds, 1):0.#} seconds.", AutomationProperties.GetName((Control)block.StationsRow.Content!));
 

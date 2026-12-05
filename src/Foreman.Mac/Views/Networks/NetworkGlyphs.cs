@@ -28,6 +28,18 @@ namespace Foreman.Mac.Views.Networks {
             return path;
         }
 
+        public static IImage? Image(string key, string strokeKey) {
+            Application app = Application.Current!;
+            if (!app.TryGetResource(key, null, out object? geometry) || geometry is not Geometry data
+                || !app.TryGetResource(strokeKey, app.ActualThemeVariant, out object? color))
+                return null;
+            IBrush? stroke = color switch { IBrush brush => brush, Color value => new SolidColorBrush(value), _ => null };
+            if (stroke is null)
+                return null;
+            var pen = new Pen(stroke, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            return new DrawingImage(new GeometryDrawing { Geometry = data, Pen = pen });
+        }
+
         public static string KindKey(bool trains, int size) => $"{(trains ? "Kit.Glyph.Train" : "Kit.Glyph.Bots")}.{size}";
 
         public static ControlTheme KitTheme(string key) {

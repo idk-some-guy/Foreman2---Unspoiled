@@ -162,7 +162,7 @@ namespace Foreman.Models.Networks {
                     : node.EffectiveStationInserter is IInserter inserter ? LogisticsMath.InserterRate(inserter, research, false) : 0;
                 fill = NetworkMath.FillSeconds(capacity, unitRate, fluid ? node.PumpsPerWagon : node.InsertersPerWagon, network.Wagons);
                 stations = NetworkMath.Stations(fill, rate, capacity);
-                loads = NetworkMath.LoadsPerMinute(rate, capacity, network.Wagons);
+                loads = NetworkMath.LoadsPerMinute(loading ? inPerSec : outPerSec, capacity, network.Wagons);
             }
             return new NetworkItemCount(item, loading, inPerSec, outPerSec, loading ? 0 : wantedOut, loads, stations, fill, isShort, isShort && networkCount.IsOverConstrained);
         }
