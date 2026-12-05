@@ -83,6 +83,13 @@
       <Setter Property="BorderThickness" Value="0" />
     </Style>
 
+    <Style Selector="^.glyph-only /template/ Viewbox#PART_ChevronBox">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^.glyph-only /template/ TextBlock#PART_Label">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <Style Selector="^:filled /template/ Border#PART_Frame">
       <Setter Property="Background" Value="{DynamicResource Foreman.Color.AccentSoft}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Foreman.Color.Accent}" />

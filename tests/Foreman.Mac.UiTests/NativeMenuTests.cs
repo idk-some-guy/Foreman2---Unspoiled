@@ -751,7 +751,7 @@ namespace Foreman.Mac.UiTests {
             Assert.Equal(
                 ["Zoom In", "Zoom Out", "Actual Size", "Fit to Graph", "-",
                     "Show Gridlines", "Minor Gridlines", "Major Gridlines", "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Solve Error", "-",
-                    "Show Inspector", "Pin Inspector", "-",
+                    "Show Inspector", "Pin Inspector", "Show Networks", "-",
                     "Show Toolbar", "Customize Toolbar\u2026", "Enter Full Screen"],
                 view.Items.OfType<NativeMenuItem>().Select(i => i.Header));
             NativeMenuItem showToolbar = ItemNamed(view, "Show Toolbar");
@@ -1483,7 +1483,7 @@ namespace Foreman.Mac.UiTests {
             NativeMenu view = SubMenu(TopMenu(window), "View");
             NativeMenu windowMenu = SubMenu(TopMenu(window), "Window");
             string[] canvasHalf = ["Zoom In", "Zoom Out", "Actual Size", "Fit to Graph", "Show Gridlines", "Minor Gridlines", "Major Gridlines",
-                "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Inspector", "Pin Inspector"];
+                "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Inspector", "Pin Inspector", "Show Networks"];
             Assert.True(ItemNamed(windowMenu, "Welcome to Foreman").IsEnabled);
             bool comparatorBefore = ItemNamed(windowMenu, "Preset Comparator").IsEnabled;
 

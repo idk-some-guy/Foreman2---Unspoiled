@@ -41,6 +41,9 @@ namespace Foreman.Mac.Kit.Controls {
         public static readonly StyledProperty<string?> PlaceholderProperty =
             AvaloniaProperty.Register<Stepper, string?>(nameof(Placeholder));
 
+        public static readonly StyledProperty<bool> IsClearableProperty =
+            AvaloniaProperty.Register<Stepper, bool>(nameof(IsClearable));
+
         public static readonly StyledProperty<bool> ShowsPlusSignProperty =
             AvaloniaProperty.Register<Stepper, bool>(nameof(ShowsPlusSign));
 
@@ -90,6 +93,11 @@ namespace Foreman.Mac.Kit.Controls {
         public string? Placeholder {
             get => GetValue(PlaceholderProperty);
             set => SetValue(PlaceholderProperty, value);
+        }
+
+        public bool IsClearable {
+            get => GetValue(IsClearableProperty);
+            set => SetValue(IsClearableProperty, value);
         }
 
         public bool ShowsPlusSign {
@@ -243,7 +251,10 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             if (valueBox is null)
                 return;
 
-            if (double.TryParse(valueBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed)) {
+            if (IsClearable && string.IsNullOrWhiteSpace(valueBox.Text)) {
+                IsEmpty = true;
+                RefreshValueDisplay();
+            } else if (double.TryParse(valueBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed)) {
                 IsEmpty = false;
                 Value = parsed;
             }
@@ -312,7 +323,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             }
 
             bool IValueProvider.IsReadOnly => true;
-            string? IValueProvider.Value => SpokenValue.Describe(Stepper.SpokenNumber, Stepper.Unit, Stepper.SpokenUnit);
+            string? IValueProvider.Value => Stepper.IsEmpty && Stepper.IsClearable ? Stepper.SpokenNumber : SpokenValue.Describe(Stepper.SpokenNumber, Stepper.Unit, Stepper.SpokenUnit);
             void IValueProvider.SetValue(string? value) { }
         }
 

@@ -670,6 +670,21 @@ namespace Foreman.Mac.Kit.Tests.Composites {
         }
 
         [AvaloniaFact]
+        public void ExternalButtons_AHostMenuButton_SatisfiesTheRequiredButton() {
+            using var fixture = new KitFixture();
+            var panel = new StatePanel {
+                Theme = KitStatePanelTheme(),
+                Shape = StatePanelShape.Empty,
+                Headline = "No networks",
+                ExternalButtons = new Foreman.Mac.Kit.Controls.MenuButton(),
+            };
+
+            Shown(panel);
+
+            Assert.Empty(panel.GetVisualDescendants().OfType<Button>());
+        }
+
+        [AvaloniaFact]
         public void ExternalButtons_AndItsOwnRow_Together_ThrowOnBuild() {
             using var fixture = new KitFixture();
             StatePanel panel = HostRowPanel(OneButtonRow("Try Again"));

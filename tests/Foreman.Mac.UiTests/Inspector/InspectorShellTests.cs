@@ -85,13 +85,14 @@ namespace Foreman.Mac.UiTests.Inspector {
         }
 
         [AvaloniaFact]
-        public async Task Pinned_EmptySelection_ShowsNoSelectionText() {
+        public async Task Pinned_EmptySelection_ShowsTheNetworksList() {
             MainWindow window = await InspectorTestSupport.OpenWindowWithGraphAsync();
             window.ViewModel.Inspector.IsPinned = true;
             Dispatcher.UIThread.RunJobs();
 
             Assert.True(window.Inspector.IsVisible);
-            Assert.Equal("No node selected", window.Inspector.FindControl<StatePanel>("EmptyState")!.Headline);
+            Assert.True(window.ViewModel.Inspector.ShowsNetworksList);
+            Assert.True(window.Inspector.FindControl<Foreman.Mac.Views.Networks.NetworksListView>("NetworksList")!.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]
@@ -476,29 +477,6 @@ namespace Foreman.Mac.UiTests.Inspector {
             bool hairlineInsideBody = assemblerGroup.GetVisualDescendants().OfType<Border>()
                 .Any(b => b.Bounds.Height == 1 && b.Bounds.Width >= assemblerGroup.Bounds.Width - 1);
             Assert.False(hairlineInsideBody);
-        }
-
-        [AvaloniaFact]
-        public async Task Inspector_NoSelection_ShowsTheStatePanelEmptyShape_WithItsButton() {
-            MainWindow window = await InspectorTestSupport.OpenWindowWithGraphAsync();
-            int calls = 0;
-            window.Inspector.AddRecipeCommand = new RelayCommand(() => calls++);
-            window.ViewModel.Inspector.IsPinned = true;
-            Dispatcher.UIThread.RunJobs();
-
-            StatePanel emptyState = window.Inspector.FindControl<StatePanel>("EmptyState")!;
-            Assert.True(emptyState.IsVisible);
-            Assert.Equal(StatePanelShape.Empty, emptyState.Shape);
-            Assert.Equal("No node selected", emptyState.Headline);
-            Button addRecipe = Assert.Single(emptyState.Buttons!.Items.OfType<Button>());
-            Assert.Equal("Add Recipe…", addRecipe.Content);
-
-            Point center = addRecipe.TranslatePoint(new Point(addRecipe.Bounds.Width / 2, addRecipe.Bounds.Height / 2), window) ?? default;
-            window.MouseDown(center, MouseButton.Left, RawInputModifiers.None);
-            window.MouseUp(center, MouseButton.Left, RawInputModifiers.None);
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Equal(1, calls);
         }
 
         [AvaloniaFact]

@@ -153,6 +153,7 @@ namespace Foreman.Mac.Canvas {
             Viewer.Context.StartLinkDrag = StartLinkDrag;
             Viewer.Context.EditNode = EditNode;
             Viewer.Context.PullItemRequested = ShowPullPopover;
+            Viewer.Context.ShowNetworkRequested = network => NetworkRequested?.Invoke(this, network);
             Viewer.Context.LabelValuesChanged = StartLabelFade;
             Viewer.Context.MotionClock = () => MotionClock();
             Viewer.Context.MotionRequested = RequestMotionRedraw;

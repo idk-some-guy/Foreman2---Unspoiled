@@ -572,7 +572,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             TextBlock state = rig.Window.Inspector.FindControl<TextBlock>("SeveralLinksState")!;
             Assert.True(state.IsEffectivelyVisible);
             Assert.Equal("2 links selected", state.Text);
-            Assert.False(rig.Window.Inspector.FindControl<StatePanel>("EmptyState")!.IsEffectivelyVisible);
+            Assert.False(rig.Window.Inspector.FindControl<Foreman.Mac.Views.Networks.NetworksListView>("NetworksList")!.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]

@@ -10,10 +10,9 @@ using System.Linq;
 
 namespace Foreman.Mac.Views.Networks {
     internal static class NetworkText {
-        public static string LoadsNumber(double loadsPerMinute) {
-            double rounded = loadsPerMinute < 10 ? Math.Round(loadsPerMinute, 1) : Math.Round(loadsPerMinute);
-            return rounded.ToString("0.#", DisplayCulture.Format);
-        }
+        public static string LoadsNumber(double loadsPerMinute) => RoundedLoads(loadsPerMinute).ToString("0.#", DisplayCulture.Format);
+
+        private static double RoundedLoads(double loadsPerMinute) => loadsPerMinute < 10 ? Math.Round(loadsPerMinute, 1) : Math.Round(loadsPerMinute);
 
         public static string LoadsPerMinute(double loadsPerMinute) => LoadsNumber(loadsPerMinute) + " loads/min";
 
@@ -42,6 +41,15 @@ namespace Foreman.Mac.Views.Networks {
             Math.Abs(value) < 10 ? value.ToString("0.##", DisplayCulture.Format)
             : Math.Abs(value) < 100 ? value.ToString("0.#", DisplayCulture.Format)
             : Math.Round(value).ToString("0", DisplayCulture.Format);
+
+        public static string Energy(double joules) =>
+            Math.Abs(joules) >= 1e6 ? Trimmed(joules / 1e6) + " MJ" : Math.Abs(joules) >= 1e3 ? Trimmed(joules / 1e3) + " kJ" : Trimmed(joules) + " J";
+
+        public static string Power(double watts) =>
+            Math.Abs(watts) >= 1e6 ? Trimmed(watts / 1e6) + " MW" : Math.Abs(watts) >= 1e3 ? Trimmed(watts / 1e3) + " kW" : Trimmed(watts) + " W";
+
+        public static string WagonLoads(double loadsPerMinute) =>
+            LoadsNumber(loadsPerMinute) + (RoundedLoads(loadsPerMinute) == 1 ? " wagon load/min" : " wagon loads/min");
 
         public static string Seconds(double seconds) => Math.Round(seconds, 1).ToString("0.#", DisplayCulture.Format) + " s";
 
