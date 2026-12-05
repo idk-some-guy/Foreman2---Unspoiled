@@ -11,12 +11,15 @@ namespace Foreman.DataCaching.Loading {
 
         private readonly DataCache _owner = owner;
         private readonly DataCacheStore _store = store;
+        private const double UnlimitedLiftWeight = 281474976710656d;
+        private const double DefaultLiftWeight = 1_000_000d;
         private double? _utilityLiftWeight;
+        private bool _unlimitedSiloLift;
 
         public void Load(JsonObject jsonData, Dictionary<string, IconColorPair> iconCache) {
             foreach (JsonNode row in PresetJson.EnumerateArray(jsonData, "logistics"))
                 ProcessRow(row, iconCache);
-            _store.RocketLiftWeight ??= _utilityLiftWeight;
+            _store.RocketLiftWeight ??= _utilityLiftWeight ?? (_unlimitedSiloLift ? DefaultLiftWeight : null);
         }
 
         private void ProcessRow(JsonNode row, Dictionary<string, IconColorPair> iconCache) {
@@ -63,6 +66,8 @@ namespace Foreman.DataCaching.Loading {
                 ProcessNetworkRow(row, type, name, friendlyName, iconCache);
         }
 
+        private static double? FiniteLift(double? lift) => lift is double value && value < UnlimitedLiftWeight ? value : null;
+
         private void ProcessNetworkRow(JsonNode row, string type, string name, string friendlyName, Dictionary<string, IconColorPair> iconCache) {
             switch (type) {
                 case "rocket-silo":
@@ -71,13 +76,15 @@ namespace Foreman.DataCaching.Loading {
                             PartsPerRocket = parts,
                             PartsStorageCap = PresetJson.GetInt32(row, "rocket_parts_storage_cap"),
                             FixedRecipe = PresetJson.GetString(row, "fixed_recipe") ?? string.Empty,
-                            LiftWeight = Positive(row, "lift_weight"),
+                            LiftWeight = FiniteLift(Positive(row, "lift_weight")),
                             DerivedLaunchSeconds = DeriveLaunchSeconds(row),
                         };
                         SetIcon(silo, row, name, iconCache);
                         _store.RocketSilos[name] = silo;
                         if (silo.LiftWeight is not null)
                             _store.RocketLiftWeight ??= silo.LiftWeight;
+                        else if (Positive(row, "lift_weight") is not null)
+                            _unlimitedSiloLift = true;
                     }
                     break;
                 case "logistic-robot":
@@ -118,7 +125,7 @@ namespace Foreman.DataCaching.Loading {
                     }
                     break;
                 case "utility-constants":
-                    _utilityLiftWeight = Positive(row, "rocket_lift_weight");
+                    _utilityLiftWeight = FiniteLift(Positive(row, "rocket_lift_weight"));
                     break;
             }
         }

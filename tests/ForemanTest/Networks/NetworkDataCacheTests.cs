@@ -1,5 +1,6 @@
 using Foreman;
 using Foreman.DataCaching;
+using Foreman.Models.Networks;
 using ForemanTest.support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
@@ -17,11 +18,20 @@ namespace ForemanTest.Networks {
 
             Assert.AreEqual(100, dc.RocketSilos["rocket-silo"].PartsPerRocket);
             Assert.AreEqual("rocket-part", dc.RocketSilos["rocket-silo"].FixedRecipe);
-            Assert.AreEqual(281474976710656d, dc.RocketLiftWeight);
+            Assert.AreEqual(1000000d, dc.RocketLiftWeight);
             Assert.AreEqual(40, dc.CargoWagon!.Slots);
             Assert.IsGreaterThan(0, dc.LogisticRobot!.SpeedTilesPerSecond);
             Assert.IsGreaterThanOrEqualTo(1, dc.Roboport!.ChargingStations);
             Assert.IsTrue(dc.HasNetworkData);
+        }
+
+        [TestMethod]
+        [DataRow("Factorio 2.0 Vanilla")]
+        [DataRow("Factorio 2.1 Vanilla")]
+        public async Task Load_BundledVanilla_SatelliteIsOnePerRocket(string preset) {
+            DataCache dc = await PresetDataCacheFixture.GetLoadedAsync(preset);
+
+            Assert.AreEqual(1, SiloMath.ItemsPerRocket(dc.RocketLiftWeight!.Value, dc.Items["satellite"].Weight));
         }
 
         [TestMethod]
