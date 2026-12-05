@@ -1,6 +1,7 @@
 using Foreman.DataCaching;
 using Foreman.DataCaching.Storage;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using System;
 using System.Data.Common;
 using System.IO;
@@ -196,6 +197,11 @@ namespace Foreman.Mac.Services {
             ResearchHeight = settings.ResearchHeight,
             ResearchSegment = settings.ResearchSegment,
             ResearchTechnologyFilter = settings.ResearchTechnologyFilter,
+            ShowLogistics = settings.ShowLogistics,
+            DefaultBelt = settings.DefaultBelt,
+            DefaultInserter = settings.DefaultInserter,
+            DefaultPump = settings.DefaultPump,
+            DefaultFluidTransport = (int)settings.DefaultFluidTransport,
         };
 
         private static AppSettings ToAppSettings(SettingsRow row) => new() {
@@ -270,6 +276,11 @@ namespace Foreman.Mac.Services {
             ResearchHeight = row.ResearchHeight,
             ResearchSegment = row.ResearchSegment,
             ResearchTechnologyFilter = row.ResearchTechnologyFilter,
+            ShowLogistics = row.ShowLogistics,
+            DefaultBelt = row.DefaultBelt,
+            DefaultInserter = row.DefaultInserter,
+            DefaultPump = row.DefaultPump,
+            DefaultFluidTransport = row.DefaultFluidTransport is (int)TransportKind.Pumped ? TransportKind.Pumped : TransportKind.Pipeline,
         };
     }
 }

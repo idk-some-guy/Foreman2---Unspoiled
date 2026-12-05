@@ -29,6 +29,7 @@ Foreman 2 on the Mac uses ⌘ for its command shortcuts. On Linux, read Ctrl whe
 | View | Actual Size | ⌘0 |
 | View | Fit to Graph | ⇧⌘0 |
 | View | Show Gridlines | ⌥⌘G |
+| View | Show Logistics | ⌥⌘L |
 | View | Pause All Calculations | ⌥⌘P |
 | View | Show Inspector | ⌥⌘I |
 | View | Pin Inspector | ⇧⌥⌘I |

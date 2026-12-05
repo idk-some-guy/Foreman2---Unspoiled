@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Research;
 using System;
 using System.Collections.Generic;
@@ -29,7 +30,11 @@ namespace Foreman.Serialization {
             IncludedQualities = [.. document.IncludedQualities.Select(q => new QualityEntryWire { Key = q.Key, Value = q.Value })],
             Nodes = [.. document.Nodes.Select(FromNode)],
             NodeLinks = [.. document.Links.Select(FromLink)],
-            Research = document.Research is null ? null : FromResearch(document.Research)
+            Research = document.Research is null ? null : FromResearch(document.Research),
+            DefaultBelt = document.DefaultBeltName,
+            DefaultInserter = document.DefaultInserterName,
+            DefaultPump = document.DefaultPumpName,
+            DefaultFluidTransport = document.DefaultFluidTransport?.ToString()
         };
 
         public static GraphViewerWire FromDocument(GraphViewerSaveDocument document) {
@@ -87,6 +92,10 @@ namespace Foreman.Serialization {
             IncludedBeacons = wire.IncludedBeacons ?? [],
             Solver = ToSolver(wire),
             Research = wire.Research is null ? null : ToResearch(wire.Research),
+            DefaultBeltName = wire.DefaultBelt,
+            DefaultInserterName = wire.DefaultInserter,
+            DefaultPumpName = wire.DefaultPump,
+            DefaultFluidTransport = ParseTransport(wire.DefaultFluidTransport),
             Nodes = [.. (wire.Nodes ?? []).Select(ToNode).OfType<GraphNodeSaveData>()],
             Links = [.. (wire.NodeLinks ?? []).Select(ToLink)]
         };
@@ -282,6 +291,7 @@ namespace Foreman.Serialization {
                     NeighbourCount = wire.Neighbours,
                     ExtraProductivityBonus = wire.ExtraProductivity,
                     LowPriority = wire.LowPriority != 0,
+                    Inputs = (wire.Inputs ?? []).ToDictionary(p => p.Key, p => new InputLogisticsSaveData(p.Value?.Inserter, p.Value?.FixedInserters)),
                     AssemblerName = wire.Assembler ?? "",
                     AssemblerQualityName = wire.AssemblerQuality ?? "normal",
                     AssemblerModules = [.. (wire.AssemblerModules ?? []).Select(ToModuleSave)],
@@ -319,6 +329,8 @@ namespace Foreman.Serialization {
                     wire.ExtraProductivity = recipe.ExtraProductivityBonus;
                     if (recipe.LowPriority)
                         wire.LowPriority = 1;
+                    if (recipe.Inputs.Count > 0)
+                        wire.Inputs = recipe.Inputs.ToDictionary(p => p.Key, p => new InputLogisticsWire { Inserter = p.Value.InserterName, FixedInserters = p.Value.FixedInserters });
                     wire.Assembler = recipe.AssemblerName;
                     wire.AssemblerQuality = recipe.AssemblerQualityName;
                     wire.AssemblerModules = [.. recipe.AssemblerModules.Select(FromModule)];
@@ -374,8 +386,18 @@ namespace Foreman.Serialization {
             Item = link.ItemName,
             Quality = link.QualityName,
             Routing = link.Routing?.ToString(),
-            Waypoints = [.. link.Waypoints.Select(p => new[] { p.X, p.Y })]
+            Waypoints = [.. link.Waypoints.Select(p => new[] { p.X, p.Y })],
+            Transport = link.Transport?.ToString(),
+            Belt = link.BeltName,
+            Pump = link.PumpName,
+            OwnBelt = link.OwnBelt,
+            Stacked = link.Stacked,
+            FixedLanes = link.FixedLanes,
+            FixedPumps = link.FixedPumps
         };
+
+        private static TransportKind? ParseTransport(string? name) =>
+            Enum.TryParse(name, out TransportKind kind) && Enum.IsDefined(kind) ? kind : null;
 
         private static GraphLinkSaveData ToLink(GraphLinkWire wire) => new(
             wire.SupplierID,
@@ -383,7 +405,14 @@ namespace Foreman.Serialization {
             wire.Item ?? "ItemNameError",
             wire.Quality ?? "QualityError") {
             Routing = Enum.TryParse(wire.Routing, out LinkRouting routing) && Enum.IsDefined(routing) ? routing : null,
-            Waypoints = [.. (wire.Waypoints ?? []).Where(p => p.Length == 2).Select(p => new Point(p[0], p[1]))]
+            Waypoints = [.. (wire.Waypoints ?? []).Where(p => p.Length == 2).Select(p => new Point(p[0], p[1]))],
+            Transport = ParseTransport(wire.Transport),
+            BeltName = wire.Belt,
+            PumpName = wire.Pump,
+            OwnBelt = wire.OwnBelt,
+            Stacked = wire.Stacked,
+            FixedLanes = wire.FixedLanes,
+            FixedPumps = wire.FixedPumps
         };
 
         private static ModuleQualityWire FromModule(ModuleQualitySaveData module) => new() {

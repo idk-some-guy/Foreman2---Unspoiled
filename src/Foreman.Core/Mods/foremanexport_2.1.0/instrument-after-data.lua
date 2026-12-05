@@ -85,6 +85,12 @@ for _, section in ipairs({'agricultural-tower', 'assembling-machine', 'beacon', 
 	end
 end
 
+for _, section in ipairs({'inserter', 'pump', 'splitter', 'transport-belt', 'underground-belt'}) do
+	for name, obj in pairs(data.raw[section] or {}) do
+		output['entities'][name] = obj
+	end
+end
+
 
 ExportLine('<<<START-EXPORT-P1>>>', 0)
 ExportLine('{', 0)

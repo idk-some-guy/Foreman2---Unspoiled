@@ -29,6 +29,22 @@ namespace ForemanTest.support {
             return tower;
         }
 
+        public static IBelt Belt(string name, double itemsPerSecond) => new BeltPrototype(new DataCache(false), name, name, itemsPerSecond);
+
+        public static IInserter Inserter(string name, double rotation, double extension = 0.1, int stackBonus = 0, bool bulk = false, bool usesStackBonus = true, int maxBeltStack = 1, double pickup = 1, double drop = 1.2) =>
+            new InserterPrototype(new DataCache(false), name, name) {
+                RotationSpeed = rotation,
+                ExtensionSpeed = extension,
+                StackSizeBonus = stackBonus,
+                Bulk = bulk,
+                UsesStackSizeBonus = usesStackBonus,
+                MaxBeltStackSize = maxBeltStack,
+                PickupDistance = pickup,
+                DropDistance = drop,
+            };
+
+        public static IPump Pump(string name, double unitsPerSecond) => new PumpPrototype(new DataCache(false), name, name, unitsPerSecond);
+
         public static ModulePrototype CreateTestModule(DataCache cache, ModuleEffects effects) => CreateTestModule(cache, "§§test:module", "Test Module", effects);
 
         public static ModulePrototype CreateTestModule(DataCache cache, string name, string friendlyName, ModuleEffects effects) {

@@ -114,7 +114,7 @@ namespace ForemanTest.Storage {
             Assert.AreEqual(99, row.IconsSize);
             Assert.AreEqual(1.0, row.UiScale);
             Assert.IsFalse(row.InspectorPinned);
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
 
         [TestMethod]
@@ -124,7 +124,7 @@ namespace ForemanTest.Storage {
             using (ForemanDbContext.Open(dbPath)) { }
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
-            Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
             Assert.AreEqual("pre-migration-preset", reopened.Settings.Single().CurrentPresetName);
         }
 
@@ -146,7 +146,7 @@ namespace ForemanTest.Storage {
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(99, row.IconsSize);
             Assert.AreEqual(1.0, row.UiScale);
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
 
         private sealed class SettingsRowV2 {
@@ -240,7 +240,7 @@ namespace ForemanTest.Storage {
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(1.25, row.UiScale);
             Assert.IsFalse(row.InspectorPinned);
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
 
         [TestMethod]
@@ -250,7 +250,7 @@ namespace ForemanTest.Storage {
             using (ForemanDbContext.Open(dbPath)) { }
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
-            Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
             Assert.AreEqual("pre-migration-preset", reopened.Settings.Single().CurrentPresetName);
         }
 
@@ -271,7 +271,7 @@ namespace ForemanTest.Storage {
             SettingsRow row = context.Settings.Single();
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(1.25, row.UiScale);
-            Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
 
         private string BuildV3Fixture() {
@@ -301,7 +301,7 @@ namespace ForemanTest.Storage {
             string dbPath = BuildV3Fixture();
 
             using (ForemanDbContext context = ForemanDbContext.Open(dbPath)) {
-                Assert.AreEqual(7, context.SchemaVersions.Single().Version);
+                Assert.AreEqual(8, context.SchemaVersions.Single().Version);
                 string[] columns = SettingsColumns(context);
                 CollectionAssert.DoesNotContain(columns, "ShowRecipeToolTip");
                 CollectionAssert.DoesNotContain(columns, "RecipeNameOnlyFilter");
@@ -333,7 +333,7 @@ namespace ForemanTest.Storage {
             }
 
             using (ForemanDbContext reopened = ForemanDbContext.Open(dbPath)) {
-                Assert.AreEqual(7, reopened.SchemaVersions.Single().Version);
+                Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
                 SettingsRow row = reopened.Settings.Single();
                 Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
                 Assert.IsTrue(row.InspectorPinned);
@@ -344,6 +344,53 @@ namespace ForemanTest.Storage {
                 Assert.IsNull(row.SettingsEnabledObjectsWidth);
                 Assert.AreEqual(1, row.DefaultLinkRouting);
             }
+        }
+
+        [TestMethod]
+        public void Open_V7Db_AddsShowLogisticsColumn_ReadsTrue() {
+            string dbPath = StoragePaths.DbPath(tempRoot);
+            using (ForemanDbContext fresh = ForemanDbContext.Open(dbPath)) {
+                fresh.Settings.Add(new SettingsRow { Id = 1, CurrentPresetName = "pre-migration-preset" });
+                fresh.SaveChanges();
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN ShowLogistics");
+                fresh.Database.ExecuteSqlRaw("UPDATE SchemaVersions SET Version = 7");
+            }
+
+            using ForemanDbContext context = ForemanDbContext.Open(dbPath);
+
+            CollectionAssert.Contains(SettingsColumns(context), "ShowLogistics");
+            SettingsRow row = context.Settings.Single();
+            Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
+            Assert.IsTrue(row.ShowLogistics);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+        }
+
+        [TestMethod]
+        public void Open_V7Db_AddsEveryLogisticsColumn_ReadsDefaults() {
+            string dbPath = StoragePaths.DbPath(tempRoot);
+            using (ForemanDbContext fresh = ForemanDbContext.Open(dbPath)) {
+                fresh.Settings.Add(new SettingsRow { Id = 1, CurrentPresetName = "pre-migration-preset" });
+                fresh.SaveChanges();
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN ShowLogistics");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultBelt");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultInserter");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultPump");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN DefaultFluidTransport");
+                fresh.Database.ExecuteSqlRaw("UPDATE SchemaVersions SET Version = 7");
+            }
+
+            using ForemanDbContext context = ForemanDbContext.Open(dbPath);
+
+            string[] columns = SettingsColumns(context);
+            foreach (string column in new[] { "ShowLogistics", "DefaultBelt", "DefaultInserter", "DefaultPump", "DefaultFluidTransport" })
+                CollectionAssert.Contains(columns, column);
+            SettingsRow row = context.Settings.Single();
+            Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
+            Assert.IsNull(row.DefaultBelt);
+            Assert.IsNull(row.DefaultInserter);
+            Assert.IsNull(row.DefaultPump);
+            Assert.AreEqual(1, row.DefaultFluidTransport);
+            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
         }
     }
 }

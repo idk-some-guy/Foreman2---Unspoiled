@@ -39,6 +39,15 @@ namespace ForemanTest.support {
         public static void RegisterModule(DataCache cache, ModulePrototype module) =>
             GetDictionary<string, IModule>(cache, "Modules")[module.Name] = module;
 
+        public static void RegisterBelt(DataCache cache, IBelt belt) =>
+            GetDictionary<string, IBelt>(cache, "Belts")[belt.Name] = belt;
+
+        public static void RegisterInserter(DataCache cache, IInserter inserter) =>
+            GetDictionary<string, IInserter>(cache, "Inserters")[inserter.Name] = inserter;
+
+        public static void RegisterPump(DataCache cache, IPump pump) =>
+            GetDictionary<string, IPump>(cache, "Pumps")[pump.Name] = pump;
+
         public static void RegisterQuality(DataCache cache, IQuality quality) {
             GetDictionary<string, IQuality>(cache, "Qualities")[quality.Name] = quality;
             object store = GetDataCacheStore(cache);

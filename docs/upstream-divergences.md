@@ -236,3 +236,6 @@ Running list of deliberate departures from `upstream/Foreman`, one line per dive
 - The save reader mods export a `research` object and per-technology `level`/`min_level`/`max_level`, and carry a hidden `foreman-savereader-test-research` startup setting (off by default) the fixture rig uses; upstream's reader exports only mods, technologies and recipes.
 - `RecipeNode.GetProductivityBonus` adds synced recipe research inside the recipe's productivity limit and mining research on miners; upstream has only the per-node extra.
 - Graph documents carry an optional `Research` block; upstream ignores it.
+- The exporter mods write a `logistics` array (belts, inserters, pumps, wagons, robots) and export format 2; upstream's exporter has neither.
+- `ProductionSolver` adds soft link caps with overrun variables and a hard rate ceiling for inserter-limited fixed-building nodes; `RecipeNode.FactoryRate` includes Fixed inserter caps; upstream has none.
+- Graph documents carry optional per-link transport fields, per-input inserter fields and four logistics defaults; upstream ignores them.

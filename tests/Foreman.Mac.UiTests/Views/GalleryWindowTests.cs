@@ -130,7 +130,7 @@ namespace Foreman.Mac.UiTests.Views {
                  "Color well — rest, focused, open, 40 % alpha, none, disabled",
                  "Color well & Color popover — Fill, None available", "Color well & Color popover (150%)",
                  "State panel — empty (inspector & new graph)", "State panel — no results",
-                 "State panel — loading (determinate & compact)", "State panel — error", "State panel (150%)",
+                 "State panel — loading (determinate & compact)", "State panel — error", "State panel (150%)", "Notice block — warning and error",
                  "Chooser grid — no results (State panel)", "Sheet frame — error (State panel)",
                  "Form group — load failure (State panel)", "Inspector group — body delegation (State panel)",
                  "Zoom stepper — at rest, hovered, solving, solve failed", "Zoom stepper — solve-error popover",

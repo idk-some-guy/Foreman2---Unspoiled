@@ -1,4 +1,5 @@
 using Avalonia.Input;
+using System;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Models;
 using System.Collections.Generic;
@@ -58,6 +59,33 @@ namespace Foreman.Mac.Canvas {
                 InvalidateVisual();
         }
 
+        internal event EventHandler<LinkElement>? LinkInspectorRequested;
+        internal event EventHandler<LinkElement>? LinkInspectorFocusRequested;
+
+        internal void ShowLink(Foreman.Graph.LinkId id) {
+            if (!Viewer.LinkElementDictionary.TryGetValue(id, out LinkElement? link))
+                return;
+            Viewer.SelectLink(link, additive: false);
+            PanIntoView(link.CalculatedBounds, FindPanMargin);
+            linkToRestore = link;
+            linkOwnerToRestore = null;
+            RequestRedraw();
+        }
+
+        internal void InvokeLink(LinkElement link) {
+            if (!Viewer.SelectedLinks.Contains(link))
+                Viewer.SelectLink(link, additive: false);
+            linkToRestore = link;
+            linkOwnerToRestore = linkOwner;
+            LinkInspectorFocusRequested?.Invoke(this, link);
+        }
+
+        private void RequestLinkInspector(LinkElement link) {
+            if (!Viewer.SelectedLinks.Contains(link))
+                Viewer.SelectLink(link, additive: false);
+            LinkInspectorRequested?.Invoke(this, link);
+        }
+
         internal List<MenuEntry> BuildLinkMenu(LinkElement link, Point graphPoint) {
             IReadOnlyCollection<LinkElement> targets = Viewer.SelectedLinks.Contains(link) ? Viewer.SelectedLinks : new[] { link };
             bool anyWaypoints = targets.Any(l => l.ViewModel.Waypoints.Count > 0);
@@ -69,6 +97,8 @@ namespace Foreman.Mac.Canvas {
                 MenuEntry.Item("Clear Waypoints", Viewer.ClearSelectedWaypoints, anyWaypoints),
                 MenuEntry.Divider,
                 MenuEntry.Item("Delete Link", Viewer.DeleteSelectedLinks),
+                MenuEntry.Divider,
+                MenuEntry.Item("Show Inspector", () => RequestLinkInspector(link)),
             ];
         }
     }

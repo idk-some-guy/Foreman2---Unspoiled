@@ -4,6 +4,7 @@ namespace Foreman.Mac.Kit.Composites {
     public sealed class PickSlot {
         public IImage? Icon { get; set; }
         public string? Name { get; set; }
+        public string? SpokenName { get; set; }
         public bool IsEmpty { get; set; }
         public bool IsMissing { get; set; }
         public bool IsEnabled { get; set; } = true;

@@ -128,6 +128,9 @@ namespace Foreman.DataCaching.Loading {
             store.Assemblers.Clear();
             store.Modules.Clear();
             store.Beacons.Clear();
+            store.Belts.Clear();
+            store.Inserters.Clear();
+            store.Pumps.Clear();
             store.SciencePacks.Clear();
             store.SciencePackPrerequisites.Clear();
 

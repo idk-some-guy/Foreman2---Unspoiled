@@ -54,7 +54,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.StartsWith("Copper cable, recipe, ", children[0].GetName());
             Assert.EndsWith(", overproducing", children[0].GetName());
             Assert.Equal("Copper plate, source, 90 per second, fixed", children[1].GetName());
-            Assert.StartsWith("Copper plate link, Copper plate to Copper plate, 90 per second", children[3].GetName());
+            Assert.StartsWith("Copper plate link from Copper plate to Copper plate, 90 per second", children[3].GetName());
 
             ISelectionItemProvider selection = children[0].GetProvider<ISelectionItemProvider>()!;
             Assert.False(selection.IsSelected);
@@ -210,7 +210,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             fx.Viewer.Session.Editor.CreateLink(source.ViewModel.Id, sink.ViewModel.Id, new ItemQualityPair(fx.Cache.Items["iron-plate"], fx.Cache.DefaultQuality!));
             AutomationPeer link = ControlAutomationPeer.CreatePeerForElement(fx.Control).GetChildren()[2];
 
-            Assert.Equal("Iron plate link, Iron plate to Iron plate, 0 per second, Rounded", link.GetName());
+            Assert.Equal("Iron plate link from Iron plate to Iron plate, 0 per second, Rounded", link.GetName());
             Assert.Equal("Actions: Delete, Rounded, Orthogonal, Clear Waypoints", link.GetHelpText());
             ISelectionItemProvider selection = link.GetProvider<ISelectionItemProvider>()!;
             selection.Select();
@@ -263,6 +263,24 @@ namespace Foreman.Mac.UiTests.Canvas {
 
             Assert.Contains("warning, Selected recipe can only be crafted at Normal quality", node.AutomationName);
             Assert.DoesNotContain(">", node.AutomationName);
+        }
+
+        [AvaloniaFact]
+        public void InputTab_WithAnInserter_StillAnnouncesShortOfSupply() {
+            using LogisticsRig rig = LogisticsRig.CreateWithInserters();
+            RecipeNodeElement node = rig.Recipe("pipe", "assembling-machine-3", new Point(0, 0));
+            ItemQualityPair plate = rig.Pair("iron-plate");
+            rig.Viewer.Session.Editor.SetInputInserter(node.ViewModel.Id, plate, InserterNodes.FastInserter);
+            RecipeNodeController controller = InserterNodes.Controller(rig.Viewer.Session.Editor, node.ViewModel.Id);
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(8);
+            rig.Solve(node, 4);
+            rig.Paint().Dispose();
+
+            ItemTabElement tab = node.ItemTabs.Single(t => t.LinkType == LinkType.Input && t.Item == plate);
+            Assert.True(node.FlowUndersupplied);
+            Assert.False(rig.RecipeDomain(node).IsInserterShort);
+            Assert.Equal("Iron plate, 10/s in, 1 per machine, 4 in total, Fast inserter, short of supply", tab.AutomationName);
         }
     }
 }

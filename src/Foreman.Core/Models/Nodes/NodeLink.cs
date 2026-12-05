@@ -1,4 +1,9 @@
-﻿namespace Foreman.Models.Nodes {
+﻿using Foreman.DataCaching.DataTypes;
+using Foreman.Models.Logistics;
+using System;
+using System.Linq;
+
+namespace Foreman.Models.Nodes {
     public class NodeLink {
         private readonly NodeLinkController controller;
         public NodeLinkController Controller { get { return controller; } }
@@ -9,6 +14,24 @@
         public bool IsValid { get; private set; }
         public LinkRouting Routing { get; internal set; }
         public System.Collections.Generic.IReadOnlyList<System.Drawing.Point> Waypoints { get; internal set; } = [];
+
+        public TransportKind? Transport { get; internal set; }
+        public IBelt? Belt { get; internal set; }
+        public IPump? Pump { get; internal set; }
+        public bool OwnBelt { get; internal set; }
+        public bool Stacked { get; internal set; }
+        public int? FixedLanes { get; internal set; }
+        public int? FixedPumps { get; internal set; }
+        public double OverrunPerSec { get; internal set; }
+
+        public TransportKind EffectiveTransport => Transport ?? (Item.Item is IFluid ? MyGraph.DefaultFluidTransport : TransportKind.Belt);
+        public IBelt? EffectiveBelt => Belt ?? MyGraph.DefaultBelt;
+        public IPump? EffectivePump => Pump ?? MyGraph.DefaultPump;
+        internal bool HasFixed => EffectiveTransport switch {
+            TransportKind.Belt => FixedLanes is not null,
+            TransportKind.Pumped => FixedPumps is not null,
+            _ => false
+        };
 
         public ProductionGraph MyGraph { get; }
         public BaseNode SupplierNode { get; }
@@ -48,6 +71,39 @@
             MyLink.Waypoints = [.. waypoints];
             MyLink.MyGraph.NotifyNodeMutated();
         }
+
+        public void SetTransport(TransportKind? transport) {
+            if (transport is TransportKind kind && !TransportKinds.AllowedFor(MyLink.Item).Contains(kind))
+                throw new ArgumentException($"{kind} transport is not allowed for {MyLink.Item.Item?.Name}.", nameof(transport));
+            Change(MyLink.Transport == transport, () => MyLink.Transport = transport);
+        }
+
+        public void SetBelt(IBelt? belt) => Change(MyLink.Belt == belt, () => MyLink.Belt = belt);
+        public void SetPump(IPump? pump) => Change(MyLink.Pump == pump, () => MyLink.Pump = pump);
+        public void SetOwnBelt(bool ownBelt) => Change(MyLink.OwnBelt == ownBelt, () => MyLink.OwnBelt = ownBelt);
+        public void SetStacked(bool stacked) => Change(MyLink.Stacked == stacked, () => MyLink.Stacked = stacked);
+
+        public void SetFixedLanes(int? lanes) {
+            int? value = lanes is int n ? Math.Clamp(n, 1, 999) : null;
+            Change(MyLink.FixedLanes == value, () => MyLink.FixedLanes = value);
+        }
+
+        public void SetFixedPumps(int? pumps) {
+            int? value = pumps is int n ? Math.Clamp(n, 1, 99) : null;
+            Change(MyLink.FixedPumps == value, () => MyLink.FixedPumps = value);
+        }
+
+        private void Change(bool unchanged, Action apply) {
+            if (unchanged)
+                return;
+            bool fixedBefore = MyLink.HasFixed;
+            apply();
+            MyLink.MyGraph.NotifyLogisticsChanged(fixedBefore || MyLink.HasFixed || ConsumerHasFixedInserters(), MyLink.SupplierNode, MyLink.ConsumerNode);
+        }
+
+        private bool ConsumerHasFixedInserters() =>
+            MyLink.ConsumerNode is RecipeNode consumer && consumer.GetInputLogistics(MyLink.Item).FixedInserters is not null;
+
         public override string ToString() { return "C: " + MyLink.ToString(); }
     }
 }

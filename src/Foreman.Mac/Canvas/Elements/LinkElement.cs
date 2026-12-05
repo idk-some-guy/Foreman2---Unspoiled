@@ -1,6 +1,9 @@
 using Foreman.Graph;
 using Foreman.Mac.Canvas.KitSkia;
+using Foreman.Mac.Views.Logistics;
 using Foreman.Models;
+using Foreman.Models.Logistics;
+using Foreman.Models.Nodes;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -28,8 +31,13 @@ namespace Foreman.Mac.Canvas.Elements {
 
         private WaypointElement[] waypointElements = [];
 
+        internal LinkPill Pill { get; }
+        internal NodeLink? DomainLink => Context.DomainLinkLookup?.Invoke(ViewModel.Id);
+        internal LinkCount? Count => DomainLink is { } domain ? Context.LogisticsLookup?.Invoke().For(domain) : null;
+
         public LinkElement(NodeElementContext context, INodeLinkViewModel viewModel, BaseNodeElement supplierElement, BaseNodeElement consumerElement) : base(context) {
             ViewModel = viewModel;
+            Pill = new LinkPill(this, context);
             SupplierElement = supplierElement;
             ConsumerElement = consumerElement;
 
@@ -61,6 +69,17 @@ namespace Foreman.Mac.Canvas.Elements {
         protected override bool IsHaloShown => IsHovered && !Context.IsExporting;
         protected override bool IsCasingShown => (IsSelected || IsFocused) && !Context.IsExporting;
         protected override bool IsUndersupplied => ConsumerElement?.FlowUndersupplied == true;
+        protected override bool IsOverConstrained => Count is { } count && LogisticsText.IsOver(count);
+
+        public override bool IsPartnerHaloShown =>
+            !Context.IsExporting && Context.IsLogisticsLayerShown
+            && Context.PartnerLookup?.Invoke(this) is { } partner && (partner.IsHovered || partner.IsSelected || partner.IsFocused);
+
+        public override List<TooltipInfo> GetToolTips(Point graphPoint) {
+            if (Count is not { NeverSolved: false } count)
+                return [];
+            return [new TooltipInfo(Context.Viewport.GraphToScreen(graphPoint), Direction.Up, LogisticsText.Tooltip(count, Context.RateUnit))];
+        }
 
         protected override Tuple<Point, Point> GetCurveEndpoints() {
             return new Tuple<Point, Point>(
@@ -113,6 +132,8 @@ namespace Foreman.Mac.Canvas.Elements {
         public bool HitTest(PointF graphPoint) {
             UpdateCurve();
             float half = HitBand / 2f;
+            if (Pill.HitBounds.Contains(graphPoint.X, graphPoint.Y))
+                return true;
             Rectangle bounds = CalculatedBounds;
             if (graphPoint.X < bounds.Left - half || graphPoint.X > bounds.Right + half || graphPoint.Y < bounds.Top - half || graphPoint.Y > bounds.Bottom + half)
                 return false;
@@ -144,7 +165,9 @@ namespace Foreman.Mac.Canvas.Elements {
         public string AutomationName {
             get {
                 string unit = NodeCardPainter.UnitWord(Context.RateUnit);
-                string name = $"{Item.FriendlyName} link, {SupplierElement!.NodeName} to {ConsumerElement!.NodeName}, {NodeCardPainter.Number(ViewModel.Throughput)} per {unit}, {ViewModel.Routing}";
+                string supplier = SupplierElement!.NodeName, consumer = ConsumerElement!.NodeName;
+                string head = Count is { } count ? LogisticsText.SpokenLink(count, supplier, consumer) : $"{Item.FriendlyName} link from {supplier} to {consumer}";
+                string name = $"{head}, {NodeCardPainter.Number(ViewModel.Throughput)} per {unit}, {ViewModel.Routing}";
                 int waypoints = ViewModel.Waypoints.Count;
                 if (waypoints > 0)
                     name += waypoints == 1 ? ", 1 waypoint" : $", {waypoints} waypoints";

@@ -13,7 +13,7 @@
       <composites:SplitDivider Grid.Column="0" Name="WidthDivider" Theme="{StaticResource Kit.SplitDivider}"
                                 Anchor="Trailing" Value="{Binding Width, Mode=TwoWay}" />
       <Grid Grid.Column="1" RowDefinitions="Auto,*">
-        <insp:IdentityRow Grid.Row="0" Name="IdentityRow" Padding="12,11" IsVisible="{Binding HasNode}"
+        <insp:IdentityRow Grid.Row="0" Name="IdentityRow" Padding="12,11" IsVisible="{Binding HasSegment}"
                 BorderBrush="{DynamicResource Foreman.Color.Border}" BorderThickness="0,0,0,1">
           <Grid ColumnDefinitions="Auto,10,*">
             <Border Grid.Column="0" Width="32" Height="32" CornerRadius="7"
@@ -36,12 +36,15 @@
         </insp:IdentityRow>
 
         <ScrollViewer Grid.Row="1" Name="InspectorScroller">
-          <ContentControl Name="SegmentHost" IsVisible="{Binding HasNode}" />
+          <ContentControl Name="SegmentHost" IsVisible="{Binding HasSegment}" />
         </ScrollViewer>
         <composites:StatePanel Grid.Row="1" Name="EmptyState" Theme="{StaticResource Kit.StatePanel}"
                                 Shape="Empty" Headline="No node selected"
                                 Sentence="Select a node on the canvas to edit its recipe, building and modules."
-                                IsVisible="{Binding !HasNode}" />
+                                IsVisible="{Binding ShowsEmpty}" />
+        <TextBlock Grid.Row="1" Name="SeveralLinksState" Theme="{StaticResource Kit.Text}" Classes="headline"
+                   Text="{Binding SeveralLinksText}" IsVisible="{Binding ShowsSeveralLinks}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" />
       </Grid>
     </Grid>
   </Border>

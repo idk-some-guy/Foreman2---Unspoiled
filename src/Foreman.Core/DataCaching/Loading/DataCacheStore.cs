@@ -16,6 +16,9 @@ namespace Foreman.DataCaching.Loading {
         public Dictionary<string, IAssembler> Assemblers { get; } = [];
         public Dictionary<string, IModule> Modules { get; } = [];
         public Dictionary<string, IBeacon> Beacons { get; } = [];
+        public Dictionary<string, IBelt> Belts { get; } = [];
+        public Dictionary<string, IInserter> Inserters { get; } = [];
+        public Dictionary<string, IPump> Pumps { get; } = [];
         public List<IItem> SciencePacks { get; } = [];
         public Dictionary<IItem, ICollection<IItem>> SciencePackPrerequisites { get; } = [];
 

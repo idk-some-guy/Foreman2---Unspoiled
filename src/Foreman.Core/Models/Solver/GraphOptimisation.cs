@@ -2,6 +2,7 @@
 
 using Foreman.DataCaching;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using Foreman.Models.Solver;
 using System;
@@ -79,8 +80,10 @@ namespace Foreman {
             foreach (BaseNode node in nodes) {
                 node.SolveState = NodeSolveState.Current;
                 node.SetSolvedRate(solution.ActualRate(node));
-                foreach (NodeLink link in node.OutputLinks)
+                foreach (NodeLink link in node.OutputLinks) {
                     link.ThroughputPerSec = solution.Throughput(link);
+                    link.OverrunPerSec = solution.Overrun(link);
+                }
             }
             return null;
         }
@@ -124,6 +127,13 @@ namespace Foreman {
                 ItemQualityPair item = itemOutputs.Key;
                 solver.AddOutputRatio(this, item, itemOutputs, outputRateFor(item));
             }
+
+            foreach (NodeLink link in OutputLinks)
+                if (LogisticsMath.LinkBound(link, MyGraph.Research) is double bound)
+                    solver.AddLinkCap(link, bound);
+
+            if (this is RecipeNode { RateType: RateType.Manual, HasInserterCap: true } limitedNode)
+                solver.AddRateCeiling(this, DesiredSetValue / limitedNode.FactoryRate());
 
             //add in a forced 0 for passthrough nodes that have no inputs or no outputs (prevents such nodes from acting as 'free' inputs or outputs)
             if (this is PassthroughNode pNode && (InputLinks.Count == 0 || OutputLinks.Count == 0))

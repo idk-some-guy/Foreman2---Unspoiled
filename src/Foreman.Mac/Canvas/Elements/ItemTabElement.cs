@@ -1,10 +1,13 @@
 using Foreman;
 using Foreman.DataCaching;
+using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.KitSkia;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
+using Foreman.Mac.Views.Logistics;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -33,6 +36,10 @@ namespace Foreman.Mac.Canvas.Elements {
         private NodeText rateText;
         private bool showsRate = true;
         private double rateValue;
+        private InputInserterCount? inserterCount;
+        private bool showsInserter;
+        private NodeText inserterText;
+        private SKRect dividerRect, capsuleRect, inserterIconRect;
 
         public ItemTabElement(ItemQualityPair item, LinkType type, NodeElementContext context, BaseNodeElement node) : base(node) {
             this.context = context;
@@ -48,12 +55,24 @@ namespace Foreman.Mac.Canvas.Elements {
         internal NodeText RateText => rateText;
         internal bool DrawsRate => showsRate;
         internal LabelState RateLabel => rate.State(context);
+        internal bool ShowsInserterSegment => showsInserter;
+        internal string InserterCountText => showsInserter ? inserterText.Text : "";
+        internal bool IsInserterFixed => showsInserter && inserterCount?.Fixed is not null;
+        internal bool IsInserterError => showsInserter && inserterCount is { IsShort: true };
+        internal NodeText InserterText => inserterText;
+        internal SKRect InserterDivider => showsInserter && !IsInserterFixed ? ToGraph(dividerRect) : SKRect.Empty;
+        internal SKRect InserterCapsule => IsInserterFixed ? ToGraph(capsuleRect) : SKRect.Empty;
+        internal SKRect InserterIconRect => showsInserter ? ToGraph(inserterIconRect) : SKRect.Empty;
 
         public string AutomationName {
             get {
                 string lead = $"{Item.FriendlyName ?? ""}, {(LinkType == LinkType.Output ? "output" : "input")}";
                 if (node.SolveState == NodeSolveState.NeverSolved)
                     return lead + ", not yet solved";
+                if (inserterCount is { Inserter: not null } count) {
+                    string spoken = $"{Item.FriendlyName ?? ""}, {NodeCardPainter.Rate(rateValue, context.RateUnit)} in, {PerMachineText(count)}, {count.Inserter.FriendlyName}";
+                    return spoken + (count.Fixed is not null ? ", fixed" : "") + (count.IsShort ? ", short" : stroke == TabStroke.Short ? ", short of supply" : "");
+                }
                 string text = $"{lead}, {NodeCardPainter.Number(rateValue)} per {NodeCardPainter.UnitWord(context.RateUnit)}";
                 return stroke switch {
                     TabStroke.Overproduced => text + ", overproducing",
@@ -63,10 +82,13 @@ namespace Foreman.Mac.Canvas.Elements {
             }
         }
 
+        private static string PerMachineText(InputInserterCount count) =>
+            $"{count.PerMachine.ToString(DisplayCulture.Format)} per machine, {count.Total.ToString(DisplayCulture.Format)} in total";
+
         public void UpdateValues(double recipeRate, double outputRate, bool isOverproduced, bool isShort) {
             rateValue = recipeRate;
             stroke = isOverproduced ? TabStroke.Overproduced : isShort ? TabStroke.Short : TabStroke.Regular;
-            rate.Set(node.SolveState == NodeSolveState.NeverSolved ? "—" : NodeCardPainter.Rate(recipeRate, context.RateUnit), context);
+            rate.Set(node.SolveState == NodeSolveState.NeverSolved ? LogisticsText.Unsolved : NodeCardPainter.Rate(recipeRate, context.RateUnit), context);
             Layout();
         }
 
@@ -76,13 +98,71 @@ namespace Foreman.Mac.Canvas.Elements {
             showsRate = context.IsTextLegible(tokens.CanvasFontSize);
             float textWidth = NodeCardPainter.Measure(rate.Text, tokens.CanvasFontSize, weight);
             float textInset = tokens.NodeGapTight + tokens.NodeTabIcon + tokens.Space1;
-            Width = (int)Math.Ceiling(Math.Max(tokens.NodeTabMinWidth, textInset + textWidth + tokens.Space15));
+            (inserterCount, showsInserter) = InserterNow();
+            string countText = showsInserter ? CountText() : "";
+            float countWidth = showsInserter ? NodeCardPainter.Measure(countText, tokens.CanvasFontSize, weight) : 0;
+            bool isFixed = inserterCount?.Fixed is not null;
+            float capsule = tokens.Space05 + tokens.GlyphMicro + tokens.NodeGapTight + countWidth + tokens.Space1;
+            float segment = !showsInserter ? 0
+                : tokens.Space05 + (isFixed ? capsule : 1 + tokens.Space15 + tokens.GlyphMicro + tokens.NodeGapTight + countWidth);
+            Width = (int)Math.Ceiling(Math.Max(tokens.NodeTabMinWidth, textInset + textWidth + segment + tokens.Space15));
             Height = (int)Math.Round(tokens.NodeTabHeight);
             float textLeft = (-Width / 2f) + textInset;
             var rect = new SKRect(textLeft, -Height / 2f, textLeft + textWidth, Height / 2f);
-            rateText = node.SolveState == NodeSolveState.Stale
+            bool stale = node.SolveState == NodeSolveState.Stale;
+            rateText = stale
                 ? new NodeText(NodeTextRole.TabRate, rate.Text, rect, tokens.CanvasFontSize, weight, tokens.TextSecondary, Italic: true)
                 : new NodeText(NodeTextRole.TabRate, rate.Text, rect, tokens.CanvasFontSize, weight, stroke == TabStroke.Short ? tokens.Error : tokens.Text);
+            if (!showsInserter)
+                return;
+            float start = textLeft + textWidth + tokens.Space05, half = InserterHeight / 2;
+            float iconLeft;
+            if (isFixed) {
+                capsuleRect = new SKRect(start, -half, start + capsule, half);
+                dividerRect = SKRect.Empty;
+                iconLeft = start + tokens.Space05;
+            } else {
+                dividerRect = new SKRect(start, -half, start + 1, half);
+                capsuleRect = SKRect.Empty;
+                iconLeft = start + 1 + tokens.Space15;
+            }
+            inserterIconRect = new SKRect(iconLeft, -tokens.GlyphMicro / 2, iconLeft + tokens.GlyphMicro, tokens.GlyphMicro / 2);
+            float countLeft = iconLeft + tokens.GlyphMicro + tokens.NodeGapTight;
+            var countRect = new SKRect(countLeft, -Height / 2f, countLeft + countWidth, Height / 2f);
+            SKColor color = InserterColor(tokens);
+            inserterText = new NodeText(NodeTextRole.TabRate, countText, countRect, tokens.CanvasFontSize, weight, color, Italic: stale);
+        }
+
+        private const float InserterHeight = 14, MinInserterZoom = 0.5f;
+
+        private (InputInserterCount? Count, bool Shown) InserterNow() {
+            if (LinkType != LinkType.Input || node is not RecipeNodeElement recipe || Item.Item is IFluid)
+                return (null, false);
+            InputInserterCount? count = recipe.InserterCountFor(Item);
+            float zoom = context.ExportViewScale ?? context.Viewport.ViewScale;
+            bool shown = count?.Inserter is not null && context.IsTextLegible(TokenBridge.Current.CanvasFontSize) && context.IsLogisticsLayerShown
+                && context.LevelOfDetail != LevelOfDetail.Low && zoom >= MinInserterZoom;
+            return (count, shown);
+        }
+
+        internal int InserterSignature() {
+            (InputInserterCount? count, bool shown) = InserterNow();
+            return count is null ? 0 : HashCode.Combine(shown, count.Inserter?.Name, count.PerMachine, count.Fixed, count.IsShort, count.Stale, context.IsLogisticsLayerShown);
+        }
+
+        private string CountText() =>
+            node.SolveState == NodeSolveState.NeverSolved ? LogisticsText.Unsolved : inserterCount!.PerMachine.ToString(DisplayCulture.Format);
+
+        private SKColor InserterColor(CanvasTokens tokens) =>
+            IsInserterError ? tokens.Error
+            : IsInserterFixed ? tokens.AccentText
+            : node.SolveState == NodeSolveState.Stale ? tokens.TextSecondary
+            : tokens.Text;
+
+        private SKRect ToGraph(SKRect local) {
+            Point centre = LocalToGraph(new Point(0, 0));
+            local.Offset(centre.X, centre.Y);
+            return local;
         }
 
         public TabGeometry TabGeometry() {
@@ -123,6 +203,21 @@ namespace Foreman.Mac.Canvas.Elements {
                 return;
             Point centre = LocalToGraph(new Point(0, 0));
             NodeCardPainter.DrawLabel(canvas, rateText, centre.X, centre.Y, rate.State(context));
+            if (showsInserter)
+                PaintInserter(canvas, tokens, centre);
+        }
+
+        private void PaintInserter(SKCanvas canvas, CanvasTokens tokens, Point centre) {
+            if (IsInserterFixed)
+                NodeCardPainter.DrawChip(canvas, ToGraph(capsuleRect), tokens);
+            else
+                NodeCardPainter.DrawRoundedBox(canvas, ToGraph(dividerRect), 0, tokens.Border, 0, tokens.Border);
+            SKRect icon = ToGraph(inserterIconRect);
+            if (inserterCount?.Inserter?.Icon is { } bitmap && !ReferenceEquals(bitmap, DataCache.UnknownIcon))
+                NodeCardPainter.DrawIcon(canvas, bitmap, icon);
+            else
+                NodeCardPainter.DrawGlyph(canvas, "Kit.Glyph.Inserter", icon, inserterText.Color, 1.5f);
+            NodeCardPainter.DrawText(canvas, inserterText, centre.X, centre.Y);
         }
 
         public override List<TooltipInfo> GetToolTips(Point graphPoint) {
@@ -132,7 +227,7 @@ namespace Foreman.Mac.Canvas.Elements {
             //RecipeNodeViewModel ingredient/product naming and LinkChecker temperature-range resolution are
             //deferred (RecipeNodeElement and its session-backed link resolution aren't ported yet); both fall
             //back to the plain item name until those land.
-            string tooltipText = Item.FriendlyName ?? "";
+            string tooltipText = InserterTooltip() ?? Item.FriendlyName ?? "";
 
             Direction direction = (LinkType == LinkType.Input && nodeViewModel.NodeDirection == NodeDirection.Up) || (LinkType == LinkType.Output && nodeViewModel.NodeDirection == NodeDirection.Down)
                 ? Direction.Up
@@ -142,6 +237,18 @@ namespace Foreman.Mac.Canvas.Elements {
                 new TooltipInfo(context.Viewport.GraphToScreen(GetConnectionPoint()), direction, tooltipText),
                 new TooltipInfo(new Avalonia.Point(10, 10), Direction.None, "Drag to create a new connection.\nRight click for options.")
             ];
+        }
+
+        private string? InserterTooltip() {
+            if (LinkType != LinkType.Input || node.SolveState == NodeSolveState.NeverSolved || !context.IsLogisticsLayerShown
+                || node is not RecipeNodeElement recipe || Item.Item is IFluid || recipe.InserterCountFor(Item) is not { Inserter: not null } count)
+                return null;
+            string text = $"{Item.FriendlyName ?? ""}: {NodeCardPainter.Rate(rateValue, context.RateUnit)} in\n{PerMachineText(count)} ({count.Inserter!.FriendlyName})";
+            if (count.Fixed is not null)
+                text += "\nFixed.";
+            if (count.IsLimited)
+                text += $"\nInserter-limited: the node needs {NodeCardPainter.Number(count.Buildings)} buildings instead of {NodeCardPainter.Number(count.BuildingsWithoutCap)}.";
+            return text;
         }
 
         //Ports ItemTabElement.MouseUp's right-click body (reference §4d): a single "Delete connections" item

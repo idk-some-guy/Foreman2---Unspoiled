@@ -227,12 +227,12 @@ namespace Foreman.Mac.UiTests.Views.Research {
         }
 
         [AvaloniaFact]
-        public void StoredGroups_ShowNotAppliedYet() {
+        public void StoredGroups_DropTheCaptionOnceApplied() {
             using var rig = new Rig();
             ResearchWindow window = rig.Open(Synced());
 
             Assert.Equal(["Production", "Labs", "Inserters and belts", "Robots", "Trains"], window.BonusesView.Groups.Select(g => g.Title));
-            Assert.Equal([null, "Not applied yet", "Not applied yet", "Not applied yet", "Not applied yet"], window.BonusesView.Groups.Select(g => g.Caption));
+            Assert.Equal([null, "Not applied yet", null, "Not applied yet", "Not applied yet"], window.BonusesView.Groups.Select(g => g.Caption));
             Assert.Equal(["Mining productivity", "Recipe productivity"], window.BonusesView.Groups[0].Labels);
             Assert.Equal(["Lab speed", "Lab productivity"], window.BonusesView.Groups[1].Labels);
             Assert.Equal(["Inserter capacity", "Bulk inserter capacity", "Belt stack size"], window.BonusesView.Groups[2].Labels);
@@ -255,6 +255,10 @@ namespace Foreman.Mac.UiTests.Views.Research {
 
             Assert.Equal("Lab speed", AutomationProperties.GetName(lab.Stepper));
             Assert.Equal("Not in this save. Not applied yet.", AutomationProperties.GetHelpText(lab.Stepper));
+
+            ResearchBonusRow inserters = window.BonusRow(ResearchField.InserterStackBonus);
+            Assert.Equal("Not in this save.", AutomationProperties.GetHelpText(inserters.Stepper));
+            Assert.Equal("Not in this save.", AutomationProperties.GetHelpText(window.BonusRow(ResearchField.BeltStackBonus).Stepper));
 
             Type(lab.Stepper, "20");
             Assert.Equal("20 percent", SpokenValue(lab.Stepper));

@@ -3,6 +3,7 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.Storage;
 using Foreman.Mac.Services;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
@@ -100,6 +101,11 @@ namespace Foreman.Mac.UiTests {
             ResearchHeight = 520,
             ResearchSegment = 1,
             ResearchTechnologyFilter = 2,
+            ShowLogistics = false,
+            DefaultBelt = "fast-transport-belt",
+            DefaultInserter = "bulk-inserter",
+            DefaultPump = "pump",
+            DefaultFluidTransport = TransportKind.Pumped,
         };
 
         [Fact]
@@ -128,6 +134,11 @@ namespace Foreman.Mac.UiTests {
             Assert.False(settings.PullConsumerNodes);
             Assert.Equal(1m, settings.PullConsumerNodesPower);
             Assert.Equal(1.0, settings.UiScale);
+            Assert.True(settings.ShowLogistics);
+            Assert.Null(settings.DefaultBelt);
+            Assert.Null(settings.DefaultInserter);
+            Assert.Null(settings.DefaultPump);
+            Assert.Equal(TransportKind.Pipeline, settings.DefaultFluidTransport);
             Assert.Equal(300, settings.InspectorWidth);
         }
 

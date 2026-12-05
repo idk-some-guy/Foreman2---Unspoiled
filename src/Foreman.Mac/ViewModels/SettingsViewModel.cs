@@ -4,6 +4,7 @@ using Foreman.Mac.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.Views;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -20,7 +21,7 @@ namespace Foreman.Mac.ViewModels {
             nameof(AssemblerObjects), nameof(MinerObjects), nameof(PowerObjects), nameof(BeaconObjects),
             nameof(ModuleObjects), nameof(RecipeObjects), nameof(QualityObjects),
             nameof(EnabledObjectsCategoryIndex), nameof(EnabledObjectsShowIndex), nameof(VisibleObjects), nameof(EnabledObjectsCategoryLabels),
-            nameof(ThemeIndex),
+            nameof(ThemeIndex), nameof(LogisticsDisabled), nameof(LogisticsWarning),
         ];
 
         public event Action<string>? SettingChanged;
@@ -100,6 +101,24 @@ namespace Foreman.Mac.ViewModels {
         private bool simplePassthroughNodesChecked;
 
         [ObservableProperty]
+        private string? defaultBelt;
+
+        [ObservableProperty]
+        private string? defaultInserter;
+
+        [ObservableProperty]
+        private string? defaultPump;
+
+        [ObservableProperty]
+        private int defaultFluidTransportIndex;
+
+        [ObservableProperty]
+        private bool logisticsDisabled;
+
+        [ObservableProperty]
+        private string? logisticsWarning;
+
+        [ObservableProperty]
         private bool showProductivityBonusOnAllChecked;
 
         [ObservableProperty]
@@ -150,6 +169,11 @@ namespace Foreman.Mac.ViewModels {
             NodeDirectionIndex = settings.DefaultNodeDirection == NodeDirection.Down ? 1 : 0;
             SmartNodeDirectionChecked = settings.SmartNodeDirection;
 
+            DefaultBelt = settings.DefaultBelt;
+            DefaultInserter = settings.DefaultInserter;
+            DefaultPump = settings.DefaultPump;
+            DefaultFluidTransportIndex = settings.DefaultFluidTransport == TransportKind.Pumped ? 1 : 0;
+
             ShowProductivityBonusOnAllChecked = settings.EnableExtraProductivityForNonMiners;
             ShowUnavailablesChecked = settings.ShowUnavailable;
             LoadBarrelingChecked = !settings.UseRecipeBWfilters;
@@ -186,6 +210,11 @@ namespace Foreman.Mac.ViewModels {
             settings.DefaultNodeDirection = NodeDirectionIndex == 1 ? NodeDirection.Down : NodeDirection.Up;
             settings.SmartNodeDirection = SmartNodeDirectionChecked;
 
+            settings.DefaultBelt = DefaultBelt;
+            settings.DefaultInserter = DefaultInserter;
+            settings.DefaultPump = DefaultPump;
+            settings.DefaultFluidTransport = DefaultFluidTransportIndex == 1 ? TransportKind.Pumped : TransportKind.Pipeline;
+
             settings.EnableExtraProductivityForNonMiners = ShowProductivityBonusOnAllChecked;
             settings.ShowUnavailable = ShowUnavailablesChecked;
             settings.UseRecipeBWfilters = !LoadBarrelingChecked;
@@ -201,8 +230,8 @@ namespace Foreman.Mac.ViewModels {
         //Per pane, in restore order; LoadBarrelingChecked goes last because changing it reloads the window.
         private static readonly Dictionary<SettingsPane, string[]> PaneProperties = new() {
             [SettingsPane.General] = [nameof(AssemblerSelectorStyleIndex), nameof(ModuleSelectorStyleIndex), nameof(NodeDirectionIndex),
-                nameof(SmartNodeDirectionChecked), nameof(SimplePassthroughNodesChecked), nameof(RoundAssemblerCountChecked),
-                nameof(QualityStepsValue)],
+                nameof(SmartNodeDirectionChecked), nameof(SimplePassthroughNodesChecked), nameof(DefaultBelt), nameof(DefaultInserter),
+                nameof(DefaultFluidTransportIndex), nameof(DefaultPump), nameof(RoundAssemblerCountChecked), nameof(QualityStepsValue)],
             [SettingsPane.Advanced] = [nameof(ShowProductivityBonusOnAllChecked), nameof(ShowUnavailablesChecked), nameof(LowPriorityPowerValue),
                 nameof(PullConsumerNodesChecked), nameof(PullConsumerNodesPowerValue), nameof(LoadBarrelingChecked)],
             [SettingsPane.Annotations] = [nameof(ErrorArrowsChecked), nameof(WarningArrowsChecked), nameof(DisconnectedArrowsChecked),

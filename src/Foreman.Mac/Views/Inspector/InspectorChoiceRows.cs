@@ -30,7 +30,7 @@ namespace Foreman.Mac.Views.Inspector {
 
         internal static void UpdateChoiceRow(Control owner, FormRow row, KitPickGrid grid, StackPanel valueLine, Image valueLineIcon, TextBlock valueLineText,
                 PopUp fallback, IReadOnlyList<PickGridItem> options, PickGridItem? current, string emptyWarning, bool includeNone,
-                string? statsSuffix = null, string? oneCandidateNote = null, string? noneName = null, bool orphanWithoutOptions = false) {
+                string? statsSuffix = null, string? oneCandidateNote = null, string? noneName = null, bool orphanWithoutOptions = false, Func<PickGridItem, string?>? spokenName = null) {
             Debug.Assert(!includeNone || noneName is not null, "A row with a None cell needs its label.");
             noneName ??= "";
             bool currentOrphaned = current is not null && (options.Count > 0 || orphanWithoutOptions) && !options.Any(o => o.IsSelected);
@@ -95,7 +95,7 @@ namespace Foreman.Mac.Views.Inspector {
             if (includeNone)
                 desired.Add(new PickSlot { Name = noneName, IsNone = true });
             foreach (PickGridItem item in options)
-                desired.Add(new PickSlot { Icon = item.Icon, Name = item.Name, IsMissing = item.IsMissing, IsUnavailable = !item.IsAvailable && !item.IsMissing });
+                desired.Add(new PickSlot { Icon = item.Icon, Name = item.Name, SpokenName = spokenName?.Invoke(item), IsMissing = item.IsMissing, IsUnavailable = !item.IsAvailable && !item.IsMissing });
             if (currentOrphaned)
                 desired.Add(new PickSlot { Icon = current!.Icon, Name = current.Name, IsMissing = true });
             SyncChoiceSlots(grid, desired);
@@ -154,7 +154,7 @@ namespace Foreman.Mac.Views.Inspector {
             new() { Icon = item.Icon, Name = item.Name, IsMissing = !item.IsAvailable };
 
         internal static bool SlotsEqual(PickSlot a, PickSlot b) =>
-            a.Icon == b.Icon && a.Name == b.Name && a.IsEmpty == b.IsEmpty && a.IsMissing == b.IsMissing
+            a.Icon == b.Icon && a.Name == b.Name && a.SpokenName == b.SpokenName && a.IsEmpty == b.IsEmpty && a.IsMissing == b.IsMissing
             && a.IsEnabled == b.IsEnabled && a.IsUnavailable == b.IsUnavailable && a.IsNone == b.IsNone;
     }
 }

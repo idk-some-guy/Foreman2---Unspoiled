@@ -128,6 +128,7 @@ namespace Foreman.Mac.Views {
             advancedTab.DataContext = ViewModel;
             annotationsTab.DataContext = ViewModel;
             appearanceTab.DataContext = ViewModel;
+            generalTab.BindLogistics(Options.DCache, Options.SelectedPreset?.Name ?? Options.DCache.PresetName);
 
             WirePresetsTab();
             WireEnabledObjectsTab();

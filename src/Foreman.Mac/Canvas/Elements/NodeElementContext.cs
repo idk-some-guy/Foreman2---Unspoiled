@@ -1,6 +1,8 @@
 using Foreman.DataCaching;
 using Foreman.Graph;
 using Foreman.Models;
+using Foreman.Models.Logistics;
+using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -33,6 +35,17 @@ namespace Foreman.Mac.Canvas.Elements {
 
         public float StaticLinkWidth { get; set; } = 3f;
         public Func<LinkId, float>? LinkWidthLookup { get; set; }
+
+        public bool ShowLogistics { get; set; } = true;
+        public float? LogisticsFade { get; set; }
+        public bool PillDetailAllowed { get; set; } = true;
+        public Func<LogisticsReport>? LogisticsLookup { get; set; }
+        public Func<LinkId, NodeLink?>? DomainLinkLookup { get; set; }
+        public Func<NodeId, BaseNode?>? DomainNodeLookup { get; set; }
+        public Func<LinkElement, LinkElement?>? PartnerLookup { get; set; }
+
+        public bool IsLogisticsLayerShown => ShowLogistics || LogisticsFade is > 0;
+        public float LogisticsOpacity => LogisticsFade ?? 1f;
 
         public float? ExportViewScale { get; set; }
 

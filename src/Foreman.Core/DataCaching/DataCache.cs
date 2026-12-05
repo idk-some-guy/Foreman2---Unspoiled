@@ -18,6 +18,7 @@ namespace Foreman.DataCaching {
         public string? PresetName { get; private set; }
         public int Version { get; private set; }
         public FactorioGameVersion? GameVersion { get; private set; }
+        public bool HasLogisticsData => Version >= 2;
 
         public IEnumerable<IGroup> AvailableGroups => _store.Groups.Values.Where(g => g.Available);
         public IEnumerable<ISubgroup> AvailableSubgroups => _store.Subgroups.Values.Where(g => g.Available);
@@ -37,6 +38,9 @@ namespace Foreman.DataCaching {
         public IReadOnlyDictionary<string, IAssembler> Assemblers => _store.Assemblers;
         public IReadOnlyDictionary<string, IModule> Modules => _store.Modules;
         public IReadOnlyDictionary<string, IBeacon> Beacons => _store.Beacons;
+        public IReadOnlyDictionary<string, IBelt> Belts => _store.Belts;
+        public IReadOnlyDictionary<string, IInserter> Inserters => _store.Inserters;
+        public IReadOnlyDictionary<string, IPump> Pumps => _store.Pumps;
         public IReadOnlyList<IItem> SciencePacks => _store.SciencePacks;
         public IReadOnlyDictionary<IItem, ICollection<IItem>> SciencePackPrerequisites => _store.SciencePackPrerequisites;
 
@@ -118,6 +122,8 @@ namespace Foreman.DataCaching {
                 presetLoader.LoadFromJson(jsonData, _store.IconCache);
                 ct.ThrowIfCancellationRequested();
                 entityLoader.LoadEntities(jsonData, _store.IconCache);
+                if (HasLogisticsData)
+                    new LogisticsDataLoader(this, _store).Load(jsonData, _store.IconCache);
                 ct.ThrowIfCancellationRequested();
                 entityLoader.LinkRecipesToCraftingCategoryMachines();
                 presetLoader.LoadRocketLaunches(jsonData);

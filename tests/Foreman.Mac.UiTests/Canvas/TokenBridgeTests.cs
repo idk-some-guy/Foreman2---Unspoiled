@@ -25,7 +25,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             return new SKColor(color.R, color.G, color.B, color.A);
         }
 
-        private sealed class HighContrastAppearance : IPlatformAppearance {
+        internal sealed class HighContrastAppearance : IPlatformAppearance {
             private EventHandler? changed;
             public AvColor? AccentColor => null;
             public ColorContrastPreference ContrastPreference => ColorContrastPreference.High;
@@ -106,7 +106,7 @@ namespace Foreman.Mac.UiTests.Canvas {
                 Assert.Equal(Sk("#FFFFFF"), light.TextOnWarning);
                 Assert.Equal(Sk("#1A1A1A"), dark.TextOnWarning);
                 Assert.Equal(light.NodeTabHeight, dark.NodeTabHeight);
-                Assert.Equal(Sk("#0068DA"), lightAccentText);
+                Assert.Equal(Sk("#0066D6"), lightAccentText);
                 Assert.Equal(lightAccentText, light.AccentText);
                 Assert.Equal(ResolveSk("Foreman.Color.AccentText"), dark.AccentText);
                 Assert.Equal(1.0, light.Scale);

@@ -124,7 +124,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public async Task Comparator_OutdatedPreset_HeaderSaysOutdated() {
-            PresetComparatorWindow window = await ComparedAsync(NewCache(0, new FactorioGameVersion(2, 0, 28)), NewCache(1, new FactorioGameVersion(2, 1, 24)));
+            PresetComparatorWindow window = await ComparedAsync(NewCache(0, new FactorioGameVersion(2, 0, 28)), NewCache(PresetExportFormat.CurrentVersion, new FactorioGameVersion(2, 1, 24)));
 
             Assert.Equal("Factorio 2.0.28 · Outdated", Named(window, "PART_LeftVersion").Text);
             Assert.Equal("Factorio 2.1.24", Named(window, "PART_RightVersion").Text);
@@ -135,7 +135,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public async Task Comparator_PresetWithoutVersion_HeaderSaysUnknownVersion() {
-            PresetComparatorWindow window = await ComparedAsync(NewCache(1, null), NewCache(0, null));
+            PresetComparatorWindow window = await ComparedAsync(NewCache(PresetExportFormat.CurrentVersion, null), NewCache(0, null));
 
             Assert.Equal("Unknown version", Named(window, "PART_LeftVersion").Text);
             Assert.Equal("Unknown version · Outdated", Named(window, "PART_RightVersion").Text);
@@ -202,7 +202,7 @@ namespace Foreman.Mac.UiTests {
         [AvaloniaFact]
         public async Task PresetLoad_CurrentPreset_ShowsNoAlert() {
             var shown = new List<string>();
-            (Window owner, DataLoadWindow window) = ShownLoad(TwoOne, LoadingAs(1), (_, title, _) => { shown.Add(title); return Task.CompletedTask; });
+            (Window owner, DataLoadWindow window) = ShownLoad(TwoOne, LoadingAs(PresetExportFormat.CurrentVersion), (_, title, _) => { shown.Add(title); return Task.CompletedTask; });
 
             await window.LoadTask;
             Dispatcher.UIThread.RunJobs();

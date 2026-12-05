@@ -8,6 +8,7 @@ using Foreman.Mac.Canvas;
 using Foreman.Mac.Views;
 using Foreman.Mac.Views.Research;
 using Foreman.Models;
+using Foreman.Models.Nodes;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -91,6 +92,9 @@ namespace Foreman.Mac.ViewModels {
         public string SwitchQualityLabel { get; private set; } = "";
         public string SwitchQualityHelp { get; private set; } = "";
 
+        public IReadOnlyList<InputInserterViewModel> InserterInputs { get; private set; } = [];
+        public event EventHandler? InsertersRefreshed;
+
         public RecipeCardViewModel? Card { get; private set; }
         public bool HasCard => Card is not null;
 
@@ -118,6 +122,21 @@ namespace Foreman.Mac.ViewModels {
                 throw new InvalidOperationException("Recipe node has no controller.");
             controller = requestedController;
             Refresh();
+            viewer.Graph.LogisticsUpdated += OnLogisticsUpdated;
+        }
+
+        public void Detach() => viewer.Graph.LogisticsUpdated -= OnLogisticsUpdated;
+
+        private void OnLogisticsUpdated(object? sender, EventArgs e) => RefreshInserters();
+
+        private void RefreshInserters() {
+            List<ItemQualityPair> wanted = [.. node.Inputs.Where(i => i.Item is not IFluid)];
+            if (InserterInputs.Select(v => v.Item).SequenceEqual(wanted))
+                foreach (InputInserterViewModel input in InserterInputs)
+                    input.Refresh();
+            else
+                InserterInputs = [.. wanted.Select(i => InserterInputs.FirstOrDefault(v => v.Item == i) ?? new InputInserterViewModel(viewer, node.Id, i, Cache, iconCache))];
+            InsertersRefreshed?.Invoke(this, EventArgs.Empty);
         }
 
         //suppressWrites stops Refresh's assignments from round-tripping back through the controller
@@ -135,6 +154,7 @@ namespace Foreman.Mac.ViewModels {
             BeaconsTotal = node.BeaconsConst;
             RefreshComputed();
             suppressWrites = false;
+            RefreshInserters();
         }
 
         private void RefreshComputed() {

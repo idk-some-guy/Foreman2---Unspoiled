@@ -166,7 +166,7 @@ namespace Foreman.Mac.UiTests.Inspector {
 
         private static ValueText QualityValue(RecipeSegmentView view) => view.FindControl<ValueText>("RecipeQualityValue")!;
 
-        private static Border QualityWarning(RecipeSegmentView view) => view.FindControl<Border>("RecipeQualityWarning")!;
+        private static NoticeBlock QualityWarning(RecipeSegmentView view) => view.FindControl<NoticeBlock>("RecipeQualityWarning")!;
 
         private static Color Token(string key) {
             Assert.True(Application.Current!.TryGetResource(key, Application.Current.ActualThemeVariant, out object? value));
@@ -208,7 +208,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             (ShellFixture shell, RecipeSegmentView view, _) = OpenInspectorOn("sulfur", "uncommon");
             using (shell) {
                 AnimationClock.UntilReflowsSettled(shell.Window);
-                Border block = QualityWarning(view);
+                NoticeBlock block = QualityWarning(view);
 
                 Assert.True(block.IsVisible);
                 Assert.Equal("Uncommon", QualityValue(view).Text);
@@ -257,6 +257,31 @@ namespace Foreman.Mac.UiTests.Inspector {
                     foreach (IQuality quality in others)
                         ((QualityPrototype)quality).Enabled = true;
                 }
+            }
+        }
+
+        [AvaloniaFact]
+        public void QualityWarning_AnnouncesTheSentenceOnce_WhenItAppears() {
+            (ShellFixture shell, RecipeSegmentView view, _) = OpenInspectorOn("iron-gear-wheel", "uncommon");
+            using (shell) {
+                Assert.False(QualityWarning(view).IsVisible);
+                var announced = new List<string?>();
+                ControlAutomationPeer.CreatePeerForElement(QualityWarning(view)).PropertyChanged += (_, e) => {
+                    if (e.Property == AutomationElementIdentifiers.NameProperty)
+                        announced.Add(e.NewValue as string);
+                };
+
+                var graphCanvas = shell.Window.GraphCanvas;
+                DataCache cache = shell.Window.DataCache!;
+                NodeId warned = graphCanvas.Viewer.Session.Editor.CreateRecipeNode(new RecipeQualityPair(cache.Recipes["sulfur"], cache.Qualities["uncommon"]), new Point(200, 0));
+                shell.Graph.UpdateNodeValues();
+                Assert.True(graphCanvas.Viewer.Session.View.TryGetNode(warned, out INodeViewModel? warnedNode));
+                InspectorTestSupport.Select(shell.Window, warnedNode!);
+                Dispatcher.UIThread.RunJobs();
+                AnimationClock.UntilReflowsSettled(shell.Window);
+
+                Assert.True(QualityWarning(view).IsVisible);
+                Assert.Equal([LockSentence], announced);
             }
         }
 

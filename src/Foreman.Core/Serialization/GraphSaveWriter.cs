@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using System;
@@ -24,6 +25,10 @@ namespace Foreman.Serialization {
                 IncludedModules = Sort(included.Modules),
                 IncludedBeacons = Sort(included.Beacons),
                 Solver = WriteSolver(graph),
+                DefaultBeltName = graph.DefaultBelt?.Name,
+                DefaultInserterName = graph.DefaultInserter?.Name,
+                DefaultPumpName = graph.DefaultPump?.Name,
+                DefaultFluidTransport = graph.DefaultFluidTransport == TransportKind.Pipeline && graph.DefaultBelt is null && graph.DefaultInserter is null && graph.DefaultPump is null ? null : graph.DefaultFluidTransport,
                 Research = graph.SerializeNodeIdSet is not null || graph.Research.Equals(ResearchState.None) ? null : WriteResearch(graph.Research),
                 Nodes = [.. includedNodes.Select(WriteNode)],
                 Links = [.. includedLinks.Select(WriteLink)]
@@ -61,7 +66,14 @@ namespace Foreman.Serialization {
             link.Item.Item?.Name ?? "ItemNameError",
             link.Item.Quality?.Name ?? "QualityError") {
             Routing = link.Routing,
-            Waypoints = link.Waypoints
+            Waypoints = link.Waypoints,
+            Transport = link.Transport,
+            BeltName = link.Belt?.Name,
+            PumpName = link.Pump?.Name,
+            OwnBelt = link.OwnBelt,
+            Stacked = link.Stacked,
+            FixedLanes = link.FixedLanes,
+            FixedPumps = link.FixedPumps
         };
 
         private static GraphNodeSaveData WriteNode(BaseNode node) {
@@ -152,6 +164,7 @@ namespace Foreman.Serialization {
                 NeighbourCount = rnode.NeighbourCount,
                 ExtraProductivityBonus = rnode.ExtraProductivityBonus,
                 LowPriority = rnode.LowPriority,
+                Inputs = rnode.InputLogisticsByItemName.OrderBy(p => p.Key, StringComparer.Ordinal).ToDictionary(p => p.Key, p => new InputLogisticsSaveData(p.Value.Inserter?.Name, p.Value.FixedInserters)),
                 AssemblerName = rnode.SelectedAssembler.Assembler.Name,
                 AssemblerQualityName = rnode.SelectedAssembler.Quality.Name,
                 AssemblerModules = WriteModules(rnode.AssemblerModules),

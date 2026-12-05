@@ -45,6 +45,12 @@ namespace Foreman.Mac.Views.Inspector {
         private readonly KitPickGrid equippedBeaconGrid;
         private readonly KitPickGrid beaconModuleOptionsGrid;
         private readonly InspectorGroup beaconGroup;
+        private readonly InspectorGroup inserterGroup;
+        private readonly Border inserterRule;
+        private readonly StackPanel inserterRows;
+        private readonly TextBlock inserterFootnote;
+        private readonly StatePanel inserterNoDataPanel;
+        private readonly List<InputInserterRow> inserterRowViews = [];
         private readonly StatePanel recipeErrorPanel;
         private readonly Image recipeQualityIcon;
         private readonly Button switchQualityButton;
@@ -96,6 +102,15 @@ namespace Foreman.Mac.Views.Inspector {
             equippedBeaconGrid = this.FindControl<KitPickGrid>("EquippedBeaconGrid")!;
             beaconModuleOptionsGrid = this.FindControl<KitPickGrid>("BeaconModuleOptionsGrid")!;
             beaconGroup = this.FindControl<InspectorGroup>("BeaconGroup")!;
+            inserterGroup = this.FindControl<InspectorGroup>("InserterGroup")!;
+            inserterRule = this.FindControl<Border>("InserterRule")!;
+            inserterRows = this.FindControl<StackPanel>("InserterRows")!;
+            inserterFootnote = this.FindControl<TextBlock>("InserterFootnote")!;
+            inserterNoDataPanel = this.FindControl<StatePanel>("InserterNoDataPanel")!;
+            var inserterPresetsButton = new Button { Content = "Open Presets…", Theme = KitTheme("Kit.Button") };
+            ButtonRow.SetRole(inserterPresetsButton, ButtonRowRole.Other);
+            inserterPresetsButton.Click += (_, _) => OpenPresetsRequested?.Invoke(this, EventArgs.Empty);
+            inserterNoDataPanel.Buttons = new ButtonRow { Theme = KitTheme("Kit.ButtonRow"), Items = { inserterPresetsButton } };
             recipeErrorPanel = this.FindControl<StatePanel>("RecipeErrorPanel")!;
             recipeQualityIcon = this.FindControl<Image>("RecipeQualityIcon")!;
             switchQualityButton = this.FindControl<Button>("SwitchQualityButton")!;
@@ -213,6 +228,8 @@ namespace Foreman.Mac.Views.Inspector {
             InspectorChoiceRows.UpdateOptionsAvailability(equippedBeaconGrid, beaconModuleOptionsGrid);
             UpdateChoiceRows();
             ViewModel.PropertyChanged += OnRecipeViewModelPropertyChanged;
+            ViewModel.InsertersRefreshed += OnInsertersRefreshed;
+            SyncInserters();
             viewer.Session.NodeValuesUpdated += OnNodeValuesUpdated;
         }
 
@@ -306,8 +323,54 @@ namespace Foreman.Mac.Views.Inspector {
             if (boundViewer is not null)
                 boundViewer.Session.NodeValuesUpdated -= OnNodeValuesUpdated;
             boundViewer = null;
-            if (ViewModel is not null)
+            if (ViewModel is not null) {
                 ViewModel.PropertyChanged -= OnRecipeViewModelPropertyChanged;
+                ViewModel.InsertersRefreshed -= OnInsertersRefreshed;
+                ViewModel.Detach();
+            }
+            ClearInserterRows();
+        }
+
+        private void ClearInserterRows() {
+            foreach (InputInserterRow row in inserterRowViews)
+                row.Unbind();
+            inserterRowViews.Clear();
+            inserterRows.Children.Clear();
+        }
+
+        private void OnInsertersRefreshed(object? sender, EventArgs e) => SyncInserters();
+
+        internal InspectorGroup InserterGroup => inserterGroup;
+        internal IReadOnlyList<InputInserterRow> InserterRows => inserterRowViews;
+        internal StatePanel InserterNoDataPanel => inserterNoDataPanel;
+        internal TextBlock InserterFootnote => inserterFootnote;
+
+        private void SyncInserters() {
+            if (ViewModel is null)
+                return;
+            IReadOnlyList<InputInserterViewModel> inputs = ViewModel.InserterInputs;
+            bool visible = inputs.Count > 0;
+            inserterGroup.IsVisible = visible;
+            inserterRule.IsVisible = visible;
+            if (!inserterRowViews.Select(r => r.ViewModel).SequenceEqual(inputs)) {
+                ClearInserterRows();
+                foreach (InputInserterViewModel input in inputs) {
+                    var row = new InputInserterRow(input);
+                    inserterRowViews.Add(row);
+                    inserterRows.Children.Add(row);
+                }
+            }
+            bool noData = visible && inputs[0].ShowsNoData;
+            inserterNoDataPanel.IsVisible = noData;
+            inserterFootnote.IsVisible = !noData;
+            if (noData) {
+                inserterNoDataPanel.Headline = inputs[0].NoDataHeadline;
+                inserterNoDataPanel.Sentence = inputs[0].NoDataSentence;
+            }
+            foreach (InputInserterRow row in inserterRowViews) {
+                row.IsVisible = !noData;
+                row.Apply();
+            }
         }
 
         private static ControlTheme KitTheme(string key) {

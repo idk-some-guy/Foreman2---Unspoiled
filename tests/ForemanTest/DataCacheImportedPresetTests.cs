@@ -56,13 +56,10 @@ namespace ForemanTest {
         }
 
         [TestMethod]
-        public async Task GameVersion_PresetWithoutMarker_ReadsBaseModVersion() {
-            if (!VanillaDataCacheFixture.PresetsAvailable)
-                Assert.Inconclusive($"Preset folder not found: {VanillaDataCacheFixture.PresetsDirectory}");
+        public void GameVersion_PresetWithoutMarker_ReadsBaseModVersion() {
+            JsonObject preset = PresetJson.ParseObject("{\"mods\":[{\"name\":\"core\",\"version\":\"1.0\"},{\"name\":\"base\",\"version\":\"2.0.76\"}]}");
 
-            DataCache cache = await VanillaDataCacheFixture.GetLoadedAsync();
-
-            Assert.AreEqual(new FactorioGameVersion(2, 0, 76), cache.GameVersion);
+            Assert.AreEqual(new FactorioGameVersion(2, 0, 76), DataCache.ReadGameVersion(preset));
         }
 
         [TestMethod]

@@ -23,6 +23,15 @@ namespace Foreman.Serialization {
         public List<NodeWire>? Nodes { get; set; }
         public List<GraphLinkWire>? NodeLinks { get; set; }
         public ResearchWire? Research { get; set; }
+        public string? DefaultBelt { get; set; }
+        public string? DefaultInserter { get; set; }
+        public string? DefaultPump { get; set; }
+        public string? DefaultFluidTransport { get; set; }
+    }
+
+    internal sealed class InputLogisticsWire {
+        public string? Inserter { get; set; }
+        public int? FixedInserters { get; set; }
     }
 
     internal sealed class ResearchWire {
@@ -120,6 +129,20 @@ namespace Foreman.Serialization {
         public string? Quality { get; set; }
         public string? Routing { get; set; }
         public int[][]? Waypoints { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public string? Transport { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public string? Belt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public string? Pump { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool OwnBelt { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool Stacked { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int? FixedLanes { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int? FixedPumps { get; set; }
     }
 
     /// <summary>Flat node wire (all node types share one shape; discriminated by NodeType).</summary>
@@ -155,5 +178,7 @@ namespace Foreman.Serialization {
         public double BeaconCount { get; set; }
         public double BeaconsPerAssembler { get; set; }
         public double BeaconsConst { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public Dictionary<string, InputLogisticsWire>? Inputs { get; set; }
     }
 }

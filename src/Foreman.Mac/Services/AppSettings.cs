@@ -1,5 +1,6 @@
 using Foreman;
 using Foreman.Models;
+using Foreman.Models.Logistics;
 using System;
 
 namespace Foreman.Mac.Services {
@@ -86,6 +87,12 @@ namespace Foreman.Mac.Services {
         public double? ResearchHeight { get; set; }
         public int ResearchSegment { get; set; }
         public int ResearchTechnologyFilter { get; set; }
+
+        public bool ShowLogistics { get; set; } = true;
+        public string? DefaultBelt { get; set; }
+        public string? DefaultInserter { get; set; }
+        public string? DefaultPump { get; set; }
+        public TransportKind DefaultFluidTransport { get; set; } = TransportKind.Pipeline;
 
         public LinkRouting DefaultLinkRouting { get; set; } = LinkRouting.Rounded;
 

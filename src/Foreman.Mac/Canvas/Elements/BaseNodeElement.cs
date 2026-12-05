@@ -111,12 +111,13 @@ namespace Foreman.Mac.Canvas.Elements {
         private LevelOfDetail layoutDetail;
         private LayoutInputs layoutInputs;
 
-        private readonly record struct LayoutInputs(RateType RateType, bool KeyNode, string KeyNodeTitle, double DesiredRate, double DesiredSetValue, NodeDirection Direction, ProductionGraph.RateUnit RateUnit, bool SimpleDraw, bool RoundCount, NodeBadgeKind? Badge, NodeSolveState SolveState, bool IconsOnly, bool SmallTextLegible);
+        private readonly record struct LayoutInputs(RateType RateType, bool KeyNode, string KeyNodeTitle, double DesiredRate, double DesiredSetValue, NodeDirection Direction, ProductionGraph.RateUnit RateUnit, bool SimpleDraw, bool RoundCount, NodeBadgeKind? Badge, NodeSolveState SolveState, bool IconsOnly, bool SmallTextLegible, int Inserters);
 
         private LayoutInputs CurrentInputs() =>
-            new(ViewModel.RateType, ViewModel.KeyNode, ViewModel.KeyNodeTitle, ViewModel.DesiredRate, ViewModel.DesiredSetValue, ViewModel.NodeDirection, Context.RateUnit, SimpleDraw, Context.RoundAssemblerCount, BadgeKind(), SolveState, Context.IconsOnly, Context.IsTextLegible(TokenBridge.Current.CanvasFontSize));
+            new(ViewModel.RateType, ViewModel.KeyNode, ViewModel.KeyNodeTitle, ViewModel.DesiredRate, ViewModel.DesiredSetValue, ViewModel.NodeDirection, Context.RateUnit, SimpleDraw, Context.RoundAssemblerCount, BadgeKind(), SolveState, Context.IconsOnly, Context.IsTextLegible(TokenBridge.Current.CanvasFontSize), InserterSignature);
 
         protected virtual bool SimpleDraw => false;
+        protected virtual int InserterSignature => 0;
         private IReadOnlyList<NodeText> texts = [];
         private SKRect titleIconRect;
         private SKRect titleRect;
