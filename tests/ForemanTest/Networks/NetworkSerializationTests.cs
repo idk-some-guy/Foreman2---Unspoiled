@@ -7,6 +7,7 @@ using Foreman.Serialization;
 using ForemanTest.support;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
@@ -274,6 +275,50 @@ namespace ForemanTest.Networks {
             Assert.AreSame(member.Network, pasted.Network);
             Assert.AreEqual(networks, rig.Graph.Networks.Count);
             Assert.AreSame(rig.Inserter, pasted.StationInserter);
+        }
+
+        [TestMethod]
+        public void Paste_NetworkNodeAndSilo_KeepsLinkAndCargoOfAnyQuality() {
+            GraphBuilder builder = GraphBuilder.Create();
+            GraphBuilder.SiloBuilder silo = builder.Silo().Launchable("plate");
+            GraphBuilder.NetworkBuilder network = builder.Network(NetworkKind.Train, "Main");
+            GraphBuilder.NetworkMemberBuilder member = network.Node();
+            GraphBuilder.NetworkMemberBuilder feeder = network.Node();
+            GraphBuilder.BuiltData data = builder.Build();
+            TestDataCacheHelper.RequireStore(data.Cache).RocketSilos[silo.Silo.Name] = silo.Silo;
+            var rare = new QualityPrototype(data.Cache, "rare", "Rare", "c") { Level = 2 };
+            TestDataCacheHelper.RequireStore(data.Cache).Qualities[data.Quality.Name] = data.Quality;
+            TestDataCacheHelper.RequireStore(data.Cache).Qualities[rare.Name] = rare;
+            ItemQualityPair rarePlate = new(silo.Pair("plate").Item!, rare);
+            NetworkNode a = (NetworkNode)feeder.BuiltNode;
+            NetworkNode b = (NetworkNode)member.BuiltNode;
+            data.Graph.CreateLink(data.Graph.CreateSupplierNode(rarePlate, Point.Empty), a, rarePlate);
+            data.Graph.CreateLink(b, silo.BuiltNode, rarePlate);
+            ((RocketSiloNodeController)silo.BuiltNode.Controller).SetCargoRate(rarePlate, new CargoRate(RateType.Manual, 10));
+            data.Graph.SerializeNodeIdSet = [b.NodeID, silo.BuiltNode.NodeID];
+            string fragment = Write(data.Graph);
+            data.Graph.SerializeNodeIdSet = null;
+
+            ProductionGraph.NewNodeBatch batch = data.Graph.InsertNodesFromFragment(data.Cache, fragment, applySolverSettings: false);
+
+            Assert.HasCount(1, batch.NewLinks);
+            var pasted = batch.NewNodes.OfType<RocketSiloNode>().Single();
+            Assert.AreEqual(rarePlate, pasted.CargoItems.Single());
+            Assert.AreEqual(new CargoRate(RateType.Manual, 10), pasted.RateFor(rarePlate));
+        }
+
+        [TestMethod]
+        public void Load_CargoEntryForUnknownItem_IsSkipped() {
+            Rig rig = BuildRig();
+            Configure(rig);
+            string json = Edit(Write(rig.Graph), node => {
+                if (node.ContainsKey("Cargo"))
+                    node["Cargo"]!.AsArray()[0]!["Item"] = "no-such-item";
+            }).ToJsonString();
+
+            ProductionGraph target = Reload(rig, json);
+
+            Assert.AreEqual(CargoRate.Auto, target.Nodes.OfType<RocketSiloNode>().Single().RateFor(rig.Silo.Pair("plate")));
         }
 
         [TestMethod]

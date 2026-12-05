@@ -142,8 +142,8 @@ namespace Foreman.Serialization {
                 foreach (CargoSaveData cargo in data.Cargo) {
                     if (!import.QualityLinks.TryGetValue(cargo.QualityName, out IQuality? quality) || quality is null)
                         continue;
-                    var item = new ItemQualityPair(ResolveItem(cache, cargo.ItemName), quality);
-                    if (silo.CargoItems.Contains(item))
+                    ItemQualityPair item = silo.CargoItems.FirstOrDefault(i => i.Item?.Name == cargo.ItemName && i.Quality == quality);
+                    if (item)
                         silo.StoreCargoRate(item, new CargoRate(cargo.RateType, cargo.DesiredPerSec));
                 }
             }
