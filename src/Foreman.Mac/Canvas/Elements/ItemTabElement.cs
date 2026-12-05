@@ -55,6 +55,7 @@ namespace Foreman.Mac.Canvas.Elements {
         private InputInserterCount? inserterCount;
         private bool showsInserter, showsCargo;
         private NodeText inserterText;
+        private SKColor cargoGlyphColor;
         private SKRect dividerRect, capsuleRect, inserterIconRect;
 
         public ItemTabElement(ItemQualityPair item, LinkType type, NodeElementContext context, BaseNodeElement node, TabVariant variant = TabVariant.Item) : base(node) {
@@ -83,6 +84,7 @@ namespace Foreman.Mac.Canvas.Elements {
         internal bool ShowsCargoSegment => showsCargo;
         internal string CargoText => showsCargo ? inserterText.Text : "";
         internal NodeText CargoTextNode => inserterText;
+        internal SKColor CargoGlyphColor => cargoGlyphColor;
         internal SKRect CargoDivider => showsCargo ? ToGraph(dividerRect) : SKRect.Empty;
         internal SKRect CargoIconRect => showsCargo ? ToGraph(inserterIconRect) : SKRect.Empty;
         internal const float CargoGlyphStroke = 2;
@@ -171,6 +173,7 @@ namespace Foreman.Mac.Canvas.Elements {
             var countRect = new SKRect(countLeft, -Height / 2f, countLeft + countWidth, Height / 2f);
             SKColor color = InserterColor(tokens);
             inserterText = new NodeText(NodeTextRole.TabRate, countText, countRect, tokens.CanvasFontSize, weight, color, Italic: stale);
+            cargoGlyphColor = tokens.TextSecondary;
         }
 
         private const float InserterHeight = 14, MinInserterZoom = 0.5f;
@@ -296,7 +299,7 @@ namespace Foreman.Mac.Canvas.Elements {
                 NodeCardPainter.DrawRoundedBox(canvas, ToGraph(dividerRect), 0, tokens.Border, 0, tokens.Border);
             SKRect icon = ToGraph(inserterIconRect);
             if (showsCargo)
-                NodeCardPainter.DrawGlyph(canvas, "Kit.Glyph.Rocket", icon, inserterText.Color, CargoGlyphStroke);
+                NodeCardPainter.DrawGlyph(canvas, "Kit.Glyph.Rocket", icon, cargoGlyphColor, CargoGlyphStroke);
             else if (inserterCount?.Inserter?.Icon is { } bitmap && !ReferenceEquals(bitmap, DataCache.UnknownIcon))
                 NodeCardPainter.DrawIcon(canvas, bitmap, icon);
             else

@@ -112,6 +112,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.Equal(10, cargo.CargoTextNode.Size);
             Assert.Equal(600, cargo.CargoTextNode.Weight);
             Assert.Equal(tokens.Text, cargo.CargoTextNode.Color);
+            Assert.Equal(tokens.TextSecondary, cargo.CargoGlyphColor);
             Assert.DoesNotContain(silo.PartTabs, t => t.ShowsCargoSegment);
             Assert.InRange(Rect(cargo).Right - (Rect(cargo).MidX + cargo.CargoTextNode.Rect.Right), tokens.Space15, tokens.Space15 + 1);
 
