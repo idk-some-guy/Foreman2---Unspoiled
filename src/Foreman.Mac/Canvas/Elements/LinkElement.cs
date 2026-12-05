@@ -92,19 +92,8 @@ namespace Foreman.Mac.Canvas.Elements {
             return NetworkText.LinkTooltip(count.Link.Item.FriendlyName ?? "", network.Kind, network.Name, count.RatePerSec, net?.LoadsPerMinute ?? 0, net?.RobotsShare, total?.Robots, shortage, Context.RateUnit);
         }
 
-        private string ShortSentence(Network network) {
-            ItemQualityPair item = Item;
-            double supplied = 0, wanted = 0;
-            bool fixedCause = false;
-            foreach (NetworkNode member in DomainLink!.MyGraph.MembersOf(network))
-                if (Context.Networks.For(member) is { } memberCount)
-                    foreach (NetworkItemCount entry in memberCount.Items.Where(i => i.Item == item)) {
-                        supplied += entry.Loading ? entry.InPerSec : 0;
-                        wanted += entry.Loading ? 0 : entry.WantedOutPerSec;
-                        fixedCause |= entry.CausedByFixed;
-                    }
-            return NetworkText.ShortSentence(network.Kind, network.Name, item.FriendlyName ?? "", supplied, wanted, network.FixedCount, fixedCause, Context.RateUnit);
-        }
+        private string ShortSentence(Network network) =>
+            NetworkText.Shortage(DomainLink!.MyGraph, Context.Networks, network, Item, Context.RateUnit);
 
         protected override Tuple<Point, Point> GetCurveEndpoints() {
             return new Tuple<Point, Point>(

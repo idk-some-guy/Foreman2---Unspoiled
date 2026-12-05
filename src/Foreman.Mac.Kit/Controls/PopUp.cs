@@ -81,11 +81,13 @@ namespace Foreman.Mac.Kit.Controls {
 
         public AvaloniaList<string> DisabledItems { get; } = [];
 
+        public AvaloniaList<string> ActionItems { get; } = [];
+
         public MenuPanel Menu { get; } = new();
 
         static PopUp() {
             FocusableProperty.OverrideDefaultValue<PopUp>(true);
-            IsEnabledProperty.OverrideMetadata<PopUp>(new StyledPropertyMetadata<bool>(coerce: (o, enabled) => enabled && ((PopUp)o).Items.Count > 0));
+            IsEnabledProperty.OverrideMetadata<PopUp>(new StyledPropertyMetadata<bool>(coerce: (o, enabled) => enabled && (((PopUp)o).Items.Count > 0 || ((PopUp)o).ActionItems.Count > 0)));
             IsPullDownProperty.Changed.AddClassHandler<PopUp>((p, _) => p.PseudoClasses.Set(":pulldown", p.IsPullDown));
             IsOpenProperty.Changed.AddClassHandler<PopUp>((p, e) => p.OnIsOpenChanged((bool)e.NewValue!));
             IconProperty.Changed.AddClassHandler<PopUp>((p, _) => p.PseudoClasses.Set(":hasicon", p.Icon is not null));
@@ -99,6 +101,8 @@ namespace Foreman.Mac.Kit.Controls {
             ItemIcons.CollectionChanged += OnItemsChanged;
             ItemFontFamilies.CollectionChanged += OnItemsChanged;
             DisabledItems.CollectionChanged += OnItemsChanged;
+            ActionItems.CollectionChanged += OnItemsChanged;
+            ActionItems.CollectionChanged += (_, _) => CoerceValue(IsEnabledProperty);
             Items.CollectionChanged += (_, _) => {
                 CoerceValue(IsEnabledProperty);
                 UpdateDisplayText();
@@ -153,6 +157,19 @@ namespace Foreman.Mac.Kit.Controls {
                     Activate = () => Commit(captured),
                 });
             }
+            if (ActionItems.Count == 0)
+                return;
+            if (Items.Count > 0)
+                Menu.Items.Add(MenuRow.Separator());
+            foreach (string action in ActionItems) {
+                string captured = action;
+                Menu.Items.Add(new MenuRow { Text = captured, Activate = () => RunAction(captured) });
+            }
+        }
+
+        private void RunAction(string action) {
+            if (Command?.CanExecute(action) == true)
+                Command.Execute(action);
         }
 
         private void Commit(string item) {

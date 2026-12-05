@@ -152,7 +152,7 @@ namespace Foreman.Mac.Canvas {
             Viewer.Context.GetClipboardTextAsync = GetClipboardTextAsync;
             Viewer.Context.StartLinkDrag = StartLinkDrag;
             Viewer.Context.EditNode = EditNode;
-            Viewer.Context.PullItemRequested = ShowPullPopover;
+            Viewer.Context.PullItemRequested = domain => ShowPullPopover(domain);
             Viewer.Context.ShowNetworkRequested = network => NetworkRequested?.Invoke(this, network);
             Viewer.Context.LabelValuesChanged = StartLabelFade;
             Viewer.Context.MotionClock = () => MotionClock();
@@ -1116,7 +1116,7 @@ namespace Foreman.Mac.Canvas {
                 open.Frame.IsOpen = false;
         }
 
-        internal void ShowPullPopover(NetworkNode domain) {
+        internal void ShowPullPopover(NetworkNode domain, Control? anchor = null) {
             if (domain.Network is not { } network || Viewer.NodeElementDictionary.Values.OfType<NetworkNodeElement>().FirstOrDefault(e => e.ViewModel.Id.Value == domain.NodeID) is not { } element)
                 return;
             ResetPointerDragState();
@@ -1127,7 +1127,12 @@ namespace Foreman.Mac.Canvas {
 
             var popover = new PullPopover(network.Name, PullChoicesFor(domain, network));
             popover.ItemChosen += (_, item) => ShowPullRadial(element, item);
-            popover.Frame.Closed += (_, _) => Focus();
+            popover.Frame.Closed += (_, _) => {
+                if (anchor is null)
+                    Focus();
+                else
+                    anchor.Focus(NavigationMethod.Tab);
+            };
             if (pullPopover is not null)
                 paletteHost.Surface.Children.Remove(pullPopover.Frame);
             pullPopover = popover;
@@ -1135,12 +1140,14 @@ namespace Foreman.Mac.Canvas {
             if (!paletteHost.Surface.Children.Contains(pullAnchor))
                 paletteHost.Surface.Children.Add(pullAnchor);
 
-            (AvaloniaPoint centre, double size) = PullTabScreen(element);
-            pullAnchor.Width = pullAnchor.Height = size;
-            AvaloniaCanvas.SetLeft(pullAnchor, centre.X - (size / 2));
-            AvaloniaCanvas.SetTop(pullAnchor, centre.Y - (size / 2));
+            if (anchor is null) {
+                (AvaloniaPoint centre, double size) = PullTabScreen(element);
+                pullAnchor.Width = pullAnchor.Height = size;
+                AvaloniaCanvas.SetLeft(pullAnchor, centre.X - (size / 2));
+                AvaloniaCanvas.SetTop(pullAnchor, centre.Y - (size / 2));
+            }
             paletteHost.UpdateLayout();
-            popover.Open(pullAnchor);
+            popover.Open(anchor ?? pullAnchor);
             paletteHost.UpdateLayout();
         }
 

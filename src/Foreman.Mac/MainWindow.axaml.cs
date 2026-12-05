@@ -234,6 +234,7 @@ namespace Foreman.Mac {
             Inspector.OpenPresetsRequested += (_, _) => ShowSettings(selectPresetsPane: true);
             Inspector.ShowLinkRequested += (_, partner) => GraphCanvas.ShowLink(partner);
             Inspector.ShowNodeRequested += (_, id) => GraphCanvas.ShowNode(id);
+            Inspector.PullItemRequested += (_, request) => GraphCanvas.ShowPullPopover(request.Node, request.Anchor);
             Inspector.SelectNodesRequested += (_, ids) => GraphCanvas.SelectNodes(ids);
             Inspector.PickAnotherRecipeRequested += (_, node) =>
                 OpenBrowser(new AddRequest(node.Location, AddScope.Recipes, SeedText: node.BaseRecipe.FriendlyName ?? ""));
@@ -520,7 +521,8 @@ namespace Foreman.Mac {
 
         private void FocusInspector() {
             Inspector.UpdateLayout();
-            Inspector.FocusFirstControl();
+            if (!Inspector.FocusNetworkNode())
+                Inspector.FocusFirstControl();
         }
 
         private void FocusSearchField() {

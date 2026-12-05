@@ -26,6 +26,7 @@ namespace Foreman.Mac.UiTests.Inspector {
         public Foreman.Mac.ViewModels.InspectorViewModel Vm => Window.ViewModel.Inspector;
         public NetworkSegmentView Body => Window.Inspector.NetworkSegmentControl;
         public NetworksListView List => Window.Inspector.NetworksListControl;
+        public NetworkNodeSegmentView NodeBody => Window.Inspector.NetworkNodeSegmentControl;
 
         public static NetworkInspectorRig Open(bool withData = true) {
             ShellFixture shell = ShellFixture.Open();
@@ -75,6 +76,22 @@ namespace Foreman.Mac.UiTests.Inspector {
             ItemQualityPair pair = Pair(item);
             NodeId consumer = Viewer.Session.Editor.CreateConsumerNode(pair, new Point(400, 300 * nextRow++));
             return Link(node, consumer, pair, ratePerSec);
+        }
+
+        public NodeLink UnloadWanting(NodeId node, string item, double ratePerSec, double wantedPerSec) {
+            ItemQualityPair pair = Pair(item);
+            NodeId consumer = Viewer.Session.Editor.CreateConsumerNode(pair, new Point(400, 300 * nextRow++));
+            NodeLink link = Link(node, consumer, pair, ratePerSec);
+            BaseNodeController controller = Viewer.Session.Editor.RequestNodeController(consumer)!;
+            controller.SetRateType(RateType.Manual);
+            controller.SetDesiredSetValue(wantedPerSec);
+            return link;
+        }
+
+        public void Select(NodeId id) {
+            Vm.IsPinned = true;
+            Viewer.SetSelection([Viewer.NodeElementDictionary[id]]);
+            Pump();
         }
 
         private NodeLink Link(NodeId supplier, NodeId consumer, ItemQualityPair pair, double ratePerSec) {

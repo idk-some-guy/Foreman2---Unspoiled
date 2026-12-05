@@ -47,6 +47,7 @@ namespace Foreman.Mac.Views.Inspector {
         private bool showedNetworkBody;
         private bool showedList;
         private readonly NetworkSegmentView networkSegmentView;
+        private readonly NetworkNodeSegmentView networkNodeSegmentView;
         private readonly Avalonia.Controls.Shapes.Path identityGlyph;
         private readonly Button networksBackButton;
         private readonly SplitDivider widthDivider;
@@ -74,6 +75,7 @@ namespace Foreman.Mac.Views.Inspector {
         public event EventHandler<NodeId>? ShowNodeRequested;
         public event EventHandler<IReadOnlyList<NodeId>>? SelectNodesRequested;
         public event EventHandler<IRecipeNodeViewModel>? PickAnotherRecipeRequested;
+        public event EventHandler<PullItemRequest>? PullItemRequested;
 
         public event EventHandler<ProductionGraph.RateUnit>? RateUnitChanged;
 
@@ -130,6 +132,11 @@ namespace Foreman.Mac.Views.Inspector {
             networkSegmentView.NodeRequested += (_, id) => ShowNodeRequested?.Invoke(this, id);
             networkSegmentView.Refreshed += (_, _) => UpdateNetworkIdentity();
             networkSegmentView.Removed += (_, _) => boundViewModel?.BackToList();
+            networkNodeSegmentView = new NetworkNodeSegmentView { Name = "NetworkNodeSegment" };
+            networkNodeSegmentView.NetworkRequested += (_, network) => boundViewModel?.OpenNetwork(network, fromList: false);
+            networkNodeSegmentView.PullRequested += (_, request) => PullItemRequested?.Invoke(this, request);
+            networkNodeSegmentView.Refreshed += (_, _) => UpdateNetworkNodeIdentity();
+            linkSegmentView.ShowNetworkRequested += (_, network) => boundViewModel?.OpenNetwork(network, fromList: false);
             networksList.OpenRequested += (_, network) => OpenNetworkBody(network);
             networksList.SelectNodesRequested += (_, ids) => SelectNodesRequested?.Invoke(this, ids);
             AddHandler(KeyDownEvent, OnInspectorKeyDown);
@@ -145,6 +152,7 @@ namespace Foreman.Mac.Views.Inspector {
             scope.Register("IdentityGrid", identityGrid);
             scope.Register("NetworksList", networksList);
             scope.Register("NetworkSegment", networkSegmentView);
+            scope.Register("NetworkNodeSegment", networkNodeSegmentView);
             scope.Register("InspectorScroller", this.FindControl<Control>("InspectorScroller")!);
             scope.Register("SeveralLinksState", this.FindControl<Control>("SeveralLinksState")!);
             scope.Register("FlowSegment", flowSegmentView);
@@ -200,6 +208,7 @@ namespace Foreman.Mac.Views.Inspector {
             showedList = listHome;
             if (boundViewModel?.OpenedNetwork is Network network) {
                 linkSegmentView.Unbind();
+                networkNodeSegmentView.Unbind();
                 RefreshNetwork(network);
                 return;
             }
@@ -207,11 +216,18 @@ namespace Foreman.Mac.Views.Inspector {
             identityBox.Child = identityIcon;
             networksBackButton.IsVisible = false;
             if (boundViewModel?.Link is INodeLinkViewModel link) {
+                networkNodeSegmentView.Unbind();
                 RefreshLink(link);
                 return;
             }
             linkSegmentView.Unbind();
             INodeViewModel? node = boundViewModel?.Node;
+            if (node is INetworkNodeViewModel networkNode && Viewer is GraphViewer nodeViewer) {
+                SetQualityMiniSelect(null);
+                RefreshNetworkNode(networkNode, nodeViewer);
+                return;
+            }
+            networkNodeSegmentView.Unbind();
             if (node is null) {
                 identityIcon.Source = null;
                 identityName.Text = "";
@@ -270,6 +286,23 @@ namespace Foreman.Mac.Views.Inspector {
             UpdateNetworkIdentity();
         }
 
+        private void RefreshNetworkNode(INetworkNodeViewModel node, GraphViewer viewer) {
+            identityBox.Child = identityGlyph;
+            networkNodeSegmentView.Bind(node.Id, viewer);
+            segmentHost.Content = networkNodeSegmentView;
+            UpdateNetworkNodeIdentity();
+        }
+
+        private void UpdateNetworkNodeIdentity() {
+            if (networkNodeSegmentView.ViewModel is not NetworkNodeSegmentViewModel vm)
+                return;
+            identityGlyph.Data = Application.Current!.TryGetResource(vm.GlyphKey, null, out object? geometry) ? geometry as Avalonia.Media.Geometry : null;
+            identityName.Text = vm.Title;
+            identitySubtitle.Text = vm.Subtitle;
+            AutomationProperties.SetName(identityRow, vm.AccessibleLabel);
+            identityRow.AccessibleValue = vm.Subtitle;
+        }
+
         private void UpdateNetworkIdentity() {
             if (networkSegmentView.ViewModel is not NetworkSegmentViewModel vm)
                 return;
@@ -308,6 +341,7 @@ namespace Foreman.Mac.Views.Inspector {
 
         internal NetworksListView NetworksListControl => networksList;
         internal NetworkSegmentView NetworkSegmentControl => networkSegmentView;
+        internal NetworkNodeSegmentView NetworkNodeSegmentControl => networkNodeSegmentView;
         internal Button NetworksBackButton => networksBackButton;
 
         private void RefreshLink(INodeLinkViewModel link) {
@@ -377,6 +411,8 @@ namespace Foreman.Mac.Views.Inspector {
             return first?.Focus(NavigationMethod.Tab) == true;
         }
 
+        public bool FocusNetworkNode() => segmentHost.Content == networkNodeSegmentView && networkNodeSegmentView.FocusNetwork();
+
         public bool FocusLinkKind() => segmentHost.Content == linkSegmentView && linkSegmentView.FocusKind();
 
         public void RefreshSegment() {
@@ -386,6 +422,8 @@ namespace Foreman.Mac.Views.Inspector {
                 recipeSegmentView.Refresh();
             else if (segmentHost.Content == linkSegmentView)
                 linkSegmentView.Refresh();
+            else if (segmentHost.Content == networkNodeSegmentView)
+                networkNodeSegmentView.Refresh();
         }
 
         private static (string Name, string Subtitle, SKBitmap? Icon) Describe(INodeViewModel node) => node switch {

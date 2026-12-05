@@ -143,6 +143,33 @@ namespace Foreman.Mac.Views.Networks {
             return shortage is null ? $"{head}\n{detail}" : $"{head}\n{detail}\n{shortage}";
         }
 
+        public static string LoadsRate(double loadsPerMinute) => Trimmed(loadsPerMinute) + "/min";
+
+        public static string SpokenLoadsRate(double loadsPerMinute) => Trimmed(loadsPerMinute) + " per minute";
+
+        public static string SpokenSeconds(double seconds) => Math.Round(seconds, 1).ToString("0.#", DisplayCulture.Format) + " seconds";
+
+        public static string AllPulled(string network) => $"Every item on {network} is already pulled here.";
+
+        public const string StationFootnote = "Station counts are estimates. They assume inserters move between wagons and full or empty chests.";
+
+        public static string Shortage(ProductionGraph graph, NetworkReport report, Network network, ItemQualityPair item, ProductionGraph.RateUnit unit) {
+            double supplied = 0, wanted = 0;
+            bool fixedCause = false;
+            foreach (NetworkNode member in graph.MembersOf(network))
+                if (report.For(member) is { } memberCount)
+                    foreach (NetworkItemCount entry in memberCount.Items.Where(i => i.Item == item)) {
+                        supplied += entry.Loading ? entry.InPerSec : 0;
+                        wanted += entry.Loading ? 0 : entry.WantedOutPerSec;
+                        fixedCause |= entry.CausedByFixed;
+                    }
+            return ShortSentence(network.Kind, network.Name, item.FriendlyName ?? "", supplied, wanted, network.FixedCount, fixedCause, unit);
+        }
+
+        public static string OrdinaryLinkNote(TransportKind kind) => kind == TransportKind.Train
+            ? "Trains are counted on a train network. Route this item through a train node to count them."
+            : "Robots are counted on a bot network. Route this item through a bot node to count them.";
+
         public static string OrdinaryLinkTooltip(string item, TransportKind kind) =>
             $"{item} by {(kind == TransportKind.Train ? "train" : "bots")}\nNot on a network, so nothing is counted.";
     }
