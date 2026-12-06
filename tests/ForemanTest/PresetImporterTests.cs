@@ -510,7 +510,7 @@ namespace ForemanTest {
             const string p2 = "{\"mods\":[],\"items\":[{\"name\":\"iron-plate\"}]}";
             var (installPath, modsPath, scratchDir) = BuildFixture("", "{}", p2);
             string userPresetsDir = NewTempDir();
-            SeedPreset(userPresetsDir, "Existing Preset");
+            var seeded = SeedPreset(userPresetsDir, "Existing Preset");
 
             PresetImporter.Result result = await PresetImporter.ProcessPreset(
                 installPath, new FactorioGameVersion(2, 0, 76), modsPath, scratchDir, "Existing Preset", userPresetsDir,
@@ -518,9 +518,32 @@ namespace ForemanTest {
 
             Assert.AreEqual(PresetImportOutcome.Ok, result.Outcome);
             Assert.IsTrue(File.ReadAllText(Path.Combine(userPresetsDir, "Existing Preset.pjson")).Contains("iron-plate", StringComparison.Ordinal));
-            Assert.AreNotEqual("originaljson", File.ReadAllText(Path.Combine(userPresetsDir, "Existing Preset.json")));
-            Assert.AreEqual(3, Directory.GetFiles(userPresetsDir).Length);
+            foreach ((string extension, byte[] bytes) in seeded)
+                CollectionAssert.AreNotEqual(bytes, File.ReadAllBytes(Path.Combine(userPresetsDir, "Existing Preset" + extension)), extension);
+            CollectionAssert.AreEquivalent(new[] { "Existing Preset.dat", "Existing Preset.json", "Existing Preset.pjson" },
+                Directory.GetFiles(userPresetsDir).Select(Path.GetFileName).ToArray());
             Assert.IsEmpty(Directory.GetFiles(scratchDir, "Existing Preset.*", SearchOption.AllDirectories));
+        }
+
+        [TestMethod]
+        public async Task ProcessPreset_SwapFailsAfterTheFirstMove_RestoresTheOriginalsByteForByte() {
+            var (installPath, modsPath, scratchDir) = BuildFixture("", "{}", "{\"mods\":[]}");
+            string userPresetsDir = NewTempDir();
+            var seeded = SeedPreset(userPresetsDir, "Existing Preset");
+            int moves = 0;
+            PresetImporter.SwapMoveHook = _ => { if (++moves == 2) throw new IOException("disk gone"); };
+
+            try {
+                await Assert.ThrowsExactlyAsync<IOException>(() => PresetImporter.ProcessPreset(
+                    installPath, new FactorioGameVersion(2, 0, 76), modsPath, scratchDir, "Existing Preset", userPresetsDir,
+                    new Progress<KeyValuePair<int, string>>(), AlwaysContinue, CancellationToken.None));
+            } finally {
+                PresetImporter.SwapMoveHook = null;
+            }
+
+            AssertSeededPresetUntouched(userPresetsDir, "Existing Preset", seeded);
+            CollectionAssert.AreEquivalent(new[] { "Existing Preset.dat", "Existing Preset.json", "Existing Preset.pjson" },
+                Directory.GetFiles(userPresetsDir).Select(Path.GetFileName).ToArray());
         }
 
         //---- debris location: errorExporting.json + debug dumps land in scratch, never the Factorio bundle ----
