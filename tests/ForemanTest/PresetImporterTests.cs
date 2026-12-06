@@ -451,6 +451,78 @@ namespace ForemanTest {
             AssertSeededPresetUntouched(userPresetsDir, "Existing Preset", seeded);
         }
 
+        [TestMethod]
+        public async Task ProcessPreset_ModMismatchAfterExport_LeavesAnExistingSameNamedPresetUntouched() {
+            var (installPath, modsPath, scratchDir) = BuildFixture("", "{}", "{\"mods\":[{\"name\":\"ghost-mod\",\"version\":\"1.0.0\"}]}");
+            string userPresetsDir = NewTempDir();
+            var seeded = SeedPreset(userPresetsDir, "Existing Preset");
+
+            PresetImporter.Result result = await PresetImporter.ProcessPreset(
+                installPath, new FactorioGameVersion(2, 0, 76), modsPath, scratchDir, "Existing Preset", userPresetsDir,
+                new Progress<KeyValuePair<int, string>>(), AlwaysContinue, CancellationToken.None);
+
+            Assert.AreEqual(PresetImportOutcome.Failed, result.Outcome);
+            Assert.AreEqual(FactorioRunFailure.ModInconsistency, result.Failure);
+            AssertSeededPresetUntouched(userPresetsDir, "Existing Preset", seeded);
+        }
+
+        [TestMethod]
+        public async Task ProcessPreset_MissingIconsDeclined_LeavesAnExistingSameNamedPresetUntouched() {
+            string macOsDir = StubFactorioHarness.CreateExecutableDirectory();
+            string installPath = Path.GetDirectoryName(macOsDir)!;
+            Directory.CreateDirectory(Path.Combine(installPath, "data", "base", "graphics"));
+            const string p1 = "{\"items\":[{\"icon_name\":\"icon.i.iron-plate\",\"icon_data\":{\"icon\":\"__base__/graphics/missing.png\",\"icon_size\":32}}]}";
+            StubFactorioHarness.WriteExportScript(macOsDir, "", p1, "{\"mods\":[]}");
+            string userPresetsDir = NewTempDir();
+            var seeded = SeedPreset(userPresetsDir, "Existing Preset");
+
+            PresetImporter.Result result = await PresetImporter.ProcessPreset(
+                installPath, new FactorioGameVersion(2, 0, 76), NewTempDir(), NewTempDir(), "Existing Preset", userPresetsDir,
+                new Progress<KeyValuePair<int, string>>(), NeverContinue, CancellationToken.None);
+
+            Assert.AreEqual(PresetImportOutcome.Cancel, result.Outcome);
+            AssertSeededPresetUntouched(userPresetsDir, "Existing Preset", seeded);
+            CollectionAssert.AreEquivalent(new[] { "Existing Preset.dat", "Existing Preset.json", "Existing Preset.pjson" },
+                Directory.GetFiles(userPresetsDir).Select(Path.GetFileName).ToArray());
+        }
+
+        [TestMethod]
+        public async Task ProcessPreset_CancelledMidImport_LeavesAnExistingSameNamedPresetUntouched() {
+            string macOsDir = StubFactorioHarness.CreateExecutableDirectory();
+            string installPath = Path.GetDirectoryName(macOsDir)!;
+            Directory.CreateDirectory(Path.Combine(installPath, "data", "base", "graphics"));
+            const string p1 = "{\"items\":[{\"icon_name\":\"icon.i.iron-plate\",\"icon_data\":{\"icon\":\"__base__/graphics/missing.png\",\"icon_size\":32}}]}";
+            StubFactorioHarness.WriteExportScript(macOsDir, "", p1, "{\"mods\":[]}");
+            string userPresetsDir = NewTempDir();
+            var seeded = SeedPreset(userPresetsDir, "Existing Preset");
+            using var cts = new CancellationTokenSource();
+
+            PresetImporter.Result result = await PresetImporter.ProcessPreset(
+                installPath, new FactorioGameVersion(2, 0, 76), NewTempDir(), NewTempDir(), "Existing Preset", userPresetsDir,
+                new Progress<KeyValuePair<int, string>>(), (_, _) => { cts.Cancel(); return Task.FromResult(false); }, cts.Token);
+
+            Assert.AreEqual(PresetImportOutcome.Cancel, result.Outcome);
+            AssertSeededPresetUntouched(userPresetsDir, "Existing Preset", seeded);
+        }
+
+        [TestMethod]
+        public async Task ProcessPreset_SucceedingOverAnExistingPreset_ReplacesAllThreeFiles_AndLeavesNoStaging() {
+            const string p2 = "{\"mods\":[],\"items\":[{\"name\":\"iron-plate\"}]}";
+            var (installPath, modsPath, scratchDir) = BuildFixture("", "{}", p2);
+            string userPresetsDir = NewTempDir();
+            SeedPreset(userPresetsDir, "Existing Preset");
+
+            PresetImporter.Result result = await PresetImporter.ProcessPreset(
+                installPath, new FactorioGameVersion(2, 0, 76), modsPath, scratchDir, "Existing Preset", userPresetsDir,
+                new Progress<KeyValuePair<int, string>>(), AlwaysContinue, CancellationToken.None);
+
+            Assert.AreEqual(PresetImportOutcome.Ok, result.Outcome);
+            Assert.IsTrue(File.ReadAllText(Path.Combine(userPresetsDir, "Existing Preset.pjson")).Contains("iron-plate", StringComparison.Ordinal));
+            Assert.AreNotEqual("originaljson", File.ReadAllText(Path.Combine(userPresetsDir, "Existing Preset.json")));
+            Assert.AreEqual(3, Directory.GetFiles(userPresetsDir).Length);
+            Assert.IsEmpty(Directory.GetFiles(scratchDir, "Existing Preset.*", SearchOption.AllDirectories));
+        }
+
         //---- debris location: errorExporting.json + debug dumps land in scratch, never the Factorio bundle ----
 
         [TestMethod]

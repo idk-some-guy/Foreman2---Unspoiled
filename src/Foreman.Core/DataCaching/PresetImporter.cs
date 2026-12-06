@@ -53,6 +53,7 @@ namespace Foreman.DataCaching {
             Directory.CreateDirectory(scratchDirectory);
             string tempSavePath = Path.Combine(scratchDirectory, "temp-save.zip");
             string presetBasePath = Path.Combine(userPresetsDirectory, newPresetName);
+            string stagingBasePath = Path.Combine(scratchDirectory, "preset-staging", newPresetName);
 
             //considering that we got here with factorio.exe checks (the caller's own pre-flight validation),
             //this is a bit redundant. but whatevs. (upstream's own comment, kept verbatim)
@@ -148,8 +149,15 @@ namespace Foreman.DataCaching {
                 CleanupFailedImport(tempSavePath, modsPath);
                 return Fail(AnotherInstanceMessage, FactorioRunFailure.AnotherInstanceRunning);
             }
-            Result written = await WritePresetFromExportOutput(
-                resultString, Path.Combine(installPath, "data"), modsPath, scratchDirectory, presetBasePath, progress, confirmContinueWithMissingIconsAsync, token).ConfigureAwait(false);
+            Result written;
+            try {
+                written = await WritePresetFromExportOutput(
+                    resultString, Path.Combine(installPath, "data"), modsPath, scratchDirectory, stagingBasePath, progress, confirmContinueWithMissingIconsAsync, token).ConfigureAwait(false);
+                if (written.Outcome == PresetImportOutcome.Ok)
+                    PromoteStagedPreset(stagingBasePath, presetBasePath);
+            } finally {
+                DeletePresetFiles(stagingBasePath);
+            }
             if (written.Outcome != PresetImportOutcome.Ok) {
                 CleanupFailedImport(tempSavePath, modsPath);
                 return written;
@@ -270,6 +278,13 @@ namespace Foreman.DataCaching {
             }
 
             return new Result { Outcome = PresetImportOutcome.Ok, NewPresetName = Path.GetFileName(presetBasePath) };
+        }
+
+        private static void PromoteStagedPreset(string stagingBasePath, string presetBasePath) {
+            Directory.CreateDirectory(Path.GetDirectoryName(presetBasePath)!);
+            foreach (string extension in new[] { ".pjson", ".json", ".dat" })
+                if (File.Exists(stagingBasePath + extension))
+                    File.Move(stagingBasePath + extension, presetBasePath + extension, overwrite: true);
         }
 
         private static void DeletePresetFiles(string presetBasePath) {

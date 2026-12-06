@@ -178,5 +178,35 @@ namespace Foreman.Mac.UiTests.Sheets {
 
             Assert.Equal("Continue updating with missing icons?", title);
         }
+
+        [AvaloniaFact]
+        public async Task UpdateSheet_RealPipelineFailing_LeavesTheExistingPresetFilesUntouched() {
+            string macOsDir = Path.Combine(NewTempDir(), "factorio.app", "Contents", "MacOS");
+            Directory.CreateDirectory(macOsDir);
+            string exePath = Path.Combine(macOsDir, "factorio");
+            File.WriteAllText(exePath, "#!/bin/sh\ncase \"$1\" in\n--version) printf 'Version: 2.0.76 (build 1, mac64, headless)\\n';;\n*) touch ./temp-save.zip; printf 'nothing useful\\n';;\nesac\nexit 0\n");
+            File.SetUnixFileMode(exePath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+            string presets = NewTempDir();
+            var originals = new Dictionary<string, string>();
+            foreach (string extension in new[] { ".pjson", ".json", ".dat" }) {
+                originals[extension] = "original" + extension;
+                File.WriteAllText(Path.Combine(presets, "Old Modpack" + extension), originals[extension]);
+            }
+            var sheet = PresetImportSheet.ForUpdate(Existing, []);
+            sheet.PresetsDirectoryOverride = presets;
+            sheet.ScratchDirectoryOverride = NewTempDir();
+            sheet.FactorioLocationTextBoxControl.Text = Path.GetDirectoryName(macOsDir);
+            sheet.ModsLocationTextBoxControl.Text = WriteModsFolder();
+            (_, SheetHost host, Task<bool?> _) = SheetFixture.Present(sheet);
+
+            await sheet.RunImportAsync().WaitAsync(Timeout);
+            AnimationClock.Settle();
+
+            Assert.Equal(StatePanelShape.Error, SheetFixture.StripOf(host).Shape);
+            Assert.Null(sheet.DialogResultValue);
+            foreach ((string extension, string content) in originals)
+                Assert.Equal(content, File.ReadAllText(Path.Combine(presets, "Old Modpack" + extension)));
+            Assert.Equal(3, Directory.GetFiles(presets).Length);
+        }
     }
 }

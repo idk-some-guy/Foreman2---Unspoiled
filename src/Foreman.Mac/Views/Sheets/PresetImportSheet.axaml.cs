@@ -41,6 +41,8 @@ namespace Foreman.Mac.Views.Sheets {
         internal bool? DialogResultValue { get; private set; }
 
         internal string? HomeOverride { get; set; }
+        internal string? PresetsDirectoryOverride { get; set; }
+        internal string? ScratchDirectoryOverride { get; set; }
 
         internal Func<Task<string?>>? BrowseFactorioLocationStub { get; set; }
         internal Func<Task<string?>>? BrowseModsLocationStub { get; set; }
@@ -291,7 +293,7 @@ namespace Foreman.Mac.Views.Sheets {
                 (a, b, c, d, e, f, g, h) => PresetImporter.ProcessPreset(a, installCheck.GameVersion!.Value, b, c, d, e, f, g, h);
             var process = ProcessPresetStub ?? defaultProcess;
             PresetImporter.Result result = await Task.Run(() => process(
-                installPath, modsPath, AppPaths.ScratchDirectory, NewPresetName, AppPaths.UserPresetsDirectory,
+                installPath, modsPath, ScratchDirectoryOverride ?? AppPaths.ScratchDirectory, NewPresetName, PresetsDirectoryOverride ?? AppPaths.UserPresetsDirectory,
                 progress, ConfirmContinueWithMissingIconsAsync, cts.Token)).ConfigureAwait(true);
             if (disposed)
                 return;
