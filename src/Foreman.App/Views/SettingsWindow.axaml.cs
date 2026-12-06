@@ -82,7 +82,7 @@ namespace Foreman.App.Views {
         private readonly Dictionary<SKBitmap, Bitmap> bakedIconCache = [];
 
         private const double FixedWidth = 520, FixedHeight = 480, MaxResizableWidth = 900, MaxResizableHeight = 760;
-        private const double LinuxMinWidth = 688, LinuxMinHeight = 480, LinuxMaxWidth = 1068, LinuxMaxHeight = 760;
+        private const double LinuxMinWidth = 688, LinuxMinHeight = 480, LinuxMaxWidth = 1068, LinuxMaxHeight = 760, SidebarCaptionGap = 8;
         private readonly UiChrome chrome = Chrome.Current;
         private readonly List<SidebarRow> sidebarRows = [];
         private readonly List<TextBlock> sidebarCaptions = [];
@@ -311,6 +311,16 @@ namespace Foreman.App.Views {
                 caption.Classes.Add("caption");
                 caption.Classes.Add("tertiary");
                 AutomationProperties.SetAccessibilityView(caption, AccessibilityView.Raw);
+                row.TemplateApplied += (_, e) => {
+                    if (e.NameScope.Find<TextBlock>("PART_Label") is not { } label)
+                        return;
+                    void Reserve() => label.Margin = new Thickness(0, 0, caption.Bounds.Width + SidebarCaptionGap, 0);
+                    Reserve();
+                    caption.PropertyChanged += (_, a) => {
+                        if (a.Property == BoundsProperty)
+                            Reserve();
+                    };
+                };
                 sidebarRows.Add(row);
                 sidebarCaptions.Add(caption);
                 list.Children.Add(new Grid { Children = { row, caption } });

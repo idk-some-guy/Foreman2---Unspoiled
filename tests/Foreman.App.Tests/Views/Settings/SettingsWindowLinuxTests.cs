@@ -5,7 +5,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.Tests.Inspector;
 using Foreman.App.Tests.support;
@@ -40,9 +39,6 @@ namespace Foreman.App.Tests.Views.Settings {
 
         private static Color ResourceColor(Control host, string key) =>
             host.TryFindResource(key, host.ActualThemeVariant, out object? value) ? (Color)value! : throw new InvalidOperationException(key);
-
-        private static (double Width, double Height) ContentSize(SettingsWindow window) =>
-            (window.ClientSize.Width, window.ClientSize.Height - WindowFrame.HeaderExtra);
 
         [AvaloniaFact]
         public void KdeTitlesTheWindowConfigureAndSizesItFromTheLinuxBounds() {
@@ -103,6 +99,62 @@ namespace Foreman.App.Tests.Views.Settings {
         }
 
         [AvaloniaFact]
+        public void TabLeavesTheSidebarForThePaneInsteadOfTheNextRow() {
+            using var scope = ChromeScope.Open(UiChrome.Kde);
+            SettingsWindow window = Shown();
+            window.SidebarRows[0].Focus(NavigationMethod.Tab);
+
+            WindowKeys.Press(window, Key.Tab);
+
+            var focused = Assert.IsAssignableFrom<Visual>(window.FocusManager!.GetFocusedElement());
+            Assert.DoesNotContain(focused, window.SidebarRows);
+            Assert.True(window.TabBodyControl.IsVisualAncestorOf(focused));
+            Assert.Equal(0, window.ActiveTabIndex);
+        }
+
+        [AvaloniaFact]
+        public void AltDigitStillSwitchesPanesWhileATextBoxHoldsFocus() {
+            using var scope = ChromeScope.Open(UiChrome.Kde);
+            SettingsWindow window = Shown();
+            window.SimulateTabClick(1);
+            Dispatcher.UIThread.RunJobs();
+            TextBox box = window.EnabledObjectsTabControl.GetVisualDescendants().OfType<TextBox>().First();
+            box.Focus();
+            Assert.Same(box, window.FocusManager!.GetFocusedElement());
+
+            WindowKeys.Press(window, Key.D3, KeyModifiers.Alt);
+
+            Assert.Equal(2, window.ActiveTabIndex);
+            Assert.Same(window.GeneralTabControl, window.TabBodyControl.Content);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(1.0)]
+        [InlineData(1.5)]
+        public void EveryRowKeepsItsLabelClearOfTheChordCaption(double scale) {
+            using var scope = ChromeScope.Open(UiChrome.Kde);
+            SettingsWindow window = Shown();
+            try {
+                WindowScaler.SetScale(scale);
+                Dispatcher.UIThread.RunJobs();
+                Dispatcher.UIThread.RunJobs();
+
+                for (int i = 0; i < Panes.Length; i++) {
+                    SidebarRow row = window.SidebarRows[i];
+                    TextBlock caption = window.SidebarCaptions[i];
+                    TextBlock label = row.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PART_Label");
+                    Rect labelBounds = new(label.TranslatePoint(default, window)!.Value, label.Bounds.Size);
+                    Rect captionBounds = new(caption.TranslatePoint(default, window)!.Value, caption.Bounds.Size);
+                    Rect rowBounds = new(row.TranslatePoint(default, window)!.Value, row.Bounds.Size);
+                    Assert.True(labelBounds.Right <= captionBounds.Left, $"{Panes[i]}: label ends {labelBounds.Right}, caption starts {captionBounds.Left}");
+                    Assert.True(captionBounds.Right <= rowBounds.Right, $"{Panes[i]}: caption ends {captionBounds.Right}, row ends {rowBounds.Right}");
+                }
+            } finally {
+                WindowScaler.SetScale(1.0);
+            }
+        }
+
+        [AvaloniaFact]
         public void FocusingARowSelectsItsPane() {
             using var scope = ChromeScope.Open(UiChrome.Kde);
             SettingsWindow window = Shown();
@@ -160,7 +212,7 @@ namespace Foreman.App.Tests.Views.Settings {
 
                 Assert.Equal(252, window.FrameBarControl!.SidebarWidth, 0.5);
                 Assert.Equal(252, window.PaneSidebarControl.Bounds.Width, 0.5);
-                Assert.Equal((688 * 1.5, 480 * 1.5 + WindowFrame.HeaderExtra), (window.MinWidth, window.MinHeight));
+                Assert.Equal((1032d, 789d), (window.MinWidth, window.MinHeight));
             } finally {
                 WindowScaler.SetScale(1.0);
             }
@@ -172,7 +224,7 @@ namespace Foreman.App.Tests.Views.Settings {
             SettingsWindow window = Shown();
 
             Assert.Equal((688d, 480d + 46, 1068d, 760d + 46), (window.MinWidth, window.MinHeight, window.MaxWidth, window.MaxHeight));
-            Assert.Equal((688d, 480d), ContentSize(window));
+            Assert.Equal((688d, 480d + 46), (window.ClientSize.Width, window.ClientSize.Height));
         }
 
         [AvaloniaFact]
@@ -181,23 +233,25 @@ namespace Foreman.App.Tests.Views.Settings {
             var service = new SettingsService(tempDir, isMacOsOverride: false);
             AppSettings settings = service.Load();
             SettingsWindow window = Shown(settings);
+            window.Session = new SettingsSession(settings, service, (App)Application.Current!, () => Task.CompletedTask, _ => Task.CompletedTask, _ => { });
             window.Width = 800;
             window.Height = 600;
             Dispatcher.UIThread.RunJobs();
             window.SimulateTabClick(3);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal((800d, 600d), ContentSize(window));
+            Assert.Equal((800d, 600d), (window.ClientSize.Width, window.ClientSize.Height));
 
             window.Close();
-            Dispatcher.UIThread.RunJobs();
-            Assert.Equal((800d, 600d), (settings.LinuxSettingsWidth, settings.LinuxSettingsHeight));
-            service.Save(settings);
+            for (int i = 0; i < 5; i++)
+                Dispatcher.UIThread.RunJobs();
 
-            SettingsWindow reopened = Shown(service.Load());
+            AppSettings saved = new SettingsService(tempDir, isMacOsOverride: false).Load();
+            Assert.Equal((800d, 600d), (saved.LinuxSettingsWidth, saved.LinuxSettingsHeight));
+            SettingsWindow reopened = Shown(saved);
             Assert.Equal((800d, 600d), (reopened.Width, reopened.Height));
             reopened.SimulateTabClick(5);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal((800d, 600d), ContentSize(reopened));
+            Assert.Equal((800d, 600d), (reopened.ClientSize.Width, reopened.ClientSize.Height));
         }
 
         [AvaloniaFact]
