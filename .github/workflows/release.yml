@@ -144,8 +144,10 @@ jobs:
           RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
           echo "$NOTES" > release-notes.md
+          ls dist/Foreman2.dmg dist/Foreman2-*-linux-x64.tar.gz dist/Foreman2-*-linux-arm64.tar.gz
           gh release create "$RELEASE_TAG" \
             dist/Foreman2.dmg \
             dist/Foreman2-*-linux-x64.tar.gz \
+            dist/Foreman2-*-linux-arm64.tar.gz \
             --title "$RELEASE_TAG" \
             --notes-file release-notes.md

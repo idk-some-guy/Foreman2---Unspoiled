@@ -7,7 +7,19 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 mkdir -p "$DATA_HOME/applications" "$DATA_HOME/mime/packages"
-sed "s|@INSTALL_DIR@|$DIR|" "$DIR/$APP_ID.desktop" > "$DATA_HOME/applications/$APP_ID.desktop"
+INSTALL_DIR="$DIR" awk '
+BEGIN {
+  d = ENVIRON["INSTALL_DIR"]; q = ""
+  for (i = 1; i <= length(d); i++) {
+    c = substr(d, i, 1)
+    if (c == "\\") q = q "\\\\\\\\"
+    else if (c == "\"" || c == "`" || c == "$") q = q "\\\\" c
+    else if (c == "%") q = q "%%"
+    else q = q c
+  }
+}
+{ i = index($0, "@INSTALL_DIR@"); if (i) $0 = substr($0, 1, i - 1) q substr($0, i + 13); print }
+' "$DIR/$APP_ID.desktop" > "$DATA_HOME/applications/$APP_ID.desktop"
 cp "$DIR/$APP_ID.xml" "$DATA_HOME/mime/packages/$APP_ID.xml"
 
 for n in 16 32 48 64 128 256 512; do

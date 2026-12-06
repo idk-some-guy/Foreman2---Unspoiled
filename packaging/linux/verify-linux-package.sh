@@ -81,10 +81,22 @@ check_arch() {
   for n in $ICON_SIZES; do
     [ -f "$share/icons/hicolor/${n}x${n}/apps/$APP_ID.png" ] && pass "$arch ${n}x${n} icon installed" || fail "$arch ${n}x${n} icon not installed"
   done
-  grep -qx "Exec=$stage/$LAUNCHER %F" "$share/applications/$APP_ID.desktop" 2> /dev/null && pass "$arch installed Exec points at the launcher" || fail "$arch installed Exec does not point at the launcher"
+  grep -qxF "Exec=\"$stage/$LAUNCHER\" %F" "$share/applications/$APP_ID.desktop" 2> /dev/null && pass "$arch installed Exec points at the launcher" || fail "$arch installed Exec does not point at the launcher"
   if env -u XDG_DATA_HOME HOME="$home" "$stage/install-desktop-entry.sh" > /dev/null 2>&1; then pass "$arch install-desktop-entry.sh is re-runnable"; else fail "$arch install-desktop-entry.sh failed on a second run"; fi
 
+  local spaced="$EXTRACT_DIR/with space/$arch" spaced_share
+  spaced_share="$spaced/data home"
+  mkdir -p "$spaced"
+  cp -R "$stage" "$spaced/app dir"
+  if XDG_DATA_HOME="$spaced_share" "$spaced/app dir/install-desktop-entry.sh" > /dev/null 2>&1 \
+    && grep -qxF "Exec=\"$spaced/app dir/$LAUNCHER\" %F" "$spaced_share/applications/$APP_ID.desktop"; then
+    pass "$arch installs with spaces in the install and data paths"
+  else
+    fail "$arch install with spaces in the install and data paths failed"
+  fi
+
   if need_tool desktop-file-validate; then
+    if [ -f "$spaced_share/applications/$APP_ID.desktop" ] && desktop-file-validate "$spaced_share/applications/$APP_ID.desktop"; then pass "$arch spaced desktop entry validates"; else fail "$arch spaced desktop entry fails desktop-file-validate"; fi
     if [ -f "$share/applications/$APP_ID.desktop" ] && desktop-file-validate "$share/applications/$APP_ID.desktop"; then pass "$arch desktop entry validates"; else fail "$arch desktop entry fails desktop-file-validate"; fi
   fi
 }
