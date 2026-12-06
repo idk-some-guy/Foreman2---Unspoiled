@@ -11,6 +11,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.App.Menus;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models;
@@ -107,6 +109,7 @@ namespace Foreman.App.Views {
         public PresetComparatorWindow(IReadOnlyList<Preset> presets) {
             InitializeComponent();
             ChromeClasses.Apply(this);
+            WindowFrame.Install(this, "Preset Comparator", "Preset Comparator");
             this.presets = presets;
 
             leftPresetPopUp = this.FindControl<PopUp>("LeftPresetPopUp")!;
@@ -139,7 +142,7 @@ namespace Foreman.App.Views {
                     Text = TabNames[i],
                     Glyph = (Geometry)this.FindResource(TabGlyphKeys[i])!,
                     GlyphFill = i == BeaconsTab ? (Geometry)this.FindResource("Kit.Glyph.Beacon.Fill.18")! : null,
-                    ToolTip = $"{TabNames[i]} \u2014 \u2318{i + 1}",
+                    ToolTip = $"{TabNames[i]} \u2014 {DigitChord(i)}",
                 });
             comparisonTabStrip.SelectedIndex = 1;
 
@@ -493,9 +496,14 @@ namespace Foreman.App.Views {
             rightOnlyList.ItemsSource = null;
         }
 
+        private static string DigitChord(int index) {
+            UiChrome chrome = Chrome.Current;
+            return chrome == UiChrome.Mac ? $"\u2318{index + 1}" : ShortcutText.Format(new KeyGesture(Key.D1 + index, LocalChords.PaneDigit(chrome)), chrome);
+        }
+
         private void OnPresetComparatorKeyDown(object? sender, KeyEventArgs e) {
-            bool primary = e.KeyModifiers == KeyModifiers.Meta;
-            if (primary && e.Key is >= Key.D1 and <= Key.D8) {
+            bool primary = e.KeyModifiers == PlatformModifiers.Primary;
+            if (e.KeyModifiers == LocalChords.PaneDigit(Chrome.Current) && e.Key is >= Key.D1 and <= Key.D8) {
                 e.Handled = true;
                 comparisonTabStrip.SelectedIndex = e.Key - Key.D1;
             } else if (primary && e.Key == Key.F) {

@@ -11,6 +11,7 @@ using Foreman.Kit;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Kit.Platform;
@@ -50,6 +51,7 @@ namespace Foreman.App.Views {
         public AddBrowserWindow() {
             InitializeComponent();
             ChromeClasses.Apply(this);
+            WindowFrame.Install(this, "Add to Graph", "Add to Graph");
 
             modeSwitch = this.FindControl<Segmented>("ModeSwitch")!;
             searchBox = this.FindControl<SearchField>("SearchBox")!;
@@ -79,7 +81,7 @@ namespace Foreman.App.Views {
 
             Button close = KitButton("Close", ButtonRowRole.Cancel);
             close.Click += (_, _) => Hide();
-            addButton = KitButton("Add", ButtonRowRole.Default);
+            addButton = KitButton(AccessKeys.Label("_Add"), ButtonRowRole.Default);
             addButton.Click += (_, _) => Vm?.Add();
             ButtonRow footerButtons = this.FindControl<ButtonRow>("FooterButtons")!;
             footerButtons.Items.Add(close);
@@ -174,7 +176,7 @@ namespace Foreman.App.Views {
             if (Vm is not AddBrowserViewModel vm || ClientSize.Width <= 0 || ClientSize.Height <= 0)
                 return;
             vm.WindowWidth = ClientSize.Width / WindowScaler.CurrentScale;
-            vm.WindowHeight = ClientSize.Height / WindowScaler.CurrentScale;
+            vm.WindowHeight = (ClientSize.Height - WindowFrame.HeaderExtra) / WindowScaler.CurrentScale;
         }
 
         private void OnDataContextChanged(object? sender, EventArgs e) {
@@ -186,7 +188,7 @@ namespace Foreman.App.Views {
             if (subscribedVm is not AddBrowserViewModel vm)
                 return;
             Width = vm.WindowWidth * WindowScaler.CurrentScale;
-            Height = vm.WindowHeight * WindowScaler.CurrentScale;
+            Height = vm.WindowHeight * WindowScaler.CurrentScale + WindowFrame.HeaderExtra;
             vm.PropertyChanged += OnVmPropertyChanged;
             ((INotifyCollectionChanged)vm.Groups).CollectionChanged += OnGroupsChanged;
             qualityPopUp.Items.Clear();

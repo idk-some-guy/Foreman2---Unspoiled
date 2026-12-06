@@ -2155,22 +2155,18 @@ namespace Foreman.App {
 
         private void MenuBringAllToFront() => Activate();
 
-        private const string RepositoryUrl = "https://github.com/idk-some-guy/Foreman2---Unspoiled";
+        private const string RepositoryUrl = ExternalLinks.RepositoryUrl;
 
         internal static string ReportIssueUrl() {
-            string body = $"Foreman 2 {AppVersion.ShortSemVer} · macOS {Environment.OSVersion.Version} · {RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}\n\n";
-            return $"{RepositoryUrl}/issues/new?body={Uri.EscapeDataString(body)}";
+            string description = Chrome.HostIsMac
+                ? $"Foreman 2 {AppVersion.ShortSemVer} · macOS {Environment.OSVersion.Version} · {RuntimeInformation.OSArchitecture.ToString().ToLowerInvariant()}"
+                : LinuxIssueInfo.Current(AppVersion.ShortSemVer, Chrome.Current);
+            return $"{RepositoryUrl}/issues/new?body={Uri.EscapeDataString(description + "\n\n")}";
         }
 
         private void OpenInBrowser(string url) => Async.Fire(OpenInBrowserAsync(url), nameof(OpenInBrowserAsync));
 
-        private async Task OpenInBrowserAsync(string url) {
-            if (await (LauncherOverride ?? Launcher).LaunchUriAsync(new Uri(url)).ConfigureAwait(true))
-                return;
-            var alert = new AlertSheet("Couldn’t open your web browser.", url, AlertButtons.YesNo, verb: "Copy Link", secondaryLabel: "OK");
-            if (await SheetHost.For(this).ShowAsync(alert).ConfigureAwait(true) == ConfirmChoice.Yes && Clipboard is { } clipboard)
-                await clipboard.SetTextAsync(url).ConfigureAwait(true);
-        }
+        private Task OpenInBrowserAsync(string url) => ExternalLinks.OpenAsync(this, LauncherOverride, url);
 
         private void MenuToggleShowToolbar() {
             searchRevealsToolbar = false;

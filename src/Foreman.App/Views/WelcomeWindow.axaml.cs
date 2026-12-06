@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
@@ -9,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
@@ -18,6 +20,8 @@ using Foreman.Kit;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.App.Menus;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Sheets;
@@ -28,15 +32,19 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Windows.Input;
 using System.Threading.Tasks;
 using ProgressBar = Foreman.Kit.Controls.ProgressBar;
 
 namespace Foreman.App.Views {
     internal sealed partial class WelcomeWindow : Window, IThemeAware {
         private const double BaseWidth = 660;
-        private const double BaseHeight = 420;
+        private const double MacHeight = 420;
+        private const double LinuxHeight = 392;
 
         private static (double Width, double Height)? rememberedSize;
+
+        private static double BaseHeight => Chrome.Current == UiChrome.Mac ? MacHeight : LinuxHeight;
 
         private readonly WelcomeHost host;
         private readonly WindowMinSizeScale minSizeScale;
@@ -65,6 +73,9 @@ namespace Foreman.App.Views {
             this.host = host;
             InitializeComponent();
             ChromeClasses.Apply(this);
+            if (Chrome.Current != UiChrome.Mac)
+                MinHeight = LinuxHeight;
+            HeaderBar? frameBar = WindowFrame.Install(this, "Foreman 2", "Foreman 2");
             ViewModel = new WelcomeViewModel(host);
             leftPane = this.FindControl<Border>("LeftPane")!;
             newGraphButton = this.FindControl<Button>("NewGraphButton")!;
@@ -85,7 +96,7 @@ namespace Foreman.App.Views {
             actionsGroup = this.FindControl<Grid>("ActionsGroup")!;
             recentsGroup = this.FindControl<Grid>("RecentsGroup")!;
 
-            BuildMenu();
+            BuildMenu(frameBar);
             this.FindControl<TextBlock>("VersionText")!.Text = AppVersion.VersionedDisplay;
             AutomationProperties.SetName(actionsGroup, "Actions and presets");
             newGraphButton.Content = ActionContent("New", "New Graph", "N");
@@ -168,7 +179,7 @@ namespace Foreman.App.Views {
             (double width, double height) = rememberedSize ?? (BaseWidth, BaseHeight);
             appliedScale = WindowScaler.CurrentScale;
             Width = Math.Max(width, BaseWidth) * appliedScale;
-            Height = Math.Max(height, BaseHeight) * appliedScale;
+            Height = Math.Max(height, BaseHeight) * appliedScale + WindowFrame.HeaderExtra;
         }
 
         private void RescaleSize() {
@@ -184,7 +195,7 @@ namespace Foreman.App.Views {
 
         private void RememberSize() {
             if (ClientSize.Width > 0 && ClientSize.Height > 0)
-                rememberedSize = (ClientSize.Width / appliedScale, ClientSize.Height / appliedScale);
+                rememberedSize = (ClientSize.Width / appliedScale, (ClientSize.Height - WindowFrame.HeaderExtra) / appliedScale);
         }
 
         private static ControlTheme KitTheme(string key) {
@@ -338,7 +349,7 @@ namespace Foreman.App.Views {
                 Label = row.Name,
                 PresetLabel = row.PresetLabel,
                 UnavailableMeta = row.UnavailableMeta,
-                HelpHints = "Delete Graph: Command Delete.",
+                HelpHints = Chrome.Current == UiChrome.Mac ? "Delete Graph: Command Delete." : "Delete Graph: Delete.",
                 NodeCount = row.NodeCount,
                 RelativeTime = row.RelativeTime,
                 AbsoluteTime = row.AbsoluteTime,
@@ -428,7 +439,11 @@ namespace Foreman.App.Views {
         private NativeMenuItem[] menuActions = [];
         private NativeMenuItem openRecentItem = new("Open Recent");
 
-        private void BuildMenu() {
+        private void BuildMenu(HeaderBar? frameBar) {
+            if (Chrome.Current != UiChrome.Mac) {
+                BuildMainMenu(frameBar);
+                return;
+            }
             NativeMenuItem Action(string header, Func<Task> run, KeyGesture gesture) => new(header) {
                 Command = new MainWindow.DeferredMenuCommand(new RelayCommand(() => Async.Fire(run(), header))),
                 Gesture = gesture,
@@ -453,6 +468,58 @@ namespace Foreman.App.Views {
             menu.Opening += (_, _) => SyncMenu();
             NativeMenu.SetMenu(this, menu);
             SyncMenu();
+        }
+
+        private NativeMenu? mainMenu;
+        private ToolbarItem? mainMenuItem;
+        private NativeMenuPopup? menuPopup;
+
+        internal NativeMenu? MainMenu => mainMenu;
+        internal ToolbarItem? MainMenuItem => mainMenuItem;
+        internal NativeMenuPopup? OpenMenuPopup => menuPopup;
+        internal ILauncher? LauncherOverride { get; set; }
+
+        private void BuildMainMenu(HeaderBar? frameBar) {
+            mainMenu = MenuModel.BuildWelcomeMenu(Chrome.Current, ResolveMenuCommand);
+            mainMenuItem = WindowFrame.CreateMainMenuItem();
+            mainMenuItem.Click += (_, _) => OpenMainMenu();
+            if (frameBar is not null) {
+                frameBar.EndContent = mainMenuItem;
+                return;
+            }
+            Grid row = this.FindControl<Grid>("HeaderRow")!;
+            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+            mainMenuItem.Height = row.Height;
+            mainMenuItem.Padding = new Thickness(0);
+            mainMenuItem.Margin = new Thickness(8, 0, 0, 0);
+            Grid.SetColumn(mainMenuItem, row.ColumnDefinitions.Count - 1);
+            row.Children.Add(mainMenuItem);
+        }
+
+        private void OpenMainMenu() {
+            if (mainMenu is null || mainMenuItem is null)
+                return;
+            menuPopup?.Menu.Close();
+            menuPopup = NativeMenuPopup.Show(mainMenu, mainMenuItem, PlacementMode.BottomEdgeAlignedRight);
+        }
+
+        private ICommand? ResolveMenuCommand(MenuCommand command) {
+            static ICommand Act(Action action) => new RelayCommand(action);
+            ICommand Open(string url) => Act(() => Async.Fire(ExternalLinks.OpenAsync(this, LauncherOverride, url), nameof(ExternalLinks.OpenAsync)));
+            return command switch {
+                MenuCommand.Settings => Act(() => Async.Fire(OpenSettingsAsync(), nameof(OpenSettingsAsync))),
+                MenuCommand.Help => Open(ExternalLinks.HelpUrl),
+                MenuCommand.KeyboardShortcuts => Open(ExternalLinks.KeyboardShortcutsUrl),
+                MenuCommand.ReportBug => Act(() => Async.Fire(ExternalLinks.OpenAsync(this, LauncherOverride, MainWindow.ReportIssueUrl()), nameof(ExternalLinks.OpenAsync))),
+                MenuCommand.About => Act(() => Async.Fire(new AboutWindow(AppVersion.VersionedDisplay) { LauncherOverride = LauncherOverride }.ShowDialog(this), nameof(AboutWindow.ShowDialog))),
+                MenuCommand.Quit => Act(() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown()),
+                _ => null,
+            };
+        }
+
+        private static async Task OpenSettingsAsync() {
+            if (await ShellHost.LiveWindowAsync().ConfigureAwait(true) is { } window)
+                window.Commands.SettingsCommand.Execute(null);
         }
 
         private void SyncMenu() {
@@ -621,10 +688,10 @@ namespace Foreman.App.Views {
         private void OnRecentKeyDown(object? sender, KeyEventArgs e) {
             if (SelectedRow is not { } row)
                 return;
-            if ((e.Key == Key.Return && e.KeyModifiers == KeyModifiers.None) || (e.Key == Key.Down && e.KeyModifiers == KeyModifiers.Meta)) {
+            if ((e.Key == Key.Return && e.KeyModifiers == KeyModifiers.None) || (e.Key == Key.Down && e.KeyModifiers == PlatformModifiers.Primary)) {
                 OpenSelected();
                 e.Handled = true;
-            } else if (e.Key == Key.Back && e.KeyModifiers == PlatformModifiers.Primary) {
+            } else if (Chrome.Current == UiChrome.Mac ? e.Key == Key.Back && e.KeyModifiers == PlatformModifiers.Primary : e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None) {
                 Async.Fire(DeleteRowAsync(row), nameof(DeleteRowAsync));
                 e.Handled = true;
             } else if ((e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.Shift) || e.Key == Key.Apps) {
@@ -634,6 +701,11 @@ namespace Foreman.App.Views {
         }
 
         private void OnWindowKeyDown(object? sender, KeyEventArgs e) {
+            if (e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.None && mainMenuItem is not null) {
+                OpenMainMenu();
+                e.Handled = true;
+                return;
+            }
             if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) {
                 if (host.HasOpenGraph()) {
                     Close();

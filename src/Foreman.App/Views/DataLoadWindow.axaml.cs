@@ -9,6 +9,7 @@ using Foreman;
 using Foreman.DataCaching;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.Views.Sheets;
 using Foreman.Kit.Platform;
@@ -94,6 +95,7 @@ namespace Foreman.App.Views {
                 Func<Window, string, string, Task>? showAlert, Func<TimeSpan>? clock = null, Func<TimeSpan, Action, IDisposable>? schedule = null) {
             InitializeComponent();
             ChromeClasses.Apply(this);
+            WindowFrame.Install(this, "Loading Preset", "Loading Preset", showButtons: false);
             this.load = load ?? ((p, cache, progress, ct) => cache.LoadAllData(p, progress, cancellationToken: ct));
             this.showAlert = showAlert ?? Dialogs.ShowWarningAsync;
             this.filterRecipes = filterRecipes;
@@ -140,7 +142,7 @@ namespace Foreman.App.Views {
             }
             loadingLayout.IsVisible = true;
             cancelButton.IsEnabled = true;
-            Height = LoadingHeight;
+            Height = LoadingHeight + WindowFrame.HeaderExtra;
             cancelRequested = false;
             attemptPending = true;
             return RunLoadAsync(id, currentPreset);
@@ -293,12 +295,12 @@ namespace Foreman.App.Views {
             CancelPendingAnnouncement();
             loadingLayout.IsVisible = false;
             root.Children.Add(failurePanel);
-            Height = FailureHeight;
+            Height = FailureHeight + WindowFrame.HeaderExtra;
             tryAgain.Focus();
         }
 
         private void OnWindowKeyDown(object? sender, KeyEventArgs e) {
-            bool primary = e.KeyModifiers == KeyModifiers.Meta;
+            bool primary = e.KeyModifiers == PlatformModifiers.Primary;
             bool escape = e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None;
             bool commandPeriod = e.Key == Key.OemPeriod && primary;
             bool commandW = e.Key == Key.W && primary;

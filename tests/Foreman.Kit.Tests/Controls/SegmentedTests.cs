@@ -88,6 +88,22 @@ namespace Foreman.Kit.Tests.Controls {
         }
 
         [AvaloniaFact]
+        public void Tooltips_AttachToTheirSegmentsAndFollowLaterChanges() {
+            using var fixture = new KitFixture();
+            Segmented segmented = Themed("Up", "Down", "Flat");
+            segmented.Tooltips.AddRange(["Up (Alt+1)", null, "Flat (Alt+3)"]);
+            fixture.Window.Content = segmented;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(["Up (Alt+1)", null, "Flat (Alt+3)"], Segments(segmented).Select(s => (string?)ToolTip.GetTip(s)));
+
+            segmented.Tooltips[1] = "Down (Alt+2)";
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Down (Alt+2)", ToolTip.GetTip(Segments(segmented)[1]));
+        }
+
+        [AvaloniaFact]
         public void Sizes_ComeFromTokens() {
             using var fixture = new KitFixture();
             Segmented segmented = Themed("Up", "Down");

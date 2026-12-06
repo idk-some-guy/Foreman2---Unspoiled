@@ -15,6 +15,8 @@ using Avalonia.VisualTree;
 using Foreman;
 using Foreman.Graph;
 using Foreman.App.Canvas;
+using Foreman.App.Menus;
+using Foreman.App.Platform;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
@@ -145,6 +147,13 @@ namespace Foreman.App.Views {
             exportButton.Click += (_, _) => Async.Fire(ExportCsvAsync(), nameof(ExportCsvAsync));
 
             AddHandler(KeyDownEvent, OnWindowKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
+            if (WindowFrame.Install(this, "Graph Summary") is { } frameBar) {
+                if (this.FindControl<Border>("ToolbarRow") is { } toolbarRow) {
+                    toolbarRow.Child = null;
+                    (toolbarRow.Parent as Panel)?.Children.Remove(toolbarRow);
+                }
+                frameBar.CenterContent = topSegment;
+            }
             minSizeScale = new WindowMinSizeScale(this);
             Opened += (_, _) => AppearanceHub.Current?.Subscribe(this);
             Closing += (_, _) => RememberGeometry();
@@ -229,7 +238,7 @@ namespace Foreman.App.Views {
 
         private void ApplySavedGeometry() {
             Width = DefaultWidth * WindowScaler.CurrentScale;
-            Height = DefaultHeight * WindowScaler.CurrentScale;
+            Height = DefaultHeight * WindowScaler.CurrentScale + WindowFrame.HeaderExtra;
             if (host.Settings is not AppSettings settings)
                 return;
             if (settings.GraphSummaryWidth is double width && settings.GraphSummaryHeight is double height) {
@@ -257,7 +266,8 @@ namespace Foreman.App.Views {
             settings.GraphSummarySegment = segment;
         }
 
-        internal void SetTitle(string graphName) => Title = $"Graph Summary — {graphName}";
+        internal void SetTitle(string graphName) =>
+            Title = Chrome.Current == UiChrome.Mac ? $"Graph Summary — {graphName}" : WindowTitles.Fixed("Graph Summary", Chrome.Current);
 
         private void ApplyMargins() {
             controlRow.Margin = new Thickness(EdgeInset, Token("Foreman.Space.Space4", 16), EdgeInset, 0);
@@ -656,18 +666,18 @@ namespace Foreman.App.Views {
         }
 
         private void OnWindowKeyDown(object? sender, KeyEventArgs e) {
-            bool meta = e.KeyModifiers.HasFlag(KeyModifiers.Meta);
-            bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
-            if (meta && e.Key == Key.W) {
+            UiChrome chrome = Chrome.Current;
+            bool primary = e.KeyModifiers.HasFlag(PlatformModifiers.Primary);
+            if (primary && e.Key == Key.W) {
                 Close();
                 e.Handled = true;
-            } else if (meta && e.Key == Key.F) {
+            } else if (primary && e.Key == Key.F) {
                 filterBox.Focus(NavigationMethod.Tab);
                 e.Handled = true;
-            } else if (meta && !alt && e.Key is >= Key.D1 and <= Key.D3) {
+            } else if (LocalChords.IsPaneDigit(e.KeyModifiers, chrome) && e.Key is >= Key.D1 and <= Key.D3) {
                 SelectSegment(e.Key - Key.D1);
                 e.Handled = true;
-            } else if (meta && alt && e.Key is >= Key.D1 and <= Key.D4) {
+            } else if (LocalChords.IsSubPaneDigit(e.KeyModifiers, chrome) && e.Key is >= Key.D1 and <= Key.D4) {
                 SelectSubSegment(e.Key - Key.D1);
                 e.Handled = true;
             } else if (e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) {

@@ -8,6 +8,12 @@ namespace Foreman.App.Menus {
 
         public static KeyModifiers SubPaneDigit(UiChrome chrome) => chrome == UiChrome.Mac ? KeyModifiers.Meta | KeyModifiers.Alt : KeyModifiers.Control;
 
+        public static bool IsPaneDigit(KeyModifiers modifiers, UiChrome chrome) =>
+            chrome == UiChrome.Mac ? modifiers.HasFlag(KeyModifiers.Meta) && !modifiers.HasFlag(KeyModifiers.Alt) : modifiers == PaneDigit(chrome);
+
+        public static bool IsSubPaneDigit(KeyModifiers modifiers, UiChrome chrome) =>
+            chrome == UiChrome.Mac ? modifiers.HasFlag(KeyModifiers.Meta) && modifiers.HasFlag(KeyModifiers.Alt) : modifiers == SubPaneDigit(chrome);
+
         public static IReadOnlyList<KeyGesture> StepLinkForward(UiChrome chrome) =>
             chrome == UiChrome.Mac ? [new(Key.Tab, KeyModifiers.Alt)] : [new(Key.OemCloseBrackets, KeyModifiers.Control)];
 

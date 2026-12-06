@@ -10,6 +10,8 @@ using Foreman.Kit;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.App.Menus;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models.Research;
@@ -45,6 +47,7 @@ namespace Foreman.App.Views.Research {
         public ResearchWindow() {
             InitializeComponent();
             ChromeClasses.Apply(this);
+            HeaderBar? frameBar = WindowFrame.Install(this, "Research", growWindow: false);
             segmentControl = this.FindControl<Segmented>("SegmentControl")!;
             toolbarRow = this.FindControl<Border>("ToolbarRow")!;
             bodyHost = this.FindControl<Border>("BodyHost")!;
@@ -53,6 +56,13 @@ namespace Foreman.App.Views.Research {
             this.FindControl<Panel>("SourceBarHost")!.Children.Add(sourceBar);
 
             segmentControl.Items.AddRange(SegmentLabels);
+            if (Chrome.Current != UiChrome.Mac)
+                segmentControl.Tooltips.AddRange(SegmentLabels.Select((label, i) => $"{label} ({ShortcutText.Format(new KeyGesture(Key.D1 + i, LocalChords.PaneDigit(Chrome.Current)), Chrome.Current)})"));
+            if (frameBar is not null) {
+                (toolbarRow.Parent as Panel)?.Children.Remove(toolbarRow);
+                toolbarRow.Child = null;
+                frameBar.CenterContent = segmentControl;
+            }
             AutomationProperties.SetName(segmentControl, "Research view");
             segmentControl.PropertyChanged += (_, e) => {
                 if (e.Property == Segmented.SelectedIndexProperty && !selecting)
@@ -129,7 +139,8 @@ namespace Foreman.App.Views.Research {
                 Async.Fire(flow.RunAsync(this, chooseAnother), nameof(ResearchSyncFlow.RunAsync));
         }
 
-        internal void SetTitle(string graphName) => Title = $"Research — {Dialogs.MiddleTruncate(graphName, 40)}";
+        internal void SetTitle(string graphName) =>
+            Title = Chrome.Current == UiChrome.Mac ? $"Research — {Dialogs.MiddleTruncate(graphName, 40)}" : WindowTitles.Research(graphName, Chrome.Current);
 
         internal void Refresh() {
             if (session is null)
@@ -186,18 +197,20 @@ namespace Foreman.App.Views.Research {
         public void RefreshTheme() => minSizeScale.Apply();
 
         private void OnWindowKeyDown(object? sender, KeyEventArgs e) {
-            bool meta = e.KeyModifiers.HasFlag(KeyModifiers.Meta);
+            UiChrome chrome = Chrome.Current;
+            bool primary = e.KeyModifiers.HasFlag(PlatformModifiers.Primary);
             bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
-            if (meta && e.Key == Key.W) {
+            bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            if (primary && e.Key == Key.W) {
                 Close();
                 e.Handled = true;
-            } else if (meta && !alt && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key is >= Key.D1 and <= Key.D3) {
+            } else if (LocalChords.IsPaneDigit(e.KeyModifiers, chrome) && !shift && e.Key is >= Key.D1 and <= Key.D3) {
                 SelectSegment(e.Key - Key.D1);
                 e.Handled = true;
-            } else if (meta && alt && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key is >= Key.D1 and <= Key.D3 && segment == 2) {
+            } else if (LocalChords.IsSubPaneDigit(e.KeyModifiers, chrome) && !shift && e.Key is >= Key.D1 and <= Key.D3 && segment == 2) {
                 technologies.SelectStateFilter(e.Key - Key.D1);
                 e.Handled = true;
-            } else if (meta && !alt && e.Key == Key.F && segment is 1 or 2) {
+            } else if (primary && !alt && e.Key == Key.F && segment is 1 or 2) {
                 if (segment == 1)
                     recipes.FocusFilter();
                 else

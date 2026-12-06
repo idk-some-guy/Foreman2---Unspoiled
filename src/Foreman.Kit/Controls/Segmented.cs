@@ -28,6 +28,8 @@ namespace Foreman.Kit.Controls {
 
         public AvaloniaList<string> Items { get; } = [];
 
+        public AvaloniaList<string?> Tooltips { get; } = [];
+
         internal int SelectionRepositions { get; private set; }
         internal int ColumnSizings { get; private set; }
 
@@ -61,6 +63,7 @@ namespace Foreman.Kit.Controls {
 
         public Segmented() {
             Items.CollectionChanged += (_, _) => Rebuild();
+            Tooltips.CollectionChanged += (_, _) => Rebuild();
             Classes.CollectionChanged += (_, _) => ApplyStateColors();
         }
 
@@ -145,6 +148,8 @@ namespace Foreman.Kit.Controls {
                     Padding = itemPadding,
                 };
                 segment.Classes.Add("segment");
+                if (i < Tooltips.Count && Tooltips[i] is { Length: > 0 } tooltip)
+                    ToolTip.SetTip(segment, tooltip);
 
                 int index = i;
                 segment.PointerReleased += (_, _) => SelectedIndex = index;

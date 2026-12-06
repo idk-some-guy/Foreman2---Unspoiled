@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Media;
 using Foreman.App.Canvas;
 using Foreman.App.Menus;
+using Foreman.App.Platform;
 using Foreman.App.Services;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
@@ -112,17 +113,8 @@ namespace Foreman.App {
         }
 
         private ToolbarItem BuildMainMenuItem() {
-            var item = new ToolbarItem {
-                Name = "MainMenuButton",
-                Theme = KitTheme("Kit.ToolbarItem"),
-                Glyph = Application.Current!.TryGetResource("Kit.Glyph.Menu.20", null, out object? glyph) ? glyph as Geometry : null,
-                AutomationName = "Main Menu",
-                Tooltip = MainMenuTooltip,
-                VerticalAlignment = VerticalAlignment.Center,
-                IsVisible = Chrome.Current == UiChrome.Gnome,
-            };
-            item.Classes.Add("icon-only");
-            item.Bind(Layoutable.WidthProperty, new DynamicResourceExtension("Foreman.Size.ToolbarItemIconOnlyWidth"));
+            ToolbarItem item = WindowFrame.CreateMainMenuItem();
+            item.IsVisible = Chrome.Current == UiChrome.Gnome;
             item.Click += (_, _) => ShowPopup(Menus.MainMenu, item, PlacementMode.BottomEdgeAlignedRight);
             return item;
         }
