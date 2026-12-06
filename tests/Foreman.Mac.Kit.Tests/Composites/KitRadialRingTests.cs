@@ -99,6 +99,24 @@ namespace Foreman.Mac.Kit.Tests.Composites {
         private static List<Ellipse> Ellipses(RadialRing ring) => [.. ring.GetVisualDescendants().OfType<Ellipse>()];
 
         [AvaloniaFact]
+        public void Labels_AreGivenTheirFullTextWidth() {
+            using var fixture = new KitFixture();
+            (Window window, RadialRing ring) = Shown(FourOutcome());
+            try {
+                TextBlock[] labels = [.. ring.GetVisualDescendants().OfType<TextBlock>().Where(l => !string.IsNullOrEmpty(l.Text))];
+                Assert.Equal(4, labels.Length);
+                foreach (TextBlock label in labels) {
+                    double shown = label.Bounds.Width;
+                    label.Measure(Size.Infinity);
+                    Assert.True(shown + 0.5 >= label.DesiredSize.Width, $"{label.Text} shown at {shown} of {label.DesiredSize.Width}");
+                }
+            }
+            finally {
+                window.Close();
+            }
+        }
+
+        [AvaloniaFact]
         public void KitRadialRing_IsAControlThemeTargetingRadialRing() {
             using var fixture = new KitFixture();
             Assert.Equal(typeof(RadialRing), KitRadialRingTheme().TargetType);

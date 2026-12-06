@@ -192,9 +192,11 @@ namespace Foreman.Mac.Kit.Composites {
                     HorizontalAlignment = HorizontalAlignment.Center,
                     IsHitTestVisible = false,
                 };
+                label.Measure(Size.Infinity);
+                double cellWidth = Math.Max(iconCellWidth, label.DesiredSize.Width);
                 var cell = new RadialCell {
                     IsVisible = filled,
-                    Width = iconCellWidth,
+                    Width = cellWidth,
                     Height = iconCellHeight,
                     Spacing = 2,
                     HorizontalAlignment = HorizontalAlignment.Center,
@@ -203,7 +205,7 @@ namespace Foreman.Mac.Kit.Composites {
                 AutomationProperties.SetName(cell, filled ? item!.Label : null);
 
                 Point center = RadialGeometry.PointOnCircle(69, RadialGeometry.SliceCenter(i)) + new Point(Center, Center);
-                Canvas.SetLeft(cell, center.X - (iconCellWidth / 2));
+                Canvas.SetLeft(cell, center.X - (cellWidth / 2));
                 Canvas.SetTop(cell, center.Y - (iconCellHeight / 2));
                 root.Children.Add(cell);
                 iconVisuals.Add((icon, label));
