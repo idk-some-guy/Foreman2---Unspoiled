@@ -212,7 +212,10 @@ namespace Foreman.App.Tests.Views {
 
             Assert.True(rig.Window.TitleBarRowControl.IsVisible);
             Assert.False(rig.Window.TitleBarSolveStatus.IsVisible);
-            Assert.True(rig.Window.Toolbar.ZoomStepper.SolveStatus.IsVisible || rig.Window.Toolbar.ZoomStepper.SolveStatus.Parent is not null);
+            Assert.False(rig.Window.MenuBarSolveSlot.IsVisible);
+            Assert.False(rig.Window.CanvasSolveCapsule.IsVisible);
+            Assert.NotSame(rig.Window.MenuBarSolveSlot, rig.Window.TitleBarSolveStatus.Parent);
+            Assert.NotSame(rig.Window.CanvasSolveCapsule, rig.Window.TitleBarSolveStatus.Parent);
         }
 
         [AvaloniaFact]
@@ -234,6 +237,30 @@ namespace Foreman.App.Tests.Views {
             Assert.Equal(0, BoundsIn(bar, rig.Window).Left);
             Assert.Same(rig.Window.Toolbar, bar.CenterContent);
             Assert.Same(rig.Window.GraphNameButton, bar.StartContent);
+        }
+
+        [AvaloniaFact]
+        public void GnomeMainHeaderBarPaintsNoTitleOverTheToolbar() {
+            using var rig = LinuxFrameRig.Open(UiChrome.Gnome);
+            MainWindow window = rig.Window;
+            SetGraphName(window, "Megabase");
+            SetDirty(window, true);
+            Settle();
+
+            Panel titleBox = Named<Panel>(window, "PART_TitleBox");
+            Assert.False(titleBox.IsEffectivelyVisible);
+            Assert.True(string.IsNullOrEmpty(window.MainHeaderBar!.Title));
+            Assert.True(string.IsNullOrEmpty(window.MainHeaderBar.Subtitle));
+
+            window.Settings = new AppSettings { ShowToolbar = false };
+            Settle();
+            Assert.True(titleBox.IsEffectivelyVisible);
+            Assert.Equal("Megabase", window.MainHeaderBar.Title);
+            Assert.Equal("Edited", window.MainHeaderBar.Subtitle);
+
+            window.Settings = new AppSettings { ShowToolbar = true };
+            Settle();
+            Assert.False(titleBox.IsEffectivelyVisible);
         }
 
         [AvaloniaFact]

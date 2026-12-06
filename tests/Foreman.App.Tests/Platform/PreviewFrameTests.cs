@@ -41,7 +41,7 @@ namespace Foreman.App.Tests.Platform {
             Assert.True(window.ExtendClientAreaToDecorationsHint);
             Assert.NotNull(window.MainHeaderBar);
             WindowButtons trailing = window.GetVisualDescendants().OfType<WindowButtons>().Single(b => b.Name == "PART_Trailing");
-            Assert.Equal(ButtonLayout.Fallback, window.MainHeaderBar.Layout);
+            Assert.DoesNotContain(window.GetVisualDescendants().OfType<Button>(), b => b.Name == "PART_Minimize");
             Button close = trailing.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PART_Close");
             Assert.True(close.IsVisible);
             Assert.Equal(KeyModifiers.Control, PlatformModifiers.Primary);

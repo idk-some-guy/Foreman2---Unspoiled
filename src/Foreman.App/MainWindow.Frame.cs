@@ -62,6 +62,7 @@ namespace Foreman.App {
             UiChrome chrome = Chrome.Current;
             if (chrome == UiChrome.Mac)
                 return;
+            canvasSolveCapsule.Padding = new Thickness(CapsuleSpace("Foreman.Space.CapsuleLeading"), 0, CapsuleSpace("Foreman.Space.CapsuleTrailing"), 0);
             canvasSolveCapsule.Bind(Border.BackgroundProperty, this.GetResourceObservable("Foreman.Color.PopoverMaterial", value => value is Color color ? new SolidColorBrush(color) : value as IBrush));
             canvasSolveCapsule.Bind(Border.CornerRadiusProperty, this.GetResourceObservable("Foreman.Size.ControlHeightRegular", value => new CornerRadius(value is double height ? height / 2 : 0)));
             canvasSolveCapsule.Bind(Layoutable.HeightProperty, this.GetResourceObservable("Foreman.Size.ControlHeightRegular", value => value as double?));
@@ -76,6 +77,8 @@ namespace Foreman.App {
             ApplyDocumentTitle();
             ApplyToolbarShown();
         }
+
+        private double CapsuleSpace(string key) => this.TryFindResource(key, ActualThemeVariant, out object? value) && value is double space ? space : 0;
 
         private void InstallKdeFrame() {
             ExtendClientAreaToDecorationsHint = false;
@@ -163,8 +166,9 @@ namespace Foreman.App {
                 AutomationProperties.SetName(graphNameButton!, $"{name}, graph menu");
             }
             if (headerBar is not null) {
-                headerBar.Title = name;
-                headerBar.Subtitle = ViewModel.EditedSubtitle;
+                bool titled = !IsToolbarShown;
+                headerBar.Title = titled ? name : null;
+                headerBar.Subtitle = titled ? ViewModel.EditedSubtitle : null;
             }
         }
 
@@ -216,6 +220,7 @@ namespace Foreman.App {
                 (shown ? titleBarSolveStatus : toolbar.ZoomStepper.SolveStatus).IsErrorPopoverOpen = false;
                 PlaceSolveStatus(shown);
             }
+            ApplyDocumentTitle();
             ApplyMainMenuItemVisibility();
         }
 

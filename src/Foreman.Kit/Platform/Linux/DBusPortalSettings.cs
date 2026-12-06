@@ -18,13 +18,14 @@ namespace Foreman.Kit.Platform.Linux {
         public static async Task<DBusPortalSettings?> TryConnectAsync() {
             if (DBusAddress.Session is not { Length: > 0 } address)
                 return null;
+            var connection = new DBusConnection(address);
             try {
-                var connection = new DBusConnection(address);
                 await connection.ConnectAsync().ConfigureAwait(false);
                 var settings = new DBusPortalSettings(connection);
                 await settings.WatchAsync().ConfigureAwait(false);
                 return settings;
             } catch (Exception) {
+                connection.Dispose();
                 return null;
             }
         }
@@ -46,10 +47,10 @@ namespace Foreman.Kit.Platform.Linux {
             }
         }
 
-        public async ValueTask DisposeAsync() {
+        public ValueTask DisposeAsync() {
             subscription?.Dispose();
             connection.Dispose();
-            await Task.CompletedTask.ConfigureAwait(false);
+            return ValueTask.CompletedTask;
         }
 
         private async Task WatchAsync() {

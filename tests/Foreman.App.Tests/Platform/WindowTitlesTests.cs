@@ -28,7 +28,7 @@ namespace Foreman.App.Tests.Platform {
         public void ResearchTitleMiddleTruncatesTheGraphNameAtForty() {
             string name = new string('a', 25) + new string('b', 25);
             string title = WindowTitles.Research(name, UiChrome.Kde);
-            Assert.Equal($"Research — {Dialogs.MiddleTruncate(name, 40)} — Foreman 2", title);
+            Assert.Equal("Research — aaaaaaaaaaaaaaaaaaaa…bbbbbbbbbbbbbbbbbbb — Foreman 2", title);
             Assert.Contains("…", title);
         }
 

@@ -94,7 +94,15 @@ namespace Foreman.Kit.Tests.Platform {
         [Fact]
         public void CurrentOnAMacHostSkipsThePortalAndUsesTheVariableOrFallback() {
             using var host = Chrome.UseOverride(UiChrome.Gnome, hostIsMac: true);
-            Assert.Equal(ButtonLayout.Resolve(null, Environment.GetEnvironmentVariable), ButtonLayout.Current);
+            string? saved = Environment.GetEnvironmentVariable("FOREMAN_BUTTON_LAYOUT");
+            try {
+                Environment.SetEnvironmentVariable("FOREMAN_BUTTON_LAYOUT", null);
+                Assert.Equal(ButtonLayout.Parse(":close"), ButtonLayout.Current);
+                Environment.SetEnvironmentVariable("FOREMAN_BUTTON_LAYOUT", "close:minimize");
+                Assert.Equal(ButtonLayout.Parse("close:minimize"), ButtonLayout.Current);
+            } finally {
+                Environment.SetEnvironmentVariable("FOREMAN_BUTTON_LAYOUT", saved);
+            }
         }
     }
 }

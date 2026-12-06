@@ -14,6 +14,6 @@ namespace Foreman.App.Platform {
             chrome == UiChrome.Mac ? "Research" : $"Research — {Dialogs.MiddleTruncate(graph)} — {Product}";
 
         public static string Fixed(string name, UiChrome chrome) =>
-            chrome == UiChrome.Mac || name.EndsWith(Product, System.StringComparison.Ordinal) ? name : $"{name} — {Product}";
+            chrome == UiChrome.Mac || name is Product or "About Foreman 2" ? name : $"{name} — {Product}";
     }
 }
