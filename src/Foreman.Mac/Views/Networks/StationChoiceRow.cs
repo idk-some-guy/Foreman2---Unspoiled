@@ -7,16 +7,16 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.Views.Networks {
     internal sealed class StationChoiceRow {

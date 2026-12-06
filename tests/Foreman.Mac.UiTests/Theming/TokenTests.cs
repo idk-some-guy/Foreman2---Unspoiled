@@ -11,8 +11,8 @@ using Xunit;
 namespace Foreman.Mac.UiTests.Theming {
     public class TokenTests {
         private static IEnumerable<object> KeysFor(ThemeVariant variant) {
-            var kit = new ResourceInclude(new Uri("avares://Foreman.Mac.Kit/")) {
-                Source = new Uri("avares://Foreman.Mac.Kit/Kit.axaml"),
+            var kit = new ResourceInclude(new Uri("avares://Foreman.Kit/")) {
+                Source = new Uri("avares://Foreman.Kit/Kit.axaml"),
             };
             var provider = (kit.Loaded as IResourceDictionary)!.ThemeDictionaries[variant];
             var dictionary = provider switch {

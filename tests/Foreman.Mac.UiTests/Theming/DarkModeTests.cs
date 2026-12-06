@@ -6,7 +6,7 @@ using Foreman;
 using Foreman.DataCaching;
 using Foreman.Graph;
 using Foreman.Mac;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.Views;
 using Foreman.Mac.Views.Sheets;

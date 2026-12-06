@@ -8,8 +8,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views.QuickAdd;
@@ -307,7 +307,7 @@ namespace Foreman.Mac.UiTests.QuickAdd {
                 TabTwelveTimesFromTheCanvas(fx, ring);
                 Assert.True(ring.IsVisible, how);
 
-                AnimationClock.Settle((int)Foreman.Mac.Kit.Motion.RadialCloseDuration.TotalMilliseconds + 150);
+                AnimationClock.Settle((int)Foreman.Kit.Motion.RadialCloseDuration.TotalMilliseconds + 150);
                 Assert.False(ring.IsVisible, how);
                 TabTwelveTimesFromTheCanvas(fx, ring);
                 Assert.False(HasLinkOptionsMenu(ControlAutomationPeer.CreatePeerForElement(fx.Control)), how);

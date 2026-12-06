@@ -3,7 +3,7 @@
         xmlns:vm="using:Foreman.Mac.ViewModels"
         xmlns:conv="using:Foreman.Mac.Converters"
         xmlns:inspector="using:Foreman.Mac.Views.Inspector"
-        xmlns:composites="using:Foreman.Mac.Kit.Composites"
+        xmlns:composites="using:Foreman.Kit.Composites"
         x:Class="Foreman.Mac.MainWindow"
         x:Name="RootWindow"
         x:DataType="vm:MainWindowViewModel"

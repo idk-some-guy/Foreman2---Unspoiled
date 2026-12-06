@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using System;
 
 namespace Foreman.Mac.Views.Sheets {

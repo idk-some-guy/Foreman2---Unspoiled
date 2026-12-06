@@ -10,8 +10,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
@@ -22,7 +22,7 @@ using System.Drawing;
 using System.Linq;
 using Xunit;
 using AvaloniaWindow = Avalonia.Controls.Window;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.UiTests.Inspector {
     public class RecipeSegmentModulesBeaconTests {

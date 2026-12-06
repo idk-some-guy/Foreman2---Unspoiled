@@ -3,7 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.Views;
 using Foreman.Models.Nodes;

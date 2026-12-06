@@ -3,7 +3,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 using Foreman.Mac;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using SkiaSharp;

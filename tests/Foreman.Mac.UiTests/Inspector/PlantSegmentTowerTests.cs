@@ -11,8 +11,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views.Inspector;
 using Foreman.Models;
@@ -23,7 +23,7 @@ using System.Reflection;
 using System.Threading.Tasks;
 using Xunit;
 using AvaloniaWindow = Avalonia.Controls.Window;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.UiTests.Inspector {
     public class PlantSegmentTowerTests {

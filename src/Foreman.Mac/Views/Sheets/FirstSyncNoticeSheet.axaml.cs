@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Views.Research;
 using System.Collections.Generic;
 

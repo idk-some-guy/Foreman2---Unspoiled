@@ -24,9 +24,9 @@ using Foreman.Models.Research;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Converters;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
@@ -161,7 +161,7 @@ namespace Foreman.Mac.UiTests {
         }
 
         private static Avalonia.Point EmptyTitleBarPoint(MainWindow window) {
-            Foreman.Mac.Kit.Controls.SearchField searchField = window.Toolbar.SearchField;
+            Foreman.Kit.Controls.SearchField searchField = window.Toolbar.SearchField;
             Avalonia.Point searchLeft = searchField.TranslatePoint(new Avalonia.Point(0, searchField.Bounds.Height / 2), window)!.Value;
             Button lastItem = window.GetVisualDescendants().OfType<Button>().Single(b => AutomationProperties.GetName(b) == "View Options");
             Avalonia.Point lastItemRight = lastItem.TranslatePoint(new Avalonia.Point(lastItem.Bounds.Width, lastItem.Bounds.Height / 2), window)!.Value;

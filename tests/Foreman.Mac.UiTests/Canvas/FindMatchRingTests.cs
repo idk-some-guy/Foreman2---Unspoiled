@@ -7,7 +7,7 @@ using Foreman.DataCaching;
 using Foreman.Graph;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.UiTests.Inspector;
 using Foreman.Mac.UiTests.support;
 using Foreman.Models;

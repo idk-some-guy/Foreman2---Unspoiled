@@ -358,18 +358,18 @@ namespace Foreman.Mac.UiTests.Canvas {
             using (rig) {
                 TimeSpan now = TimeSpan.FromSeconds(10);
                 rig.Viewer.Context.MotionClock = () => now;
-                bool previous = Foreman.Mac.Kit.Motion.ReduceMotion;
+                bool previous = Foreman.Kit.Motion.ReduceMotion;
                 try {
-                    Foreman.Mac.Kit.Motion.ReduceMotion = false;
+                    Foreman.Kit.Motion.ReduceMotion = false;
                     rig.Viewer.Context.HoveredNode = puller;
                     rig.Layout();
                     Assert.Equal(0f, puller.PullTabOpacity);
 
-                    now += Foreman.Mac.Kit.Motion.HoverDuration / 2;
+                    now += Foreman.Kit.Motion.HoverDuration / 2;
                     rig.Layout();
                     Assert.InRange(puller.PullTabOpacity, 0.4f, 0.6f);
 
-                    now += Foreman.Mac.Kit.Motion.HoverDuration;
+                    now += Foreman.Kit.Motion.HoverDuration;
                     rig.Layout();
                     Assert.Equal(1f, puller.PullTabOpacity);
 
@@ -380,17 +380,17 @@ namespace Foreman.Mac.UiTests.Canvas {
                     Assert.True(puller.PullTabOpacity < 1f);
                     Assert.Null(puller.PullTab);
 
-                    now += Foreman.Mac.Kit.Motion.HoverDuration * 2;
+                    now += Foreman.Kit.Motion.HoverDuration * 2;
                     rig.Layout();
                     Assert.Equal(0f, puller.PullTabOpacity);
                     Assert.DoesNotContain(puller.SubElements, e => e is ItemTabElement { Variant: TabVariant.Pull });
 
-                    Foreman.Mac.Kit.Motion.ReduceMotion = true;
+                    Foreman.Kit.Motion.ReduceMotion = true;
                     rig.Viewer.Context.HoveredNode = puller;
                     rig.Layout();
                     Assert.Equal(1f, puller.PullTabOpacity);
                 } finally {
-                    Foreman.Mac.Kit.Motion.ReduceMotion = previous;
+                    Foreman.Kit.Motion.ReduceMotion = previous;
                 }
             }
         }

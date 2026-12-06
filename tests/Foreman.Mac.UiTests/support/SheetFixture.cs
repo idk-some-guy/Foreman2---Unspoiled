@@ -4,7 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Views.Sheets;
 using System.Linq;
 using System.Threading.Tasks;

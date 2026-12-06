@@ -15,17 +15,17 @@ using Foreman.DataCaching.Loading;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views;
 using Foreman.Mac.Views.Inspector;
-using InspectorGroup = Foreman.Mac.Kit.Composites.InspectorGroup;
-using SplitDivider = Foreman.Mac.Kit.Composites.SplitDivider;
-using StatePanel = Foreman.Mac.Kit.Composites.StatePanel;
-using StatePanelShape = Foreman.Mac.Kit.Composites.StatePanelShape;
+using InspectorGroup = Foreman.Kit.Composites.InspectorGroup;
+using SplitDivider = Foreman.Kit.Composites.SplitDivider;
+using StatePanel = Foreman.Kit.Composites.StatePanel;
+using StatePanelShape = Foreman.Kit.Composites.StatePanelShape;
 using Foreman.Models;
 using SkiaSharp;
 using System;
@@ -588,7 +588,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             InspectorGroup beaconGroup = recipeView.FindControl<InspectorGroup>("BeaconGroup")!;
             Assert.False(beaconGroup.IsExpanded);
 
-            Foreman.Mac.Kit.Composites.PickGrid beaconChoiceGrid = recipeView.FindControl<Foreman.Mac.Kit.Composites.PickGrid>("BeaconChoiceGrid")!;
+            Foreman.Kit.Composites.PickGrid beaconChoiceGrid = recipeView.FindControl<Foreman.Kit.Composites.PickGrid>("BeaconChoiceGrid")!;
             Assert.DoesNotContain(beaconChoiceGrid, beaconGroup.GetVisualDescendants());
         }
 

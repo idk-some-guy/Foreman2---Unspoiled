@@ -8,7 +8,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views.Research;
 using Foreman.Models.Research;
@@ -41,7 +41,7 @@ namespace Foreman.Mac.UiTests.Views.Research {
             return Assert.IsType<Avalonia.Media.Color>(value);
         }
 
-        private static Button PanelButton(Foreman.Mac.Kit.Composites.StatePanel panel) => panel.Buttons!.Items.OfType<Button>().Single();
+        private static Button PanelButton(Foreman.Kit.Composites.StatePanel panel) => panel.Buttons!.Items.OfType<Button>().Single();
 
         private static ResearchState ThreeRecipes() => Synced(recipes: new() { ["steel-plate"] = 0.2, ["plastic-bar"] = 0.1, ["processing-unit"] = 0.3 });
 

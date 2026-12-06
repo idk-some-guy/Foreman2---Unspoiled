@@ -6,7 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using System;

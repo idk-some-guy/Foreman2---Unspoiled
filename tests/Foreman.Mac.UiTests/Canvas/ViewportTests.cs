@@ -1,7 +1,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.UiTests.support;
 using System;
 using System.Drawing;

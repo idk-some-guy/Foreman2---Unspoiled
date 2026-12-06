@@ -1,7 +1,7 @@
 using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.Views.Networks;
 using Foreman.Models;
 using Foreman.Models.Networks;

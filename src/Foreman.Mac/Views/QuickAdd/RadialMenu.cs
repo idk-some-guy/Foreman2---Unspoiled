@@ -1,6 +1,6 @@
 using Avalonia.Automation;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -14,10 +14,10 @@ using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.DataCaching;
 using Foreman.DataCaching.Storage;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Sheets;
@@ -28,7 +28,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using ProgressBar = Foreman.Mac.Kit.Controls.ProgressBar;
+using ProgressBar = Foreman.Kit.Controls.ProgressBar;
 
 namespace Foreman.Mac.Views {
     internal sealed partial class WelcomeWindow : Window, IThemeAware {

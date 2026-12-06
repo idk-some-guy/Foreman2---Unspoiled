@@ -8,7 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Views.Research;
 using Foreman.Models.Research;
 using System;

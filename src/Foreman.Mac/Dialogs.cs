@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Views.Sheets;
 using System.IO;
 using System.Threading.Tasks;

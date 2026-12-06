@@ -15,7 +15,7 @@ using Foreman.DataCaching.Storage;
 using Foreman.Mac;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Sheets;
@@ -27,8 +27,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using DrawingPoint = System.Drawing.Point;
-using TabStrip = Foreman.Mac.Kit.Controls.TabStrip;
-using TabStripItem = Foreman.Mac.Kit.Controls.TabStripItem;
+using TabStrip = Foreman.Kit.Controls.TabStrip;
+using TabStripItem = Foreman.Kit.Controls.TabStripItem;
 
 namespace Foreman.Mac.Views {
     public partial class SettingsWindow : Window, IThemeAware {

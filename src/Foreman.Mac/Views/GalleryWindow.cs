@@ -14,22 +14,22 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
-using Foreman.Mac.Kit.Gallery;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
+using Foreman.Kit.Gallery;
 using Foreman.Mac.Services;
 using Foreman.Models;
 using Foreman.Models.Solver;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using GroupBox = Foreman.Mac.Kit.Controls.GroupBox;
-using Slider = Foreman.Mac.Kit.Controls.Slider;
-using TabStrip = Foreman.Mac.Kit.Controls.TabStrip;
-using TabStripItem = Foreman.Mac.Kit.Controls.TabStripItem;
-using ProgressBar = Foreman.Mac.Kit.Controls.ProgressBar;
-using Spinner = Foreman.Mac.Kit.Controls.Spinner;
+using GroupBox = Foreman.Kit.Controls.GroupBox;
+using Slider = Foreman.Kit.Controls.Slider;
+using TabStrip = Foreman.Kit.Controls.TabStrip;
+using TabStripItem = Foreman.Kit.Controls.TabStripItem;
+using ProgressBar = Foreman.Kit.Controls.ProgressBar;
+using Spinner = Foreman.Kit.Controls.Spinner;
 
 namespace Foreman.Mac.Views {
     //Dev-only visual check window for every canvas floating panel, launched via `--gallery` (see

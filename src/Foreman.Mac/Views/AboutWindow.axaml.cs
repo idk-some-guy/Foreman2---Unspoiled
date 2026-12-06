@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 
 namespace Foreman.Mac.Views {

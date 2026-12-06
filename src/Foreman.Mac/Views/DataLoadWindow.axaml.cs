@@ -7,8 +7,8 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Foreman;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.Views.Sheets;
 using System;
@@ -17,7 +17,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
-using KitProgressBar = Foreman.Mac.Kit.Controls.ProgressBar;
+using KitProgressBar = Foreman.Kit.Controls.ProgressBar;
 
 namespace Foreman.Mac.Views {
     public enum DataLoadMode { AfterLaunch, AtLaunch }

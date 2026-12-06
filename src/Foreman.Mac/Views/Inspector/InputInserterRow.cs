@@ -9,14 +9,14 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using System;
 using System.Linq;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.Views.Inspector {
     internal sealed class InputInserterRow : StackPanel {

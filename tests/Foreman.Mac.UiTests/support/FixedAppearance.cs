@@ -1,6 +1,6 @@
 using Avalonia.Media;
 using Avalonia.Platform;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using System;
 
 namespace Foreman.Mac.UiTests.support {

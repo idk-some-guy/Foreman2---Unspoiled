@@ -9,8 +9,8 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit;
+using Foreman.Kit.Composites;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views;
 using Foreman.Mac.Views.Sheets;
@@ -18,7 +18,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using ProgressBar = Foreman.Mac.Kit.Controls.ProgressBar;
+using ProgressBar = Foreman.Kit.Controls.ProgressBar;
 using Xunit;
 
 namespace Foreman.Mac.UiTests.Sheets {
@@ -718,7 +718,7 @@ namespace Foreman.Mac.UiTests.Sheets {
             Assert.Equal(Token("Foreman.Metrics.SheetWidthStandard"), sheetPanel.Bounds.Width, 0.5);
             Assert.Equal(contentWidth, strip.Bounds.Width, 0.5);
             Assert.Equal(strip.Bounds.Width, bar.Bounds.Width, 0.5);
-            Assert.DoesNotContain(CompactLayoutOf(strip).GetVisualDescendants(), v => v is Foreman.Mac.Kit.Controls.Spinner);
+            Assert.DoesNotContain(CompactLayoutOf(strip).GetVisualDescendants(), v => v is Foreman.Kit.Controls.Spinner);
 
             int layoutPasses = 0;
             host.LayoutUpdated += (_, _) => layoutPasses++;
@@ -741,7 +741,7 @@ namespace Foreman.Mac.UiTests.Sheets {
             sheet.Start("Rendering the graph — 80 %.");
             Dispatcher.UIThread.RunJobs();
             Assert.NotSame(strip, StripOf(host));
-            Assert.Contains(CompactLayoutOf(StripOf(host)).GetVisualDescendants(), v => v is Foreman.Mac.Kit.Controls.Spinner { IsEffectivelyVisible: true });
+            Assert.Contains(CompactLayoutOf(StripOf(host)).GetVisualDescendants(), v => v is Foreman.Kit.Controls.Spinner { IsEffectivelyVisible: true });
             Assert.DoesNotContain(CompactLayoutOf(StripOf(host)).GetVisualDescendants(), v => v is ProgressBar);
             CanvasKeys.KeyDownOn(sheet.Field, Key.Escape);
             Assert.True(task.IsCompleted);

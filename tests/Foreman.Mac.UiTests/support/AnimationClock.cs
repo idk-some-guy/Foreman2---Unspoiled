@@ -4,7 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 
 namespace Foreman.Mac.UiTests.support {
     public static class AnimationClock {
@@ -18,7 +18,7 @@ namespace Foreman.Mac.UiTests.support {
 
         public static void UntilReflowsSettled(Avalonia.Visual root) {
             Dispatcher.UIThread.RunJobs();
-            System.Threading.Tasks.Task settled = Foreman.Mac.Kit.Motion.ReflowsSettled(root);
+            System.Threading.Tasks.Task settled = Foreman.Kit.Motion.ReflowsSettled(root);
             if (!settled.IsCompleted) {
                 var frame = new DispatcherFrame();
                 settled.ContinueWith(_ => Dispatcher.UIThread.Post(() => frame.Continue = false), System.Threading.Tasks.TaskScheduler.Default);

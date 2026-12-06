@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.ViewModels;
 using Foreman.Models.Logistics;
 using SkiaSharp;
@@ -10,8 +10,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
-using Segmented = Foreman.Mac.Kit.Controls.Segmented;
+using PopUp = Foreman.Kit.Controls.PopUp;
+using Segmented = Foreman.Kit.Controls.Segmented;
 
 namespace Foreman.Mac.Views.Settings {
     internal sealed class LogisticsDefaultsBinding {

@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceInclude x:Key="Light" Source="avares://Foreman.Kit/Themes/Tokens.Light.axaml" />
+    <ResourceInclude x:Key="Dark" Source="avares://Foreman.Kit/Themes/Tokens.Dark.axaml" />
+  </ResourceDictionary.ThemeDictionaries>
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Foreman.Kit/Themes/Glyphs.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Text.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Glyph.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Button.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/ToolbarItem.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/CheckBox.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/RadioButton.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/RadioGroup.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Switch.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Segmented.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/MenuPanel.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/PopUp.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/ColorWell.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/MenuButton.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/TextField.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/SearchField.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Stepper.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/RevertButton.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Slider.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Disclosure.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/ListRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/SidebarRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/List.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/GroupBox.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/TabStrip.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Tooltip.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Spinner.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/ProgressBar.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/Chip.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Controls/KeyCap.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/FormRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/FormGroup.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/InspectorGroup.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/SplitDivider.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/PickCell.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/PickGrid.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ChooserCell.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ChooserGrid.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/Scrim.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ButtonRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/SheetFrame.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/AlertFrame.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/PopoverFrame.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ColorPopover.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/RadialRing.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/StatePanel.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/NoticeBlock.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/SolveStatus.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ZoomStepper.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/ToolbarRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/PaletteRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/PalettePanel.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/RecentRow.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

@@ -7,7 +7,7 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Graph;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views.Inspector;
 using Foreman.Models;

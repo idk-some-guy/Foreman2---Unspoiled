@@ -1,4 +1,4 @@
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using System;
 
 namespace Foreman.Mac.Services {

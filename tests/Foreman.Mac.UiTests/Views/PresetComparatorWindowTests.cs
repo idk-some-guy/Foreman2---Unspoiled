@@ -10,7 +10,7 @@ using Foreman;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views;
@@ -20,7 +20,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using TabStrip = Foreman.Mac.Kit.Controls.TabStrip;
+using TabStrip = Foreman.Kit.Controls.TabStrip;
 
 namespace Foreman.Mac.UiTests.Views {
     public class PresetComparatorWindowTests {

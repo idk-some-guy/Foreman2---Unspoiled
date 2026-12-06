@@ -9,9 +9,9 @@ using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Research;
@@ -21,7 +21,7 @@ using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.Views.Networks {
     public sealed record PullItemRequest(NetworkNode Node, Control Anchor);

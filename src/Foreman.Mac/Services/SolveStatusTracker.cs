@@ -1,5 +1,5 @@
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit;
+using Foreman.Kit.Composites;
 using Foreman.Models.Solver;
 using System;
 using System.Collections.Generic;

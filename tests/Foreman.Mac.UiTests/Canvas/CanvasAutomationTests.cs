@@ -7,7 +7,7 @@ using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Automation;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.UiTests.support;
 using Foreman.Models;
 using Foreman.Models.Nodes;

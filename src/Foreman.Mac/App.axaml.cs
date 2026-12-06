@@ -7,7 +7,7 @@ using Avalonia.Platform;
 using Foreman;
 using Foreman.DataCaching;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.Views;
 using System;

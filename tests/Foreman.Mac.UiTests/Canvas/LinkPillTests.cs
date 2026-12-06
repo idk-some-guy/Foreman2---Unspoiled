@@ -3,7 +3,7 @@ using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.UiTests.Views;
 using Foreman.Models;
@@ -557,7 +557,7 @@ namespace Foreman.Mac.UiTests.Canvas {
         [InlineData("Share")]
         public void GlyphMasters_MatchTheKitTwentyGrid(string name) {
             string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
-            XDocument glyphs = XDocument.Load(System.IO.Path.Combine(root, "src", "Foreman.Mac.Kit", "Themes", "Glyphs.axaml"));
+            XDocument glyphs = XDocument.Load(System.IO.Path.Combine(root, "src", "Foreman.Kit", "Themes", "Glyphs.axaml"));
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
             string kit = glyphs.Descendants().Single(e => (string?)e.Attribute(x + "Key") == $"Kit.Glyph.{name}.20").Value;
 

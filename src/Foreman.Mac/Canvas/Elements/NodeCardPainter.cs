@@ -1,5 +1,5 @@
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using SkiaSharp;
 using System;
 using System.Collections.Concurrent;

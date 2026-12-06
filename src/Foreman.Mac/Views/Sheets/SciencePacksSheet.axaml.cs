@@ -6,7 +6,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using SkiaSharp;
 using System.Collections.Generic;
 using System.Linq;

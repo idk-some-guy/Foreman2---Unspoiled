@@ -7,7 +7,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman.DataCaching;
 using Foreman.Graph;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.Inspector;
 using Foreman.Mac.UiTests.support;
@@ -25,8 +25,8 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using Xunit;
 using DrawingPoint = System.Drawing.Point;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
-using Segmented = Foreman.Mac.Kit.Controls.Segmented;
+using PopUp = Foreman.Kit.Controls.PopUp;
+using Segmented = Foreman.Kit.Controls.Segmented;
 
 namespace Foreman.Mac.UiTests.Views.Settings {
     public class LogisticsDefaultsTests : IDisposable {

@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
@@ -9,7 +9,7 @@ using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
@@ -195,7 +195,7 @@ namespace Foreman.Mac.UiTests.Canvas {
             node.Texts.Concat(node.SubElements.OfType<ItemTabElement>().Select(tab => tab.RateText));
 
         private static void AssertMirrorsKitMaster(string key) {
-            string glyphs = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Foreman.Mac.Kit", "Themes", "Glyphs.axaml");
+            string glyphs = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Foreman.Kit", "Themes", "Glyphs.axaml");
             XElement master = XDocument.Load(glyphs).Descendants().Single(e => (string?)e.Attribute(XName.Get("Key", "http://schemas.microsoft.com/winfx/2006/xaml")) == key + ".20");
             using SKPath kit = SKPath.ParseSvgPathData(master.Value);
             Assert.Equal(kit.ToSvgPathData(), GlyphPaths.Get(key).ToSvgPathData());

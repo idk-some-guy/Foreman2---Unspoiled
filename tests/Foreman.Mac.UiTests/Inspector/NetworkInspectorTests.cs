@@ -6,8 +6,8 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Foreman.Graph;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Networks;
 using Foreman.Models;
@@ -657,18 +657,18 @@ namespace Foreman.Mac.UiTests.Inspector {
 
             rig.Vm.OpenNetwork(network, fromList: true);
 
-            Assert.Contains(host.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Property == Visual.OpacityProperty && d.Duration == Foreman.Mac.Kit.Motion.CrossFadeDuration);
+            Assert.Contains(host.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Property == Visual.OpacityProperty && d.Duration == Foreman.Kit.Motion.CrossFadeDuration);
             Assert.Equal(0, host.Opacity);
 
             rig.Vm.BackToList();
             rig.Pump();
-            Foreman.Mac.Kit.Motion.ReduceMotion = true;
+            Foreman.Kit.Motion.ReduceMotion = true;
             try {
                 rig.Vm.OpenNetwork(network, fromList: true);
                 Assert.Equal(1, host.Opacity);
                 Assert.True(host.Transitions is null || host.Transitions.Count == 0);
             } finally {
-                Foreman.Mac.Kit.Motion.ReduceMotion = false;
+                Foreman.Kit.Motion.ReduceMotion = false;
             }
         }
 
@@ -681,7 +681,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             rig.Vm.BackToList();
 
             Assert.Equal(0, rig.Window.Inspector.NetworksListControl.Opacity);
-            Assert.Contains(rig.Window.Inspector.NetworksListControl.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Mac.Kit.Motion.CrossFadeDuration);
+            Assert.Contains(rig.Window.Inspector.NetworksListControl.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Kit.Motion.CrossFadeDuration);
         }
 
         [AvaloniaFact]
@@ -698,7 +698,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             rig.Settle();
 
             Assert.NotEqual(before, rig.Body.NeedsValue.Text);
-            Assert.Contains(rig.Body.NeedsValue.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Mac.Kit.Motion.TabLabelCrossFadeDuration);
+            Assert.Contains(rig.Body.NeedsValue.Transitions!, t => t is Avalonia.Animation.DoubleTransition d && d.Duration == Foreman.Kit.Motion.TabLabelCrossFadeDuration);
         }
 
         [AvaloniaFact]

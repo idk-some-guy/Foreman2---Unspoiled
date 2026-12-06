@@ -2,15 +2,15 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.ViewModels;
 using System;
 using System.Collections;
 using System.ComponentModel;
 using System.Linq;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
-using SearchField = Foreman.Mac.Kit.Controls.SearchField;
-using Segmented = Foreman.Mac.Kit.Controls.Segmented;
+using PopUp = Foreman.Kit.Controls.PopUp;
+using SearchField = Foreman.Kit.Controls.SearchField;
+using Segmented = Foreman.Kit.Controls.Segmented;
 
 namespace Foreman.Mac.Views.Settings {
     public partial class EnabledObjectsTab : UserControl {

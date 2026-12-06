@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 
 namespace Foreman.Mac.Views.Settings {
     public partial class PresetsTab : UserControl {

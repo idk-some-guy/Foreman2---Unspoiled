@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Foreman.Mac.ViewModels"
-             xmlns:kit="using:Foreman.Mac.Kit.Controls"
+             xmlns:kit="using:Foreman.Kit.Controls"
              x:Class="Foreman.Mac.Views.Inspector.RecipeCardView"
              x:DataType="vm:RecipeCardViewModel">
   <Border Margin="12,2,12,4" Padding="11,10" CornerRadius="{DynamicResource Foreman.Radius.Card}"

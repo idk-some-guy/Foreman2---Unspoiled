@@ -8,9 +8,9 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
-using Spinner = Foreman.Mac.Kit.Controls.Spinner;
+using Spinner = Foreman.Kit.Controls.Spinner;
 using Foreman.Models.Research;
 using System;
 

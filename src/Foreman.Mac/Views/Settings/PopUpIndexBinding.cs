@@ -3,7 +3,7 @@ using Foreman.Mac.ViewModels;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
+using PopUp = Foreman.Kit.Controls.PopUp;
 
 namespace Foreman.Mac.Views.Settings {
     internal static class PopUpIndexBinding {

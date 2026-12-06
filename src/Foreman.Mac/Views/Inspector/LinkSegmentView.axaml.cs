@@ -12,15 +12,15 @@ using CommunityToolkit.Mvvm.Input;
 using Foreman.Graph;
 using Foreman.Models.Logistics;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Networks;
 using Foreman.Models.Networks;
 using Foreman.Mac.Views.Research;
 using System;
 using System.Linq;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.Views.Inspector {
     public partial class LinkSegmentView : UserControl {

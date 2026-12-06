@@ -2,12 +2,12 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using SkiaSharp;
 using System;
-using Slider = Foreman.Mac.Kit.Controls.Slider;
+using Slider = Foreman.Kit.Controls.Slider;
 
 namespace Foreman.Mac.Views.Sheets {
     public partial class ShapePropertiesSheet : SheetContent<bool> {

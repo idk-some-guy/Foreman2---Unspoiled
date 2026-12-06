@@ -8,7 +8,7 @@ using Foreman.DataCaching;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Models;
@@ -183,14 +183,14 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.Null(rig.Viewer.Context.LogisticsFade);
             Assert.False(rig.Viewer.Context.IsLogisticsLayerShown);
 
-            Foreman.Mac.Kit.Motion.ReduceMotion = true;
+            Foreman.Kit.Motion.ReduceMotion = true;
             try {
                 rig.Control.SetShowLogistics(true);
 
                 Assert.True(rig.Viewer.Context.ShowLogistics);
                 Assert.Null(rig.Viewer.Context.LogisticsFade);
             } finally {
-                Foreman.Mac.Kit.Motion.ReduceMotion = false;
+                Foreman.Kit.Motion.ReduceMotion = false;
             }
         }
 

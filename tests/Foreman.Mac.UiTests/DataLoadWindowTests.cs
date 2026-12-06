@@ -9,7 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views;
 using System;
@@ -18,7 +18,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
-using KitProgressBar = Foreman.Mac.Kit.Controls.ProgressBar;
+using KitProgressBar = Foreman.Kit.Controls.ProgressBar;
 
 namespace Foreman.Mac.UiTests {
     public class DataLoadWindowTests {

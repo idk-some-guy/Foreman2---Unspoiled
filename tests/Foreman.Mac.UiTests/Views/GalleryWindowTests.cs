@@ -15,8 +15,8 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views;
@@ -25,7 +25,7 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using Xunit;
-using Slider = Foreman.Mac.Kit.Controls.Slider;
+using Slider = Foreman.Kit.Controls.Slider;
 
 namespace Foreman.Mac.UiTests.Views {
     public class GalleryWindowTests {
@@ -149,7 +149,7 @@ namespace Foreman.Mac.UiTests.Views {
             Dispatcher.UIThread.RunJobs();
 
             Type[] shown = [.. window.GetVisualDescendants().Select(v => v.GetType()).Distinct()];
-            string[] kitNamespaces = ["Foreman.Mac.Kit.Controls", "Foreman.Mac.Kit.Composites"];
+            string[] kitNamespaces = ["Foreman.Kit.Controls", "Foreman.Kit.Composites"];
             Type[] candidates = [.. typeof(Chip).Assembly.GetExportedTypes()
                 .Where(t => typeof(Control).IsAssignableFrom(t) && !t.IsAbstract && kitNamespaces.Contains(t.Namespace))];
             Assert.Contains(typeof(ValueText), candidates);
@@ -263,7 +263,7 @@ namespace Foreman.Mac.UiTests.Views {
 
         private static string SvgOfKitText(string key) {
             string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
-            XDocument glyphs = XDocument.Load(System.IO.Path.Combine(root, "src", "Foreman.Mac.Kit", "Themes", "Glyphs.axaml"));
+            XDocument glyphs = XDocument.Load(System.IO.Path.Combine(root, "src", "Foreman.Kit", "Themes", "Glyphs.axaml"));
             XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
             string text = glyphs.Descendants().Single(e => (string?)e.Attribute(x + "Key") == key).Value;
             using SkiaSharp.SKPath parsed = SkiaSharp.SKPath.ParseSvgPathData(text);
@@ -939,7 +939,7 @@ namespace Foreman.Mac.UiTests.Views {
             StackPanel tile = window.GetVisualDescendants().OfType<StackPanel>().Single(s => s.Name == "Solve status (150%)");
             SolveStatus solving = tile.GetVisualDescendants().OfType<SolveStatus>().First(s => s.State == SolveStatusState.Solving);
             Panel slot = solving.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "PART_Slot");
-            Foreman.Mac.Kit.Controls.Spinner spinner = solving.GetVisualDescendants().OfType<Foreman.Mac.Kit.Controls.Spinner>().Single();
+            Foreman.Kit.Controls.Spinner spinner = solving.GetVisualDescendants().OfType<Foreman.Kit.Controls.Spinner>().Single();
 
             Assert.Equal(new Size(24, 24), slot.Bounds.Size);
             Assert.Equal(21, spinner.Diameter, 3);

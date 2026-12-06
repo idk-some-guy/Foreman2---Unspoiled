@@ -11,7 +11,7 @@ using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.Panels;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
@@ -147,10 +147,10 @@ namespace Foreman.Mac.UiTests.Canvas {
             var view = window.Inspector.FindControl<RecipeSegmentView>("RecipeSegment")!;
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            var assemblerGrid = view.FindControl<Foreman.Mac.Kit.Composites.PickGrid>("AssemblerChoiceGrid")!;
+            var assemblerGrid = view.FindControl<Foreman.Kit.Composites.PickGrid>("AssemblerChoiceGrid")!;
             PickGridItem alternateOption = view.ViewModel!.AssemblerOptions.First(i => !Equals(i.Key, originalAssembler));
-            Foreman.Mac.Kit.Composites.PickCell alternateAssemblerCell = assemblerGrid.GetVisualDescendants()
-                .OfType<Foreman.Mac.Kit.Composites.PickCell>().Single(c => c.AccessibleName == alternateOption.Name);
+            Foreman.Kit.Composites.PickCell alternateAssemblerCell = assemblerGrid.GetVisualDescendants()
+                .OfType<Foreman.Kit.Composites.PickCell>().Single(c => c.AccessibleName == alternateOption.Name);
             var alternateAssembler = (IAssembler)alternateOption.Key!;
             ClickThroughWindow(window, alternateAssemblerCell);
             Assert.Equal(alternateAssembler, recipeViewModel.SelectedAssembler.Assembler);

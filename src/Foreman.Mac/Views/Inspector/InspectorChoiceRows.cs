@@ -1,12 +1,12 @@
 using Avalonia.Controls;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.ViewModels;
 using System;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.Linq;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
 
 namespace Foreman.Mac.Views.Inspector {
     internal static class InspectorChoiceRows {

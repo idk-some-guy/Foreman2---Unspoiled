@@ -7,7 +7,7 @@ using Avalonia.VisualTree;
 using Foreman.DataCaching;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Models;
@@ -151,12 +151,12 @@ namespace Foreman.Mac.UiTests {
                 CanvasTraversal.WorldBounds(elements.Single(e => e.ViewModel.Id == second)));
             Assert.False(viewport.VisibleGraphBounds.IntersectsWith(group));
 
-            Foreman.Mac.Kit.Motion.ReduceMotion = true;
+            Foreman.Kit.Motion.ReduceMotion = true;
             try {
                 ButtonsOf(PanelOf(status)).Single(b => (string)b.Content! == "Show Nodes").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                 Dispatcher.UIThread.RunJobs();
             } finally {
-                Foreman.Mac.Kit.Motion.ReduceMotion = false;
+                Foreman.Kit.Motion.ReduceMotion = false;
             }
 
             int margin = (int)Math.Round(GraphCanvasControl.FindPanMargin / viewport.ViewScale);

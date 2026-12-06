@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Stepper = Foreman.Mac.Kit.Controls.Stepper;
-using Switch = Foreman.Mac.Kit.Controls.Switch;
+using Stepper = Foreman.Kit.Controls.Stepper;
+using Switch = Foreman.Kit.Controls.Switch;
 
 namespace Foreman.Mac.Views.Settings {
     public partial class AdvancedTab : UserControl {

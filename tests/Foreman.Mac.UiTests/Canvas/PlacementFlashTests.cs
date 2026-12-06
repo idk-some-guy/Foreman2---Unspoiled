@@ -3,7 +3,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.QuickAdd;

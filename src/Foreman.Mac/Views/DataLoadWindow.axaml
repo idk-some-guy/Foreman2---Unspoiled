@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:ctrl="using:Foreman.Mac.Kit.Controls"
+        xmlns:ctrl="using:Foreman.Kit.Controls"
         x:Class="Foreman.Mac.Views.DataLoadWindow"
         Title="Loading Preset"
         Width="420"

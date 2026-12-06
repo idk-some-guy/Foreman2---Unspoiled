@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Switch = Foreman.Mac.Kit.Controls.Switch;
+using Switch = Foreman.Kit.Controls.Switch;
 
 namespace Foreman.Mac.Views.Settings {
     public partial class AnnotationsTab : UserControl {

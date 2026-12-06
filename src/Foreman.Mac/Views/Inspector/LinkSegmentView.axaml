@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:kit="using:Foreman.Mac.Kit.Composites"
-             xmlns:ctrl="using:Foreman.Mac.Kit.Controls"
-             xmlns:m="using:Foreman.Mac.Kit"
+             xmlns:kit="using:Foreman.Kit.Composites"
+             xmlns:ctrl="using:Foreman.Kit.Controls"
+             xmlns:m="using:Foreman.Kit"
              x:Class="Foreman.Mac.Views.Inspector.LinkSegmentView">
   <UserControl.Styles>
     <Style Selector="TextBlock#NeedsValue.error">

@@ -9,7 +9,7 @@ using Avalonia.VisualTree;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.Views;
 using Foreman.Mac.Views.Sheets;

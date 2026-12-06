@@ -56,7 +56,7 @@ namespace Foreman.Mac.UiTests.Theming {
 
         [Fact]
         public void NoMotionLiteral_InAxaml() {
-            string kitDirectory = Path.Combine(RepoRoot, "src", "Foreman.Mac.Kit");
+            string kitDirectory = Path.Combine(RepoRoot, "src", "Foreman.Kit");
             string[] files = [.. SourceFiles(".axaml", includeCanvas: true), .. Directory.EnumerateFiles(kitDirectory, "*.axaml", SearchOption.AllDirectories)
                 .Where(path => !Path.GetRelativePath(kitDirectory, path).Split(Path.DirectorySeparatorChar).Any(part => part is "obj" or "bin"))];
             Assert.Contains(files, path => path.EndsWith(Path.Combine("Controls", "Spinner.axaml"), StringComparison.Ordinal));

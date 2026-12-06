@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Foreman.Graph;
 using Foreman.Mac.Canvas.Automation;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using System;
 using System.Collections.Generic;
 using System.Linq;

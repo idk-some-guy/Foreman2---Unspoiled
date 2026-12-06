@@ -14,8 +14,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
@@ -151,7 +151,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             Dispatcher.UIThread.RunJobs();
         }
 
-        private static PickCell CellFor(Control window, Foreman.Mac.Kit.Composites.PickGrid grid, string name) {
+        private static PickCell CellFor(Control window, Foreman.Kit.Composites.PickGrid grid, string name) {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             return grid.GetVisualDescendants().OfType<PickCell>().Single(c => c.AccessibleName == name);

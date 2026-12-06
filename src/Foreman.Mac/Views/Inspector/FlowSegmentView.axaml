@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Foreman.Mac.ViewModels"
-             xmlns:kit="using:Foreman.Mac.Kit.Composites"
-             xmlns:ctrl="using:Foreman.Mac.Kit.Controls"
+             xmlns:kit="using:Foreman.Kit.Composites"
+             xmlns:ctrl="using:Foreman.Kit.Controls"
              x:Class="Foreman.Mac.Views.Inspector.FlowSegmentView"
              x:DataType="vm:FlowSegmentViewModel">
   <StackPanel Spacing="0">

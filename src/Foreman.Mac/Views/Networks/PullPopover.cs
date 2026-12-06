@@ -5,7 +5,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Foreman.Models;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using System;
 using System.Collections.Generic;
 

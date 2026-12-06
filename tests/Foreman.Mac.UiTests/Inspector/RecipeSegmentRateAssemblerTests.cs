@@ -9,9 +9,9 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
 using Foreman.Graph;
 using Foreman.Mac.Canvas;
-using Foreman.Mac.Kit;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Controls;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.Inspector;
@@ -22,14 +22,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 using AvaloniaWindow = Avalonia.Controls.Window;
-using StatePanel = Foreman.Mac.Kit.Composites.StatePanel;
-using StatePanelShape = Foreman.Mac.Kit.Composites.StatePanelShape;
-using ButtonRow = Foreman.Mac.Kit.Composites.ButtonRow;
-using ButtonRowRole = Foreman.Mac.Kit.Composites.ButtonRowRole;
-using KitPickGrid = Foreman.Mac.Kit.Composites.PickGrid;
-using PickCell = Foreman.Mac.Kit.Composites.PickCell;
-using FormRow = Foreman.Mac.Kit.Composites.FormRow;
-using InspectorGroup = Foreman.Mac.Kit.Composites.InspectorGroup;
+using StatePanel = Foreman.Kit.Composites.StatePanel;
+using StatePanelShape = Foreman.Kit.Composites.StatePanelShape;
+using ButtonRow = Foreman.Kit.Composites.ButtonRow;
+using ButtonRowRole = Foreman.Kit.Composites.ButtonRowRole;
+using KitPickGrid = Foreman.Kit.Composites.PickGrid;
+using PickCell = Foreman.Kit.Composites.PickCell;
+using FormRow = Foreman.Kit.Composites.FormRow;
+using InspectorGroup = Foreman.Kit.Composites.InspectorGroup;
 
 namespace Foreman.Mac.UiTests.Inspector {
     public class RecipeSegmentRateAssemblerTests {

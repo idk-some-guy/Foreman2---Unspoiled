@@ -1,13 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using Foreman.Mac.ViewModels;
 using Foreman.Models;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
-using Segmented = Foreman.Mac.Kit.Controls.Segmented;
-using Stepper = Foreman.Mac.Kit.Controls.Stepper;
-using Switch = Foreman.Mac.Kit.Controls.Switch;
+using PopUp = Foreman.Kit.Controls.PopUp;
+using Segmented = Foreman.Kit.Controls.Segmented;
+using Stepper = Foreman.Kit.Controls.Stepper;
+using Switch = Foreman.Kit.Controls.Switch;
 
 namespace Foreman.Mac.Views.Settings {
     public partial class GeneralTab : UserControl {

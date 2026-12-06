@@ -5,7 +5,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using System;
 
 namespace Foreman.Mac.Views.Sheets {

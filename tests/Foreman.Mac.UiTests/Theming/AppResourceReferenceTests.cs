@@ -86,7 +86,7 @@ namespace Foreman.Mac.UiTests.Theming {
             string app = File.ReadAllText(Path.Combine(AppSourceDirectory, "App.axaml"));
             string[] includes = [.. Regex.Matches(app, @"<(?:ResourceInclude|StyleInclude)\s+Source=""([^""]+)""").Select(m => m.Groups[1].Value)];
 
-            Assert.Equal(["avares://Foreman.Mac.Kit/Kit.axaml"], includes);
+            Assert.Equal(["avares://Foreman.Kit/Kit.axaml"], includes);
             Assert.Contains("<FluentTheme />", app);
             Assert.False(Directory.Exists(Path.Combine(AppSourceDirectory, "Themes")));
         }

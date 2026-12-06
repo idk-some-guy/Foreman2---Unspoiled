@@ -17,8 +17,8 @@ using Foreman.Graph;
 using Foreman.Mac;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.Panels;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views;
@@ -41,7 +41,7 @@ using AvaloniaPoint = Avalonia.Point;
 using DrawingPoint = System.Drawing.Point;
 using DrawingRectangle = System.Drawing.Rectangle;
 using DrawingSize = System.Drawing.Size;
-using KitMotion = Foreman.Mac.Kit.Motion;
+using KitMotion = Foreman.Kit.Motion;
 
 namespace Foreman.Mac.Canvas {
     //Ports upstream's NewNodeType (reference §3/§10's AddNewNode/AddItem call sites).

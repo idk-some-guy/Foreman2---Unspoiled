@@ -10,8 +10,8 @@ using Foreman;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.DataCaching.Loading;
-using Foreman.Mac.Kit.Appearance;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views;
@@ -24,9 +24,9 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using Xunit;
-using PopUp = Foreman.Mac.Kit.Controls.PopUp;
-using Segmented = Foreman.Mac.Kit.Controls.Segmented;
-using Switch = Foreman.Mac.Kit.Controls.Switch;
+using PopUp = Foreman.Kit.Controls.PopUp;
+using Segmented = Foreman.Kit.Controls.Segmented;
+using Switch = Foreman.Kit.Controls.Switch;
 
 namespace Foreman.Mac.UiTests {
     //Covers OpenSettingsAsync's Graph Options tab wiring (reference §5, upstream MainForm.cs:355-440):

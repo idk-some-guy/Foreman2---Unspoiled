@@ -13,8 +13,8 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.Mac.Canvas;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Canvas.KitSkia;
-using Foreman.Mac.Kit.Composites;
-using Foreman.Mac.Kit.Controls;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views.QuickAdd;
@@ -64,7 +64,7 @@ namespace Foreman.Mac.UiTests.QuickAdd {
         }
 
         private static HashSet<Color> TokenColours(ThemeVariant variant) {
-            var kit = new ResourceInclude(new Uri("avares://Foreman.Mac.Kit/")) { Source = new Uri("avares://Foreman.Mac.Kit/Kit.axaml") };
+            var kit = new ResourceInclude(new Uri("avares://Foreman.Kit/")) { Source = new Uri("avares://Foreman.Kit/Kit.axaml") };
             var provider = (kit.Loaded as IResourceDictionary)!.ThemeDictionaries[variant];
             IResourceDictionary dictionary = provider is ResourceInclude include ? include.Loaded : (IResourceDictionary)provider;
             HashSet<Color> colours = [];

@@ -2,9 +2,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Foreman.Mac.ViewModels"
              xmlns:insp="using:Foreman.Mac.Views.Inspector"
-             xmlns:kit="using:Foreman.Mac.Kit.Composites"
-             xmlns:ctrl="using:Foreman.Mac.Kit.Controls"
-             xmlns:m="using:Foreman.Mac.Kit"
+             xmlns:kit="using:Foreman.Kit.Composites"
+             xmlns:ctrl="using:Foreman.Kit.Controls"
+             xmlns:m="using:Foreman.Kit"
              x:Class="Foreman.Mac.Views.Inspector.RecipeSegmentView"
              x:DataType="vm:RecipeSegmentViewModel">
   <StackPanel Name="Sections" Spacing="0">

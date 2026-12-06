@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Foreman.DataCaching;
-using Foreman.Mac.Kit.Appearance;
+using Foreman.Kit.Appearance;
 using Foreman.Mac.Services;
 using Foreman.Mac.UiTests.support;
 using Foreman.Mac.UiTests.Views;

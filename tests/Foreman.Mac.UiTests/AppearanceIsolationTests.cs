@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
-using Foreman.Mac.Kit;
+using Foreman.Kit;
 using Foreman.Mac.UiTests.support;
 using Xunit;
 

@@ -2,7 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Foreman.Core/Foreman.Core.csproj" />
     <Project Path="src/Foreman.Mac/Foreman.Mac.csproj" />
-    <Project Path="src/Foreman.Mac.Kit/Foreman.Mac.Kit.csproj" />
+    <Project Path="src/Foreman.Kit/Foreman.Kit.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/PresetRig/PresetRig.csproj" />
@@ -10,6 +10,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/ForemanTest/ForemanTest.csproj" />
     <Project Path="tests/Foreman.Mac.UiTests/Foreman.Mac.UiTests.csproj" />
-    <Project Path="tests/Foreman.Mac.Kit.Tests/Foreman.Mac.Kit.Tests.csproj" />
+    <Project Path="tests/Foreman.Kit.Tests/Foreman.Kit.Tests.csproj" />
   </Folder>
 </Solution>

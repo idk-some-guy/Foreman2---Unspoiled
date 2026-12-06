@@ -3,7 +3,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 using System;
 using System.Collections.Generic;
 using System.IO;

@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
-using Foreman.Mac.Kit.Composites;
+using Foreman.Kit.Composites;
 
 namespace Foreman.Mac.Views.Sheets {
     public partial class RenameGraphSheet : SheetContent<string> {
