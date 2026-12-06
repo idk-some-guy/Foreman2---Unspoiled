@@ -20,7 +20,7 @@
               <ContentPresenter x:Name="PART_State" Margin="6,0,6,0" IsVisible="False" />
             </Panel>
             <Border BorderBrush="{DynamicResource Foreman.Color.Border}" BorderThickness="0,1,0,0">
-              <StackPanel x:Name="PART_Footer" Orientation="Horizontal" Spacing="12" Margin="12,6" />
+              <WrapPanel x:Name="PART_Footer" Orientation="Horizontal" ItemSpacing="12" LineSpacing="4" Margin="12,6" />
             </Border>
           </StackPanel>
         </Border>

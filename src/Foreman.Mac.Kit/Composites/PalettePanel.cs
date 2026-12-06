@@ -76,7 +76,7 @@ namespace Foreman.Mac.Kit.Composites {
         private ContentPresenter? accessoryPresenter;
         private StackPanel? track;
         private ContentPresenter? statePresenter;
-        private StackPanel? footer;
+        private Panel? footer;
         private ControlTheme? rowTheme;
         private readonly List<PaletteRow> rows = [];
         private List<PaletteResult>? currentItems;
@@ -124,7 +124,7 @@ namespace Foreman.Mac.Kit.Composites {
             accessoryPresenter = e.NameScope.Find<ContentPresenter>("PART_HeaderAccessory");
             track = e.NameScope.Find<StackPanel>("PART_Track");
             statePresenter = e.NameScope.Find<ContentPresenter>("PART_State");
-            footer = e.NameScope.Find<StackPanel>("PART_Footer");
+            footer = e.NameScope.Find<Panel>("PART_Footer");
 
             ApplyTheme("Kit.SearchField", Search);
             ApplyTheme("Kit.StatePanel", noResultsPanel);
