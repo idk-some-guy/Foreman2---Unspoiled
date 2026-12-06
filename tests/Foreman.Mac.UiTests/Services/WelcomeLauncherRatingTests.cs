@@ -30,5 +30,15 @@ namespace Foreman.Mac.UiTests.Services {
 
             Assert.Equal(resolver.BuildPresetList(settings.CurrentPresetName).Count, ratings.Count);
         }
+
+        [AvaloniaFact]
+        public void GraphDataFor_ForAListedGraph_ReturnsTheStoredData() {
+            using var library = new LibraryFixture();
+            var context = new ShellContext(library.Service, new AppSettings(), new DataCache(false), null, null);
+            library.Service.Create("turbo", "Factorio 2.0 Vanilla", "{\"stored\":true}", 0, null);
+            GraphRow row = Assert.Single(library.Service.All());
+
+            Assert.Equal("{\"stored\":true}", WelcomeLauncher.GraphDataFor(context, row));
+        }
     }
 }

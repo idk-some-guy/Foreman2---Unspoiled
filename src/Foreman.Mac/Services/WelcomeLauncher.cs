@@ -57,6 +57,8 @@ namespace Foreman.Mac.Services {
 
         internal static Func<Preset, Task<DataCache?>>? CacheLoaderOverride { get; set; }
 
+        internal static string? GraphDataFor(ShellContext context, GraphRow row) => context.Library.Find(row.Id)?.Data;
+
         internal static WelcomeHost BuildHost(ShellContext context, Func<WelcomeWindow?> welcome, Preset? initialPreset = null) => new() {
             InitialPreset = initialPreset,
             Library = context.Library,
@@ -73,10 +75,10 @@ namespace Foreman.Mac.Services {
                     return;
                 string suggested = row.Name.Replace('/', '-').Replace(':', '-') + ".fjson";
                 if (await MainWindow.PickExportPathAsync(owner, suggested).ConfigureAwait(true) is string path)
-                    Utf8File.WriteAllText(path, row.Data);
+                    Utf8File.WriteAllText(path, GraphDataFor(context, row) ?? "");
             },
             RatePresets = async row => {
-                GraphViewerSaveDocument? document = context.Library.Find(row.Id) is { } full ? GraphSaveCodec.ReadViewer(full.Data) : null;
+                GraphViewerSaveDocument? document = GraphDataFor(context, row) is { } data ? GraphSaveCodec.ReadViewer(data) : null;
                 if (document is null || context.PresetResolver is null)
                     return [];
                 return await MainWindow.RatePresetsAsync(context.PresetResolver, context.Settings.CurrentPresetName, document).ConfigureAwait(true);
