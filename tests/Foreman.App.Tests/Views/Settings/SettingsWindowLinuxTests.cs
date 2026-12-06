@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman.App.Services;
@@ -17,6 +18,7 @@ using Foreman.Models;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -155,6 +157,28 @@ namespace Foreman.App.Tests.Views.Settings {
         }
 
         [AvaloniaFact]
+        public void ReapplyingARowTemplateDoesNotStackCaptionHandlers() {
+            using var scope = ChromeScope.Open(UiChrome.Kde);
+            SettingsWindow window = Shown();
+            SidebarRow row = window.SidebarRows[0];
+            TextBlock caption = window.SidebarCaptions[0];
+            FieldInfo field = typeof(AvaloniaObject).GetFields(BindingFlags.Instance | BindingFlags.NonPublic)
+                .Single(f => f.FieldType == typeof(EventHandler<AvaloniaPropertyChangedEventArgs>));
+            int Handlers() => ((Delegate?)field.GetValue(caption))?.GetInvocationList().Length ?? 0;
+            int before = Handlers();
+
+            for (int i = 0; i < 3; i++) {
+                ControlTheme? theme = row.Theme;
+                row.Theme = null;
+                Dispatcher.UIThread.RunJobs();
+                row.Theme = theme;
+                Dispatcher.UIThread.RunJobs();
+            }
+
+            Assert.Equal(before, Handlers());
+        }
+
+        [AvaloniaFact]
         public void FocusingARowSelectsItsPane() {
             using var scope = ChromeScope.Open(UiChrome.Kde);
             SettingsWindow window = Shown();
@@ -242,10 +266,11 @@ namespace Foreman.App.Tests.Views.Settings {
             Assert.Equal((800d, 600d), (window.ClientSize.Width, window.ClientSize.Height));
 
             window.Close();
-            for (int i = 0; i < 5; i++)
-                Dispatcher.UIThread.RunJobs();
-
             AppSettings saved = new SettingsService(tempDir, isMacOsOverride: false).Load();
+            for (DateTime deadline = DateTime.UtcNow.AddSeconds(5); DateTime.UtcNow < deadline && (saved.LinuxSettingsWidth, saved.LinuxSettingsHeight) != (800d, 600d);) {
+                Dispatcher.UIThread.RunJobs();
+                saved = new SettingsService(tempDir, isMacOsOverride: false).Load();
+            }
             Assert.Equal((800d, 600d), (saved.LinuxSettingsWidth, saved.LinuxSettingsHeight));
             SettingsWindow reopened = Shown(saved);
             Assert.Equal((800d, 600d), (reopened.Width, reopened.Height));

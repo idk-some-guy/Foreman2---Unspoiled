@@ -311,15 +311,18 @@ namespace Foreman.App.Views {
                 caption.Classes.Add("caption");
                 caption.Classes.Add("tertiary");
                 AutomationProperties.SetAccessibilityView(caption, AccessibilityView.Raw);
+                TextBlock? rowLabel = null;
+                void Reserve() {
+                    if (rowLabel is not null)
+                        rowLabel.Margin = new Thickness(0, 0, caption.Bounds.Width + SidebarCaptionGap, 0);
+                }
+                caption.PropertyChanged += (_, a) => {
+                    if (a.Property == BoundsProperty)
+                        Reserve();
+                };
                 row.TemplateApplied += (_, e) => {
-                    if (e.NameScope.Find<TextBlock>("PART_Label") is not { } label)
-                        return;
-                    void Reserve() => label.Margin = new Thickness(0, 0, caption.Bounds.Width + SidebarCaptionGap, 0);
+                    rowLabel = e.NameScope.Find<TextBlock>("PART_Label");
                     Reserve();
-                    caption.PropertyChanged += (_, a) => {
-                        if (a.Property == BoundsProperty)
-                            Reserve();
-                    };
                 };
                 sidebarRows.Add(row);
                 sidebarCaptions.Add(caption);

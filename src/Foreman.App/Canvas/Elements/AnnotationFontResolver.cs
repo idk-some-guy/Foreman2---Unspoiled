@@ -1,3 +1,4 @@
+using Foreman.Kit.Platform;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,24 @@ namespace Foreman.App.Canvas.Elements {
             ["Segoe UI"] = ["Helvetica Neue", "Arial"]
         };
 
+        private static readonly Dictionary<string, string> LinuxGenerics = new(StringComparer.OrdinalIgnoreCase) {
+            ["Segoe UI"] = "sans-serif",
+            ["Helvetica Neue"] = "sans-serif",
+            ["Sans Serif"] = "sans-serif",
+            ["Times New Roman"] = "serif",
+            ["Serif"] = "serif",
+            ["Courier New"] = "monospace",
+            ["Monospace"] = "monospace",
+        };
+
+        internal static string FamilyFor(string requestedFamily) =>
+            !Chrome.HostIsMac && LinuxGenerics.TryGetValue(requestedFamily, out string? generic) ? generic : requestedFamily;
+
         public static SKTypeface Resolve(string requestedFamily, SKFontStyle style) {
+            string mapped = FamilyFor(requestedFamily);
+            if (mapped != requestedFamily)
+                return SKTypeface.FromFamilyName(mapped, style) ?? SKTypeface.FromFamilyName(null, style);
+
             if (IsFamilyAvailable(requestedFamily))
                 return SKFontManager.Default.MatchFamily(requestedFamily, style);
 

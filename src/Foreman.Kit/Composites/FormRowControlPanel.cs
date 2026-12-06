@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Foreman.Kit.Controls;
 using System;
+using System.Linq;
 
 namespace Foreman.Kit.Composites {
     public sealed class FormRowControlPanel : Panel {
@@ -10,7 +12,12 @@ namespace Foreman.Kit.Composites {
         public static readonly StyledProperty<double> GapProperty =
             AvaloniaProperty.Register<FormRowControlPanel, double>(nameof(Gap), 8);
 
-        static FormRowControlPanel() => AffectsMeasure<FormRowControlPanel>(FillProperty, GapProperty);
+        public static readonly StyledProperty<bool> WrapsSegmentedStepperProperty =
+            AvaloniaProperty.Register<FormRowControlPanel, bool>(nameof(WrapsSegmentedStepper));
+
+        private const double WrappedLineSpacing = 6;
+
+        static FormRowControlPanel() => AffectsMeasure<FormRowControlPanel>(FillProperty, GapProperty, WrapsSegmentedStepperProperty);
 
         public bool Fill {
             get => GetValue(FillProperty);
@@ -22,6 +29,13 @@ namespace Foreman.Kit.Composites {
             set => SetValue(GapProperty, value);
         }
 
+        public bool WrapsSegmentedStepper {
+            get => GetValue(WrapsSegmentedStepperProperty);
+            set => SetValue(WrapsSegmentedStepperProperty, value);
+        }
+
+        private bool forcesWrap;
+
         private Control? Host => Children.Count > 0 ? Children[0] : null;
         private Control? Unit => Children.Count > 1 ? Children[1] : null;
 
@@ -31,17 +45,36 @@ namespace Foreman.Kit.Composites {
             Unit?.Measure(new Size(double.PositiveInfinity, availableSize.Height));
             double unitSpan = UnitSpan;
             Control? host = Host;
-            host?.Measure(new Size(Math.Max(0, availableSize.Width - unitSpan), availableSize.Height));
+            double hostRoom = Math.Max(0, availableSize.Width - unitSpan);
+            forcesWrap = false;
+            if (WrapsSegmentedStepper && SegmentedStepperRow() is { } wrapped) {
+                forcesWrap = true;
+                wrapped.SetCurrentValue(WrapPanel.LineSpacingProperty, WrappedLineSpacing);
+                hostRoom = Math.Min(hostRoom, WidestItem(wrapped));
+            }
+            host?.Measure(new Size(hostRoom, availableSize.Height));
             double hostWidth = host?.DesiredSize.Width ?? 0;
             double width = Fill && !double.IsInfinity(availableSize.Width) ? availableSize.Width : hostWidth + unitSpan;
             double height = Math.Max(host?.DesiredSize.Height ?? 0, Unit is { IsVisible: true } unit ? unit.DesiredSize.Height : 0);
             return new Size(width, height);
         }
 
+        private static double WidestItem(WrapPanel wrap) {
+            double widest = 0;
+            foreach (Control item in wrap.Children.Where(c => c.IsVisible)) {
+                item.Measure(Size.Infinity);
+                widest = Math.Max(widest, item.DesiredSize.Width);
+            }
+            return widest;
+        }
+
+        private WrapPanel? SegmentedStepperRow() =>
+            TemplatedParent is FormRow { Content: WrapPanel wrap } && wrap.Children.OfType<Segmented>().Any() && wrap.Children.OfType<Stepper>().Any() ? wrap : null;
+
         protected override Size ArrangeOverride(Size finalSize) {
             double unitSpan = UnitSpan;
             double room = Math.Max(0, finalSize.Width - unitSpan);
-            double hostWidth = Fill ? room : Math.Min(Host?.DesiredSize.Width ?? 0, room);
+            double hostWidth = Fill && !forcesWrap ? room : Math.Min(Host?.DesiredSize.Width ?? 0, room);
             Host?.Arrange(new Rect(0, 0, hostWidth, finalSize.Height));
             if (Unit is { } unit)
                 unit.Arrange(new Rect(hostWidth + Gap, 0, unit.DesiredSize.Width, finalSize.Height));

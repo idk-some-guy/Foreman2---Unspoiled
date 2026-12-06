@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media.Transformation;
 using Avalonia.VisualTree;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -241,7 +242,7 @@ namespace Foreman.Kit.Composites {
         }
 
         internal static bool IsCancelKey(KeyEventArgs e) =>
-            e.Key == Key.Escape || (e.Key == Key.OemPeriod && e.KeyModifiers == KeyModifiers.Meta);
+            e.Key == Key.Escape || (e.Key == Key.OemPeriod && e.KeyModifiers == Chrome.Current.PrimaryModifier());
 
         private void OnKeyDown(object? sender, KeyEventArgs e) {
             if (!IsOpen || !IsCancelKey(e))

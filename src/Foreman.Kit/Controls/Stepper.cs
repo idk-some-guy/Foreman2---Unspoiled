@@ -174,7 +174,8 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
 
             if (columns is not null) {
                 columns.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
-                columns.ColumnDefinitions[2].Width = new GridLength(arrowColumn);
+                if (columns.ColumnDefinitions.Count > 2)
+                    columns.ColumnDefinitions[2].Width = new GridLength(arrowColumn);
             }
             ApplyFieldWidth();
 
@@ -204,7 +205,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             }, wideFieldWidth)));
             subs.Add(this.GetResourceObservable("Foreman.Size.StepperArrowColumn").Subscribe(new ResourceSinks.DoubleSink(v => {
                 arrowColumn = v;
-                if (columns is not null)
+                if (columns is { ColumnDefinitions.Count: > 2 })
                     columns.ColumnDefinitions[2].Width = new GridLength(v);
             }, arrowColumn)));
             subs.Add(this.GetResourceObservable("Foreman.Size.ControlGlyphGap").Subscribe(new ResourceSinks.DoubleSink(v => {

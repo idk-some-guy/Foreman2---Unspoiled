@@ -7,6 +7,7 @@ using Avalonia.Collections;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -297,11 +298,12 @@ namespace Foreman.Kit.Composites {
                     ActivateOpen();
                     e.Handled = true;
                     break;
-                case Key.Down when e.KeyModifiers.HasFlag(KeyModifiers.Meta):
+                case Key.Down when e.KeyModifiers.HasFlag(Chrome.Current.PrimaryModifier()):
                     ActivateOpen();
                     e.Handled = true;
                     break;
                 case Key.Back:
+                case Key.Delete when Chrome.Current != UiChrome.Mac:
                     ActivateRemove();
                     e.Handled = true;
                     break;

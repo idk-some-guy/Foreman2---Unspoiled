@@ -4,13 +4,15 @@ using Avalonia.Media;
 using Foreman.App.Canvas.Elements;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using SkiaSharp;
 using System;
 
 namespace Foreman.App.Views.Sheets {
     public partial class TextPropertiesSheet : SheetContent<bool> {
-        private static readonly string[] CuratedFontFamilies = ["Segoe UI", "Helvetica Neue", "Arial", "Times New Roman", "Courier New"];
+        private static readonly string[] LinuxFontFamilies = ["Sans Serif", "Serif", "Monospace", "Inter"];
+        private static readonly string[] MacFontFamilies = ["Segoe UI", "Helvetica Neue", "Arial", "Times New Roman", "Courier New"];
         private static readonly string[] AlignmentNames = ["Left", "Center", "Right"];
 
         private readonly TextAnnotationElement element;
@@ -87,9 +89,10 @@ namespace Foreman.App.Views.Sheets {
         private static SKColor ToSkia(Color color) => new(color.R, color.G, color.B, color.A);
 
         private void PopulateFromElement() {
-            foreach (string family in CuratedFontFamilies)
+            string[] curated = Chrome.HostIsMac ? MacFontFamilies : LinuxFontFamilies;
+            foreach (string family in curated)
                 fontPopUp.Items.Add(family);
-            if (Array.IndexOf(CuratedFontFamilies, element.FontFamily) < 0)
+            if (Array.IndexOf(curated, element.FontFamily) < 0)
                 fontPopUp.Items.Add(element.FontFamily);
             foreach (string family in fontPopUp.Items)
                 fontPopUp.ItemFontFamilies.Add(new FontFamily(family));

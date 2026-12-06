@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:kit="using:Foreman.Kit.Composites">
+        xmlns:kit="using:Foreman.Kit.Composites"
+        xmlns:ctrl="using:Foreman.Kit.Controls">
 
   <Style Selector="Window.platform-linux kit|SheetFrame /template/ Border#PART_Panel">
     <Setter Property="VerticalAlignment" Value="Center" />
@@ -21,5 +22,117 @@
   </Style>
   <Style Selector="Window.chrome-gnome kit|AlertFrame /template/ TextBlock">
     <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Window.platform-linux ctrl|PopUp /template/ Border#PART_Indicator">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Window.platform-linux ctrl|PopUp /template/ Border#PART_Indicator Viewbox">
+    <Setter Property="Width" Value="{DynamicResource Foreman.Size.Glyph10}" />
+    <Setter Property="Height" Value="{DynamicResource Foreman.Size.Glyph10}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Window.platform-linux ctrl|PopUp /template/ Border#PART_Indicator Path">
+    <Setter Property="Data" Value="{DynamicResource Kit.Glyph.Chevron.10}" />
+    <Setter Property="Fill" Value="{DynamicResource Foreman.Color.TextSecondary}" />
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+  </Style>
+
+  <Style Selector="Window.chrome-gnome ctrl|Stepper">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Frame"
+                Background="{DynamicResource Foreman.Color.ControlBackground}"
+                CornerRadius="{DynamicResource Foreman.Radius.Control}"
+                ClipToBounds="True">
+          <Grid x:Name="PART_Columns" ColumnDefinitions="*,Auto">
+            <Border x:Name="PART_FieldCell"
+                    Grid.Column="0"
+                    BorderBrush="{DynamicResource Foreman.Color.BorderStrong}"
+                    BorderThickness="1,1,0,1"
+                    CornerRadius="6,0,0,6">
+              <Grid ColumnDefinitions="*,Auto">
+                <ctrl:StepperField x:Name="PART_ValueBox"
+                                   Grid.Column="0"
+                                   Theme="{DynamicResource Kit.StepperValueField}"
+                                   TextAlignment="Center"
+                                   VerticalContentAlignment="Center"
+                                   FontSize="{DynamicResource Foreman.Type.Callout.FontSize}"
+                                   FontWeight="{DynamicResource Foreman.Type.Callout.FontWeight}"
+                                   Foreground="{DynamicResource Foreman.Color.Text}"
+                                   CaretBrush="{DynamicResource Foreman.Color.Accent}" />
+                <TextBlock x:Name="PART_Unit"
+                           Grid.Column="1"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"
+                           FontSize="{DynamicResource Foreman.Type.Callout.FontSize}"
+                           Foreground="{DynamicResource Foreman.Color.TextSecondary}" />
+              </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+              <Button x:Name="PART_Down" Classes="spin minus" Focusable="False" />
+              <Button x:Name="PART_Up" Classes="spin plus" Focusable="False" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.spin">
+    <Setter Property="Width" Value="{DynamicResource Foreman.Size.SpinButton}" />
+    <Setter Property="Height" Value="{DynamicResource Foreman.Size.SpinButton}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Cell"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{DynamicResource Foreman.Color.BorderStrong}">
+          <Viewbox Width="{DynamicResource Foreman.Size.GlyphMicro}"
+                   Height="{DynamicResource Foreman.Size.GlyphMicro}"
+                   Stretch="Uniform"
+                   StretchDirection="Both"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center">
+            <Path x:Name="PART_Glyph"
+                  Fill="{DynamicResource Foreman.Color.TextSecondary}"
+                  Stretch="None"
+                  Width="12" Height="12" />
+          </Viewbox>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.minus /template/ Border#PART_Cell">
+    <Setter Property="BorderThickness" Value="1,1,0,1" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.plus /template/ Border#PART_Cell">
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="0,6,6,0" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.minus /template/ Path#PART_Glyph">
+    <Setter Property="Data" Value="{DynamicResource Kit.Glyph.Minus.12}" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.plus /template/ Path#PART_Glyph">
+    <Setter Property="Data" Value="{DynamicResource Kit.Glyph.Plus.12}" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.spin:pointerover /template/ Border#PART_Cell">
+    <Setter Property="Background" Value="{DynamicResource Foreman.Color.ControlBackgroundHover}" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.spin:pointerover /template/ Path#PART_Glyph">
+    <Setter Property="Fill" Value="{DynamicResource Foreman.Color.Text}" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.spin:pressed /template/ Border#PART_Cell">
+    <Setter Property="Background" Value="{DynamicResource Foreman.Color.ControlBackgroundPressed}" />
+  </Style>
+  <Style Selector="Window.chrome-gnome ctrl|Stepper /template/ Button.spin:pressed /template/ Path#PART_Glyph">
+    <Setter Property="Fill" Value="{DynamicResource Foreman.Color.Text}" />
+  </Style>
+
+  <Style Selector="Window.chrome-gnome kit|FormRow /template/ kit|FormRowControlPanel">
+    <Setter Property="WrapsSegmentedStepper" Value="True" />
   </Style>
 </Styles>
