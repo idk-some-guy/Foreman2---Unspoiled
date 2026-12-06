@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace Foreman.Kit.Appearance {
+namespace Foreman.Kit.Platform.Mac {
     public static class MacAccessibilityFlags {
         private const string ObjCLibrary = "/usr/lib/libobjc.dylib";
 

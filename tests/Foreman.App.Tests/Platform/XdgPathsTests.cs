@@ -1,9 +1,11 @@
 using System;
 using System.IO;
 using Foreman.App.Platform.Linux;
+using Foreman.App.Tests.support;
 using Xunit;
 
 namespace Foreman.App.Tests.Platform {
+    [Collection(ScaleTestGroup.Name)]
     public class XdgPathsTests {
         [Theory]
         [InlineData("XDG_DOCUMENTS_DIR=\"$HOME/Dokumente\"\n", null, "/home/u/Dokumente")]
@@ -15,6 +17,7 @@ namespace Foreman.App.Tests.Platform {
         [InlineData("XDG_DOCUMENTS_DIR=\"$HOME/\"\n", null, "/home/u/Documents")]
         [InlineData("\n# c\n\nXDG_DOCUMENTS_DIR=\"relative/docs\"\n", null, "/home/u/Documents")]
         [InlineData("XDG_DOCUMENTS_DIR=\"$HOME/Dok\"\nXDG_DESKTOP_DIR=\"$HOME/Desktop\"\r\n", null, "/home/u/Dok")]
+        [InlineData("XDG_DOCUMENTS_DIR=\"$HOMEX/Docs\"\n", null, "/home/u/Documents")]
         public void DocumentsRoot(string? userDirs, string? envDocs, string expected) =>
             Assert.Equal(expected, XdgPaths.DocumentsRoot(k => k == "XDG_DOCUMENTS_DIR" ? envDocs : null, "/home/u",
                 path => path == "/home/u/.config/user-dirs.dirs" ? userDirs : null));

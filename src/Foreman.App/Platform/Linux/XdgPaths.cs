@@ -24,7 +24,7 @@ namespace Foreman.App.Platform.Linux {
                 if (line.StartsWith('#') || !line.StartsWith(DocumentsKey + "=", StringComparison.Ordinal))
                     continue;
                 string value = line[(DocumentsKey.Length + 1)..].Trim().Trim('"');
-                if (value.StartsWith("$HOME", StringComparison.Ordinal))
+                if (value.StartsWith("$HOME", StringComparison.Ordinal) && (value.Length == "$HOME".Length || value["$HOME".Length] == '/'))
                     value = home + value["$HOME".Length..];
                 value = value.Length > 1 ? value.TrimEnd('/') : value;
                 found = value.StartsWith('/') && value != home ? value : null;
