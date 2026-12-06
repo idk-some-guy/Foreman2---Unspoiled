@@ -15,9 +15,9 @@ set -euo pipefail
 # only, as that branch's divergence commit.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-SOURCE_PNG="$REPO_ROOT/src/Foreman.Mac/Assets/unspoiled-icon-512.png"
-OUT_DIR="$SCRIPT_DIR/restructure/unspoiled-divergence"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+SOURCE_PNG="$REPO_ROOT/src/Foreman.App/Assets/unspoiled-icon-512.png"
+OUT_DIR="$SCRIPT_DIR/../restructure/unspoiled-divergence"
 OUT_ICNS="$OUT_DIR/Foreman2-unspoiled.icns"
 
 if [ ! -f "$SOURCE_PNG" ]; then

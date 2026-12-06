@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Publishes Foreman.Mac and assembles it into an ad-hoc-signed Foreman2.app.
+# Publishes Foreman.App and assembles it into an ad-hoc-signed Foreman2.app.
 # Usage: build-app.sh <output-dir>
 # Produces <output-dir>/Foreman2.app.
 #
@@ -10,19 +10,19 @@ set -euo pipefail
 # AppContext.BaseDirectory (docs/perf-packaging-reference.md §3d).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 OUT_DIR="${1:?usage: build-app.sh <output-dir>}"
 
 APP_NAME="Foreman2"
 BUNDLE_ID="io.idksome.foreman2.ported"
-EXECUTABLE_NAME="Foreman.Mac"
+EXECUTABLE_NAME="Foreman.App"
 ICON_FILE="Foreman2.icns"
 
 # main's divergence commit drops packaging/unspoiled.env to switch BUNDLE_ID/ICON_FILE to the
 # unspoilt identity; parity never has that file, so this is a no-op there.
-if [ -f "$SCRIPT_DIR/unspoiled.env" ]; then
+if [ -f "$SCRIPT_DIR/../unspoiled.env" ]; then
   # shellcheck disable=SC1091
-  source "$SCRIPT_DIR/unspoiled.env"
+  source "$SCRIPT_DIR/../unspoiled.env"
 fi
 
 mkdir -p "$OUT_DIR"
@@ -34,9 +34,9 @@ MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-VERSION="$(dotnet msbuild "$REPO_ROOT/src/Foreman.Mac/Foreman.Mac.csproj" -getProperty:Version | tail -1 | tr -d '[:space:]')"
+VERSION="$(dotnet msbuild "$REPO_ROOT/src/Foreman.App/Foreman.App.csproj" -getProperty:Version | tail -1 | tr -d '[:space:]')"
 
-dotnet publish "$REPO_ROOT/src/Foreman.Mac/Foreman.Mac.csproj" \
+dotnet publish "$REPO_ROOT/src/Foreman.App/Foreman.App.csproj" \
   -c Release -r osx-arm64 --self-contained true \
   -p:PublishSingleFile=false -o "$MACOS_DIR"
 

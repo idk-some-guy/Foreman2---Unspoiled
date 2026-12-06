@@ -215,9 +215,9 @@ namespace Foreman.App.Tests.Views {
 
         private static string RepoRoot() {
             DirectoryInfo? dir = new(AppContext.BaseDirectory);
-            while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "ForemanMac.slnx")))
+            while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Foreman.slnx")))
                 dir = dir.Parent;
-            return dir?.FullName ?? throw new InvalidOperationException("Could not locate the repo root (ForemanMac.slnx) above " + AppContext.BaseDirectory);
+            return dir?.FullName ?? throw new InvalidOperationException("Could not locate the repo root (Foreman.slnx) above " + AppContext.BaseDirectory);
         }
 
         [Fact]

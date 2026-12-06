@@ -1,7 +1,7 @@
 #!/bin/bash
 set -uo pipefail
 
-# Structural verification for a built linux-x64 publish + tar.gz (packaging/build-linux.sh). No live
+# Structural verification for a built linux-x64 publish + tar.gz (packaging/linux/build-linux.sh). No live
 # app launch, no Linux host required: binary format via `file`, launcher layout, content files
 # present, tar round-trip.
 # Usage: verify-linux-package.sh <stage-dir> <tar-path>
@@ -15,7 +15,7 @@ CHECK=0
 fail() { CHECK=$((CHECK + 1)); echo "[$CHECK] FAIL: $1"; FAILURES=$((FAILURES + 1)); }
 pass() { CHECK=$((CHECK + 1)); echo "[$CHECK] PASS: $1"; }
 
-EXPECTED_EXECUTABLE="Foreman.Mac"
+EXPECTED_EXECUTABLE="Foreman.App"
 EXPECTED_LAUNCHER="foreman2"
 
 [ -f "$STAGE_DIR/$EXPECTED_EXECUTABLE" ] && pass "executable present in stage dir" || fail "executable missing from stage dir"

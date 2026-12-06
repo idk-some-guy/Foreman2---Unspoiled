@@ -32,7 +32,7 @@ Tags: **canvas-floating-panel** = hosted as a WinForms child control layered dir
 | `RecipePanel` | RecipePanel.cs 23 | Paints one or two `IRecipe`s via `RecipePainter.Paint`/`GetSize` | **canvas-floating-panel** — companion to `EditRecipePanel`, own `FloatingTooltipControl` |
 | `CustomToolTip` | RecipeToolTip.cs ~40 of 112 | Owner-drawn generic `ToolTip` with optional "compared" text split by a divider line | transient Win32 tooltip, not a docked panel |
 | `RecipeToolTip` | RecipeToolTip.cs ~72 of 112 | Owner-drawn `ToolTip` that paints one or two recipes via `RecipePainter`, for hover comparison | transient Win32 tooltip; used by chooser icon-grid hover and `SettingsForm`'s Recipes sub-tab hover |
-| `RecipePainter` (static) | nested in GraphicsStuff.cs:122-260 (~138 LOC) | Icon-drawing primitive for a recipe's ingredient/product rows | **already ported** — `Foreman.Mac.Canvas.RecipePainter` (P3), reused by `RecipeNodeElement`; only the `RecipePanel`/`RecipeToolTip`/`EditRecipePanel` wrappers around it remain unported |
+| `RecipePainter` (static) | nested in GraphicsStuff.cs:122-260 (~138 LOC) | Icon-drawing primitive for a recipe's ingredient/product rows | **already ported** — `Foreman.App.Canvas.RecipePainter` (P3), reused by `RecipeNodeElement`; only the `RecipePanel`/`RecipeToolTip`/`EditRecipePanel` wrappers around it remain unported |
 
 ### Forms/ (3 classes, 6 files, ~5633 LOC)
 
@@ -221,7 +221,7 @@ Six group boxes, top to bottom:
 5. **`advancedGroupBox`**"Advanced" — "Enable extra productivity bonus for all entities (instead of only miners)", "Show unavailable items (DEV)", "Load barreling & crating recipes (DEV)".
 6. **`solverOptionsGroupBox`**"Advanced (Solver options)" — **entirely absent from `docs/ui-reference.md`'s screenshot AND from the port's `AppSettings.cs`**: "Low priority multiplier (10^n, 2 default):" `LowPriorityPowerInput` (1 decimal, 1-6, default 4), "Maximize output nodes: Power (10^n):" checkbox + `PullConsumerNodesPowerInput` (1 decimal, max 5, default 1).
 
-### AppSettings cross-reference (47 properties in `src/Foreman.Mac/Services/AppSettings.cs`)
+### AppSettings cross-reference (47 properties in `src/Foreman.App/Services/AppSettings.cs`)
 
 Widget → property, direct matches: `AssemblerSelectorStyleDropDown`→`DefaultAssemblerOption`, `ModuleSelectorStyleDropDown`→`DefaultModuleOption`, `NodeDirectionDropDown`→`DefaultNodeDirection`, `SmartNodeDirectionCheckBox`→`SmartNodeDirection`, `SimplePassthroughNodesCheckBox`→`SimplePassthroughNodes`, LOD radios→`LevelOfDetail`, `NodeCountForSimpleViewInput`→`NodeCountForSimpleView`, `IconsSizeInput`→`IconsSize`, `ArrowsOnLinksCheckBox`→`ArrowsOnLinks`, `DynamicLWCheckBox`→`DynamicLineWidth`, `AbbreviateSciPackCheckBox`→`AbbreviateSciPacks`, `ShowNodeRecipeCheckBox`→`ShowRecipeToolTip`, `RoundAssemblerCountCheckBox`→`RoundAssemblerCount`, `FlagOUSupplyNodesCheckBox`→`FlagOUSuppliedNodes`, `OUSuppliedArrowsCheckBox`→`ShowOUSuppliedArrows`, `WarningArrowsCheckBox`→`ShowWarningArrows`, `ErrorArrowsCheckBox`→`ShowErrorArrows`, `DisconnectedArrowsCheckBox`→`ShowDisconnectedArrows`, `ShowProductivityBonusOnAllCheckBox`→`EnableExtraProductivityForNonMiners`, `LoadBarrelingCheckBox`→`UseRecipeBWfilters` (inverted sense), `FlagDarkModeCheckBox`→`FlagDarkMode` (bool upstream, widened to `ThemeMode` enum on Mac).
 
@@ -261,7 +261,7 @@ Diff logic: objects are bucketed by dictionary key (`Name`, or `modName_version`
 
 ### What P3 already ported vs what's still missing
 
-`FloatingTooltipRenderer` is not entirely new work for P5 — P3 already ported its **tooltip-drawing half** as `Foreman.Mac.Canvas.FloatingTooltipRenderer`, per `docs/upstream-divergences.md`: "ports `ProductionGraphView/FloatingTooltipRenderer.cs`'s plain-text/custom-draw `Paint` path... skipping `FloatingTooltipControl`'s floating-panel half entirely — P5-panel scope," collapsing upstream's two `DrawTooltip` overloads into one `Draw(SKCanvas, TooltipInfo)` entry point since this port never has a floating-control `Rectangle` to pass in directly. That means the speech-bubble-body-plus-arrow paint code, the hover-tooltip positioning, and `RecipePainter`'s icon-row drawing primitive are all done; what's genuinely new for P5 is exactly the three things below — `FloatingTooltipControl`'s child-control embedding/lifecycle, and the two `EditPanel*Layout` classes — plus the interactive panels themselves (§2-6).
+`FloatingTooltipRenderer` is not entirely new work for P5 — P3 already ported its **tooltip-drawing half** as `Foreman.App.Canvas.FloatingTooltipRenderer`, per `docs/upstream-divergences.md`: "ports `ProductionGraphView/FloatingTooltipRenderer.cs`'s plain-text/custom-draw `Paint` path... skipping `FloatingTooltipControl`'s floating-panel half entirely — P5-panel scope," collapsing upstream's two `DrawTooltip` overloads into one `Draw(SKCanvas, TooltipInfo)` entry point since this port never has a floating-control `Rectangle` to pass in directly. That means the speech-bubble-body-plus-arrow paint code, the hover-tooltip positioning, and `RecipePainter`'s icon-row drawing primitive are all done; what's genuinely new for P5 is exactly the three things below — `FloatingTooltipControl`'s child-control embedding/lifecycle, and the two `EditPanel*Layout` classes — plus the interactive panels themselves (§2-6).
 
 ### FloatingTooltipControl (39 LOC) — the part P3 skipped
 
@@ -312,7 +312,7 @@ Several dialogs get named above only because they're a button's target, not beca
 
 ## 8. P4 touchpoints to replace
 
-Every one of these lives in `src/Foreman.Mac/Canvas/`; each needs to become the real upstream flow, not the current stand-in.
+Every one of these lives in `src/Foreman.App/Canvas/`; each needs to become the real upstream flow, not the current stand-in.
 
 - **`GraphCanvasControl.OnPointerReleased`, left-click-to-edit** (`GraphCanvasControl.cs:417-425`, comment: "EditNode itself stays the P5 stub already on record") — a plain left click with no modifiers already forwards to the clicked node's own `MouseUpLeft` routing (matching upstream `BaseNodeElement.MouseUpAction`), but `EditNode`'s actual panel-opening call is a no-op. **Should become**: `EditNode(BaseNodeElement)` dispatching by node type — `RecipeNodeElement` → `EditRecipeNode` → real `EditRecipePanel` + companion `RecipePanel`; every other node type → real `EditFlowPanel`. Both wrapped by the ported `FloatingTooltipControl` equivalent (§9's canvas-overlay host), sized via `EditPanelViewportLayout`, positioned via `EditPanelScreenLayout`.
 - **`GraphCanvasControl.ShowChooserAsync` / `PlaceholderChooserWindow`** (`GraphCanvasControl.cs:561-572`) — currently a modal `Window.ShowDialog`, plain search box over a flat label list, no temperature-range filtering, no spoil/plant sub-choosers, no assembler auto-selection. **Should become**: a real `ItemChooserPanel`/`RecipeChooserPanel` port (§2), hosted as a canvas overlay (not a separate window — see §9's hosting recommendation), with the full group/subgroup/filter/footer-button surface.

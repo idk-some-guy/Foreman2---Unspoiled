@@ -11,8 +11,8 @@ APP_PATH="${1:?usage: verify-bundle.sh <app-path> [dmg-path]}"
 DMG_PATH="${2:-}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-VERSION="$(dotnet msbuild "$REPO_ROOT/src/Foreman.Mac/Foreman.Mac.csproj" -getProperty:Version | tail -1 | tr -d '[:space:]')"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+VERSION="$(dotnet msbuild "$REPO_ROOT/src/Foreman.App/Foreman.App.csproj" -getProperty:Version | tail -1 | tr -d '[:space:]')"
 
 FAILURES=0
 CHECK=0
@@ -24,14 +24,14 @@ ICON_FILE="Foreman2.icns"
 
 # Same switch build-app.sh reads: main's divergence commit drops packaging/unspoiled.env, parity
 # never has it.
-if [ -f "$SCRIPT_DIR/unspoiled.env" ]; then
+if [ -f "$SCRIPT_DIR/../unspoiled.env" ]; then
   # shellcheck disable=SC1091
-  source "$SCRIPT_DIR/unspoiled.env"
+  source "$SCRIPT_DIR/../unspoiled.env"
 fi
 
 EXPECTED_BUNDLE_ID="$BUNDLE_ID"
 EXPECTED_NAME="Foreman2"
-EXPECTED_EXECUTABLE="Foreman.Mac"
+EXPECTED_EXECUTABLE="Foreman.App"
 EXPECTED_ICON="$ICON_FILE"
 
 CONTENTS="$APP_PATH/Contents"

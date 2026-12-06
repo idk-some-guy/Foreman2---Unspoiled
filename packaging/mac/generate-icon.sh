@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-# Regenerates packaging/Foreman2.icns from upstream's original Foreman2.ico.
+# Regenerates packaging/mac/Foreman2.icns from upstream's original Foreman2.ico.
 # Recipe: docs/perf-packaging-reference.md §3c.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 ICO_PATH="$REPO_ROOT/upstream/Foreman/Foreman2.ico"
 
 if [ ! -f "$ICO_PATH" ]; then
