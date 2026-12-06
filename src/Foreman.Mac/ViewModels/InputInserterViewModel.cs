@@ -143,7 +143,7 @@ namespace Foreman.Mac.ViewModels {
             ShowsNoData = !hasData;
             NoDataHeadline = ShowsNoData ? "No inserter data in this preset" : "";
             NoDataSentence = ShowsNoData
-                ? $"“{cache.PresetName}” was made by an older version of Foreman. Import it again from Factorio to count inserters."
+                ? $"“{cache.PresetName}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count inserters."
                 : "";
 
             IInserter? effective = node?.EffectiveInserter(Item);

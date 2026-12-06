@@ -1,4 +1,8 @@
+using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Styling;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -17,6 +21,7 @@ namespace Foreman.Mac.Views.Sheets {
         private readonly List<Preset> existingPresets;
         private readonly CancellationTokenSource cts = new();
         private bool disposed;
+        private readonly bool updating;
 
         private readonly FormRow factorioLocationRow;
         private readonly FormRow modsLocationRow;
@@ -36,6 +41,8 @@ namespace Foreman.Mac.Views.Sheets {
         internal bool? DialogResultValue { get; private set; }
 
         internal string? HomeOverride { get; set; }
+        internal string? PresetsDirectoryOverride { get; set; }
+        internal string? ScratchDirectoryOverride { get; set; }
 
         internal Func<Task<string?>>? BrowseFactorioLocationStub { get; set; }
         internal Func<Task<string?>>? BrowseModsLocationStub { get; set; }
@@ -49,11 +56,15 @@ namespace Foreman.Mac.Views.Sheets {
         public PresetImportSheet(List<Preset> existingPresets) : this(existingPresets, null) {
         }
 
-        internal PresetImportSheet(List<Preset> existingPresets, List<string>? installLocationsOverride) {
+        internal static PresetImportSheet ForUpdate(Preset preset, List<string>? installLocationsOverride = null) =>
+            new([], installLocationsOverride, updatingName: preset.Name);
+
+        internal PresetImportSheet(List<Preset> existingPresets, List<string>? installLocationsOverride, string? updatingName = null) {
             InitializeComponent();
             this.existingPresets = existingPresets;
+            updating = updatingName is not null;
             WidthClass = SheetWidthClass.Wide;
-            Title = "Import a preset";
+            Title = updating ? "Update a preset" : "Import a preset";
 
             factorioLocationRow = this.FindControl<FormRow>("FactorioLocationRow")!;
             modsLocationRow = this.FindControl<FormRow>("ModsLocationRow")!;
@@ -67,7 +78,7 @@ namespace Foreman.Mac.Views.Sheets {
             showLogButton = SheetButtons.Make("Show Log…", ButtonRowRole.Helper);
             showLogButton.IsVisible = false;
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            okButton = SheetButtons.Make("Import", ButtonRowRole.Default);
+            okButton = SheetButtons.Make(updating ? "Update" : "Import", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(showLogButton, cancelButton, okButton);
             DefaultButton = okButton;
 
@@ -89,6 +100,31 @@ namespace Foreman.Mac.Views.Sheets {
             okButton.Click += (_, _) => Async.Fire(RunImportAsync(), nameof(RunImportAsync));
             cancelButton.Click += (_, _) => Cancel();
             showLogButton.Click += (_, _) => Async.Fire(ShowLogAsync(), nameof(ShowLogAsync));
+
+            if (updatingName is not null)
+                LockName(updatingName);
+        }
+
+        private static ControlTheme KitText() {
+            Application.Current!.TryGetResource("Kit.Text", null, out object? theme);
+            return (ControlTheme)theme!;
+        }
+
+        private void LockName(string name) {
+            presetNameTextBox.Text = name;
+            var value = new ValueText {
+                Theme = KitText(),
+                Text = name,
+                Focusable = false,
+                MinWidth = 0,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            value.Classes.Add("body");
+            value.Classes.Add("middle-ellipsis");
+            AutomationProperties.SetName(value, "Preset");
+            presetNameRow.Label = "Preset";
+            presetNameRow.Note = "Updating replaces its items, recipes, and icons. If the update fails, the preset stays as it is.";
+            presetNameRow.Content = value;
         }
 
         private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
@@ -102,6 +138,9 @@ namespace Foreman.Mac.Views.Sheets {
         }
 
         private void OnPresetNameChanging() {
+            if (updating)
+                return;
+
             int caret = presetNameTextBox.CaretIndex;
             string text = presetNameTextBox.Text ?? "";
             string filtered = PresetImporter.FilterName(text);
@@ -198,16 +237,16 @@ namespace Foreman.Mac.Views.Sheets {
                 ShowFieldProblem(factorioLocationRow, factorioLocationTextBox, "This folder doesn’t exist. Check the path, or click Browse… to choose it.");
                 return;
             }
-            if (NewPresetName.Length < 5) {
+            if (!updating && NewPresetName.Length < 5) {
                 ShowFieldProblem(presetNameRow, presetNameTextBox, "Preset names need at least 5 characters.");
                 return;
             }
 
-            if (Services.PresetResolver.BundledPresetNameMatching(NewPresetName) is { } builtIn) {
+            if (!updating && Services.PresetResolver.BundledPresetNameMatching(NewPresetName) is { } builtIn) {
                 ShowFieldProblem(presetNameRow, presetNameTextBox, BuiltInNameSentence(builtIn));
                 return;
             }
-            if (existingPresets.Any(p => string.Equals(p.Name, NewPresetName, StringComparison.OrdinalIgnoreCase))) {
+            if (!updating && existingPresets.Any(p => string.Equals(p.Name, NewPresetName, StringComparison.OrdinalIgnoreCase))) {
                 bool overwrite = await ShowConfirmAsync($"Replace the preset “{Dialogs.MiddleTruncate(NewPresetName)}”?",
                     "A preset with this name already exists. Importing replaces its items, recipes, and icons. You can’t undo this action.",
                     "Replace", destructive: true).ConfigureAwait(true);
@@ -239,7 +278,7 @@ namespace Foreman.Mac.Views.Sheets {
 
             EnableProgressBar(true);
             string quoted = $"“{Dialogs.MiddleTruncate(NewPresetName, 24)}”";
-            string importing = $"Importing “{Dialogs.MiddleTruncate(NewPresetName, 40)}”";
+            string importing = $"{(updating ? "Updating" : "Importing")} “{Dialogs.MiddleTruncate(NewPresetName, 40)}”";
             int percent = 0;
             ReportProgress(StageSentence(importing, 0), 0);
             var progress = new Progress<KeyValuePair<int, string>>(value => {
@@ -254,7 +293,7 @@ namespace Foreman.Mac.Views.Sheets {
                 (a, b, c, d, e, f, g, h) => PresetImporter.ProcessPreset(a, installCheck.GameVersion!.Value, b, c, d, e, f, g, h);
             var process = ProcessPresetStub ?? defaultProcess;
             PresetImporter.Result result = await Task.Run(() => process(
-                installPath, modsPath, AppPaths.ScratchDirectory, NewPresetName, AppPaths.UserPresetsDirectory,
+                installPath, modsPath, ScratchDirectoryOverride ?? AppPaths.ScratchDirectory, NewPresetName, PresetsDirectoryOverride ?? AppPaths.UserPresetsDirectory,
                 progress, ConfirmContinueWithMissingIconsAsync, cts.Token)).ConfigureAwait(true);
             if (disposed)
                 return;
@@ -271,7 +310,9 @@ namespace Foreman.Mac.Views.Sheets {
                 if (result.Outcome == PresetImportOutcome.Failed) {
                     ErrorLogging.LogLine("Preset import failed: " + result.WarningMessage);
                     showLogButton.IsVisible = true;
-                    ReportFailure($"Couldn’t import {quoted}. {FailureSentences.Reason(result.Failure, result.CrashPhase, result.InstallCheck)}");
+                    ReportFailure(updating
+                        ? $"Couldn’t update {quoted}. {FailureSentences.Reason(result.Failure, result.CrashPhase, result.InstallCheck)} The preset is unchanged."
+                        : $"Couldn’t import {quoted}. {FailureSentences.Reason(result.Failure, result.CrashPhase, result.InstallCheck)}");
                 }
             }
         }
@@ -295,7 +336,7 @@ namespace Foreman.Mac.Views.Sheets {
             var tcs = new TaskCompletionSource<bool>();
             string message = string.Create(DisplayCulture.Format,
                 $"{failedCount} of {totalCount} icon images weren’t found, so some icons may be wrong or empty.");
-            Dispatcher.UIThread.Post(async () => tcs.SetResult(await ShowConfirmAsync("Continue importing with missing icons?", message, "Continue").ConfigureAwait(true)));
+            Dispatcher.UIThread.Post(async () => tcs.SetResult(await ShowConfirmAsync(updating ? "Continue updating with missing icons?" : "Continue importing with missing icons?", message, "Continue").ConfigureAwait(true)));
             return tcs.Task;
         }
 

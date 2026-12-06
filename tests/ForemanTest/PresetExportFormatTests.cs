@@ -29,9 +29,9 @@ namespace ForemanTest {
 
             string? sentence = PresetExportFormat.ShowOutdatedWarningIfNeeded(dc);
 
-            Assert.AreEqual("To get the latest fixes, import it again from Factorio in Settings > Presets.", sentence);
+            Assert.AreEqual("To get the latest fixes, update it from Factorio in Settings > Presets.", sentence);
             string log = File.ReadAllText(ErrorLogging.LogFilePath);
-            Assert.Contains("Preset \"Old Modpack\" was made by an older version of Foreman. To get the latest fixes, import it again from Factorio in Settings > Presets.", log);
+            Assert.Contains("Preset \"Old Modpack\" was made by an older version of Foreman. To get the latest fixes, update it from Factorio in Settings > Presets.", log);
         }
 
         [TestMethod]

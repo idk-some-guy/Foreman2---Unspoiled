@@ -397,5 +397,28 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             Assert.Equal(itemBottomLeft.X, Avalonia.Controls.Canvas.GetLeft(frame), 0.5);
             Assert.Equal(0, Avalonia.Controls.Canvas.GetTop(frame), 0.5);
         }
+
+        [AvaloniaTheory]
+        [InlineData(1.0)]
+        [InlineData(1.5)]
+        public void Palette_FooterHints_AreEachFullyInsideThePalette(double scale) {
+            WindowScaler.SetScale(scale);
+            AvaloniaWindow? window = null;
+            try {
+                (QuickAddPalette palette, _, window) = Open();
+                Panel footer = palette.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "PART_Footer");
+                Control root = palette.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Root");
+
+                Assert.Equal(4, footer.Children.Count);
+                foreach (Control hint in footer.Children) {
+                    double right = hint.TranslatePoint(new Point(hint.Bounds.Width, 0), root)!.Value.X;
+                    Assert.True(right <= root.Bounds.Width, $"{hint.Bounds} right {right} past {root.Bounds.Width}");
+                }
+            }
+            finally {
+                window?.Close();
+                WindowScaler.SetScale(1.0);
+            }
+        }
     }
 }

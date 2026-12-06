@@ -86,7 +86,8 @@
                    FontWeight="{DynamicResource Foreman.Type.Caption.Emphasized.FontWeight}" />
         <ListBox Name="PresetList" Grid.Row="3" Theme="{StaticResource Kit.List}" SelectionMode="Single"
                  ItemContainerTheme="{StaticResource Welcome.PresetItem}"
-                 IsTextSearchEnabled="True" AutomationProperties.Name="Presets for new graphs" />
+                 IsTextSearchEnabled="True" AutomationProperties.Name="Presets for new graphs"
+                 AutomationProperties.HelpText="Shift F10 opens the context menu." />
         <CheckBox Name="ShowAtLaunchCheckBox" Grid.Row="4" Theme="{StaticResource Kit.CheckBox}"
                   Content="Show when Foreman opens" Margin="8,10,0,0" />
       </Grid>

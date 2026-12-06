@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.VisualTree;
 using Foreman.DataCaching;
 using Foreman.Mac.Services;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Foreman.Mac.Views {
@@ -32,6 +33,11 @@ namespace Foreman.Mac.Views {
 
         private static void OnAttached(object? sender, VisualTreeAttachmentEventArgs e) {
             if (sender is TextBlock caption)
+                Refresh(caption);
+        }
+
+        internal static void RefreshAll(Visual root) {
+            foreach (TextBlock caption in root.GetVisualDescendants().OfType<TextBlock>().Where(t => GetPreset(t) is not null))
                 Refresh(caption);
         }
 

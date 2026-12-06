@@ -96,17 +96,19 @@ namespace Foreman.Models.Logistics {
             bool stale = node.SolveState == NodeSolveState.Stale;
 
             if (inserter is null)
-                return new InputInserterCount(node, item, null, rate, buildings > 0 ? rate / buildings : 0, 0, 0, false, 0, 0, settings.FixedInserters, false, buildings, withoutCap, false, stale);
+                return new InputInserterCount(node, item, null, rate, PerMachineRate(rate, buildings), 0, 0, false, 0, 0, settings.FixedInserters, false, buildings, withoutCap, false, stale);
 
             (int hand, bool capped) = LogisticsMath.Hand(inserter, research, stackedFeed);
             double inserterRate = LogisticsMath.InserterRate(inserter, research, stackedFeed);
             bool limitedBy = node.IsLimitedBy(item);
             bool manual = node.RateType == RateType.Manual;
-            double perMachineRate = buildings > 0 ? rate / buildings : 0;
+            double perMachineRate = PerMachineRate(rate, buildings);
             int perMachine = settings.FixedInserters ?? LogisticsMath.InsertersFor(perMachineRate, inserterRate);
             int total = perMachine * (int)Math.Ceiling(buildings - LogisticsMath.RatioTolerance);
             return new InputInserterCount(node, item, inserter, rate, perMachineRate, inserterRate, hand, capped, perMachine, total, settings.FixedInserters, limitedBy && !manual, buildings, withoutCap, limitedBy && manual, stale);
         }
+
+        private static double PerMachineRate(double rate, double buildings) => buildings > 0 ? rate / Math.Max(buildings, 1) : 0;
 
         private static double Finite(double value) => double.IsNaN(value) || double.IsInfinity(value) ? 0 : value;
     }

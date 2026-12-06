@@ -24,7 +24,7 @@ using Xunit;
 
 namespace Foreman.Mac.UiTests {
     public class PresetVersionTests {
-        private const string Sentence = "To get the latest fixes, import it again from Factorio in Settings > Presets.";
+        private const string Sentence = "To get the latest fixes, update it from Factorio.";
         private const string TwoZero = "Factorio 2.0 Vanilla";
         private const string TwoOne = "Factorio 2.1 Vanilla";
 
@@ -193,8 +193,7 @@ namespace Foreman.Mac.UiTests {
             AlertSheet alert = Assert.Single(SheetHost.For(owner).GetVisualDescendants().OfType<AlertSheet>());
             Assert.Equal("“Old Modpack” was made by an older version of Foreman.", alert.FrameControl.Headline);
             Assert.Equal(Sentence, alert.FrameControl.InformativeText);
-            Button only = Assert.Single(alert.Buttons!.Items.OfType<Button>());
-            Assert.Equal("OK", only.Content);
+            Assert.Equal(["Not Now", "Update…"], alert.Buttons!.Items.OfType<Button>().Select(b => (string)b.Content!));
             Assert.NotNull(window.OutdatedAlertTask);
             owner.Close();
         }
@@ -236,7 +235,7 @@ namespace Foreman.Mac.UiTests {
             var gate = new TaskCompletionSource<DataCache?>();
             var shown = new List<(Window Owner, string Title, string Message)>();
             WelcomeLauncher.CacheLoaderOverride = _ => gate.Task;
-            WelcomeLauncher.WarningOverride = (owner, title, message) => { shown.Add((owner, title, message)); return Task.CompletedTask; };
+            OutdatedPresetAlert.OfferOverride = (owner, title, message) => { shown.Add((owner, title, message)); return Task.FromResult(false); };
             ShellHost.Context = context;
             Preset preset = OldModpack();
             try {
@@ -255,7 +254,7 @@ namespace Foreman.Mac.UiTests {
             } finally {
                 WelcomeLauncher.Current?.Close();
                 WelcomeLauncher.CacheLoaderOverride = null;
-                WelcomeLauncher.WarningOverride = null;
+                OutdatedPresetAlert.OfferOverride = null;
                 ShellHost.Context = null;
                 ShellHost.ResetQueue();
                 RemoveUserPresets();

@@ -207,6 +207,31 @@ namespace ForemanTest.Logistics {
         }
 
         [TestMethod]
+        public void Report_UnderOneBuilding_SizesInsertersForTheSingleMachineLoad() {
+            Rig rig = Build(10, "ore");
+            SetBuildings(rig.Node, 0.1);
+            rig.Graph.RecomputeLogistics();
+
+            InputInserterCount input = rig.Report.For(rig.Node, rig.Context.Item("ore"))!;
+            Assert.AreEqual(1, input.RatePerSec, 1e-9);
+            Assert.AreEqual(1, input.RatePerMachine, 1e-9);
+            Assert.AreEqual(1, input.PerMachine);
+            Assert.AreEqual(1, input.Total);
+        }
+
+        [TestMethod]
+        public void Report_PartialLastBuilding_KeepsFullMachineLoad() {
+            Rig rig = Build(10, "ore");
+            SetBuildings(rig.Node, 1.5);
+            rig.Graph.RecomputeLogistics();
+
+            InputInserterCount input = rig.Report.For(rig.Node, rig.Context.Item("ore"))!;
+            Assert.AreEqual(10, input.RatePerMachine, 1e-9);
+            Assert.AreEqual(4, input.PerMachine);
+            Assert.AreEqual(8, input.Total);
+        }
+
+        [TestMethod]
         public void Report_InserterRateWithinEpsilonOfWholeCount_DoesNotRoundUp() {
             Rig rig = Build(2.5, "ore");
             SetBuildings(rig.Node, 8);

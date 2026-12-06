@@ -34,7 +34,7 @@ namespace Foreman.Mac.UiTests.Views.Settings {
 
         private const string VanillaPresetName = "Factorio 2.0 Vanilla";
         private const string OldPresetName = "Vanilla Old";
-        private const string NoDataSentence = "“Vanilla Old” was made by an older version of Foreman. Import it again from Factorio in Settings > Presets to count belts, inserters and pumps.";
+        private const string NoDataSentence = "“Vanilla Old” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count belts, inserters and pumps.";
 
         private string NewTempDir() {
             string dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());

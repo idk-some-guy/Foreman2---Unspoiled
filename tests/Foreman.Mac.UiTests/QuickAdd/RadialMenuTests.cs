@@ -154,6 +154,17 @@ namespace Foreman.Mac.UiTests.QuickAdd {
         }
 
         [AvaloniaFact]
+        public void Radial_ReleasedAgainstTheRightEdge_StaysFullyInsideTheCanvas() {
+            using var fx = CanvasFixture.WithVanillaAndOneSupplier(out AvaloniaPoint outputTab);
+            var release = new AvaloniaPoint(fx.Control.Bounds.Width - 5, 300);
+            fx.DragFrom(outputTab).To(release).Release();
+
+            Avalonia.Rect ring = fx.Control.OpenRadial!.Ring.Bounds;
+            Assert.True(ring.Right <= fx.Control.Bounds.Width, $"{ring} past {fx.Control.Bounds.Width}");
+            Assert.True(ring.Left >= 0);
+        }
+
+        [AvaloniaFact]
         public void ReleasingALinkDragOnEmptyCanvasOpensTheRadialCentredOnTheReleasePoint() {
             using var fx = CanvasFixture.WithVanillaAndOneSupplier(out AvaloniaPoint outputTab);
             var release = new AvaloniaPoint(400, 300);

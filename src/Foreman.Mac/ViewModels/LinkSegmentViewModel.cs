@@ -280,7 +280,7 @@ namespace Foreman.Mac.ViewModels {
             ShowsNoData = hasUnits && !hasData;
             NoDataHeadline = ShowsNoData ? $"No {(isBelt ? "belt" : "pump")} data in this preset" : "";
             NoDataSentence = ShowsNoData
-                ? $"“{cache?.PresetName}” was made by an older version of Foreman. Import it again from Factorio to count {(isBelt ? "belts" : "pumps")}."
+                ? $"“{cache?.PresetName}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count {(isBelt ? "belts" : "pumps")}."
                 : "";
 
             BuildEntity(cache, unit, isBelt, isPumped, hasData);

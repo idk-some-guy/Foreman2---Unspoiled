@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless.XUnit;
@@ -39,6 +40,19 @@ namespace Foreman.Mac.Kit.Tests.Controls {
         private static Border ItemRow(MenuPanel panel, int index) => Rows(panel).Where(r => r.Child is not null).ElementAt(index);
 
         private static Border Separator(MenuPanel panel) => Rows(panel).Single(r => r.Child is null);
+
+        [AvaloniaFact]
+        public void Row_HelpText_ReachesTheRowsAutomationHelpText() {
+            using var fixture = new KitFixture();
+            var panel = new MenuPanel { Theme = KitMenuPanelTheme() };
+            panel.Items.Add(new MenuRow { Text = "Update", HasCheckSlot = false, IsEnabled = false, HelpText = "Built-in presets update with Foreman." });
+            panel.Items.Add(new MenuRow { Text = "Other", HasCheckSlot = false });
+            fixture.Window.Content = panel;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Built-in presets update with Foreman.", AutomationProperties.GetHelpText(ItemRow(panel, 0)));
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetHelpText(ItemRow(panel, 1))));
+        }
 
         [AvaloniaFact]
         public void KitMenuPanel_IsAControlThemeTargetingMenuPanel() {

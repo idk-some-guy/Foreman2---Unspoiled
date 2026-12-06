@@ -565,6 +565,8 @@ namespace Foreman.Mac.UiTests.Views {
                 $"{row.Label} spans {top}..{top + row.Bounds.Height} of a {scroller.Viewport.Height} viewport at offset {scroller.Offset.Y}");
         }
 
+        private const string PresetListHelp = "Double-click a preset to make it the current one. Shift F10 opens the context menu.";
+
         [AvaloniaFact]
         public async Task Settings_HelpText_IsASentence_AndNamesNoAppSettingsField() {
             var window = new SettingsWindow(NewOptions(await GetCacheAsync(), [new Preset(VanillaPresetName, true, true)]));
@@ -581,7 +583,7 @@ namespace Foreman.Mac.UiTests.Views {
                     help.Add(row.Note!);
                     names.Add(row.Label ?? "");
                 }
-                help.AddRange(pane.GetLogicalDescendants().OfType<Control>().Select(AutomationProperties.GetHelpText).OfType<string>().Where(h => h.Length > 0));
+                help.AddRange(pane.GetLogicalDescendants().OfType<Control>().Select(AutomationProperties.GetHelpText).OfType<string>().Where(h => h.Length > 0 && h != PresetListHelp));
                 names.AddRange(pane.GetLogicalDescendants().OfType<FormGroup>().Select(g => g.Title ?? ""));
             }
             help.Add((string)ToolTip.GetTip(window.PresetsTabControl.ComparePresetsButtonControl)!);

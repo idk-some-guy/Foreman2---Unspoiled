@@ -47,7 +47,7 @@
                      Foreground="{DynamicResource Foreman.Color.Text}" Margin="0,0,0,4" Text="Mods in preset" />
           <ListBox Name="PresetListBox" Grid.Row="1" Grid.Column="0" Theme="{StaticResource Kit.List}" SelectionMode="Single"
                    AutomationProperties.Name="Other presets" AutomationProperties.LabeledBy="{Binding #PresetListLabel}"
-                   AutomationProperties.HelpText="Double-click a preset to make it the current one.">
+                   AutomationProperties.HelpText="Double-click a preset to make it the current one. Shift F10 opens the context menu.">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="p:Preset">
                 <Grid ColumnDefinitions="*,Auto">
@@ -62,6 +62,8 @@
             <ListBox.ContextMenu>
               <ContextMenu>
                 <MenuItem Name="SelectPresetMenuItem" Header="Use Preset" />
+                <MenuItem Name="UpdatePresetMenuItem" Header="Update From Factorio…" />
+                <Separator />
                 <MenuItem Name="DeletePresetMenuItem" Header="Delete Preset" />
               </ContextMenu>
             </ListBox.ContextMenu>

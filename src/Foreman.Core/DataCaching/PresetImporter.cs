@@ -53,6 +53,7 @@ namespace Foreman.DataCaching {
             Directory.CreateDirectory(scratchDirectory);
             string tempSavePath = Path.Combine(scratchDirectory, "temp-save.zip");
             string presetBasePath = Path.Combine(userPresetsDirectory, newPresetName);
+            string stagingBasePath = Path.Combine(scratchDirectory, "preset-staging", newPresetName);
 
             //considering that we got here with factorio.exe checks (the caller's own pre-flight validation),
             //this is a bit redundant. but whatevs. (upstream's own comment, kept verbatim)
@@ -148,8 +149,17 @@ namespace Foreman.DataCaching {
                 CleanupFailedImport(tempSavePath, modsPath);
                 return Fail(AnotherInstanceMessage, FactorioRunFailure.AnotherInstanceRunning);
             }
-            Result written = await WritePresetFromExportOutput(
-                resultString, Path.Combine(installPath, "data"), modsPath, scratchDirectory, presetBasePath, progress, confirmContinueWithMissingIconsAsync, token).ConfigureAwait(false);
+            Result written;
+            DeletePresetFiles(stagingBasePath);
+            try {
+                written = await WritePresetFromExportOutput(
+                    resultString, Path.Combine(installPath, "data"), modsPath, scratchDirectory, stagingBasePath, progress, confirmContinueWithMissingIconsAsync, token).ConfigureAwait(false);
+                if (written.Outcome == PresetImportOutcome.Ok)
+                    PromoteStagedPreset(stagingBasePath, presetBasePath);
+            } finally {
+                if (!HasPendingBackups(presetBasePath))
+                    DeletePresetFiles(stagingBasePath);
+            }
             if (written.Outcome != PresetImportOutcome.Ok) {
                 CleanupFailedImport(tempSavePath, modsPath);
                 return written;
@@ -270,6 +280,44 @@ namespace Foreman.DataCaching {
             }
 
             return new Result { Outcome = PresetImportOutcome.Ok, NewPresetName = Path.GetFileName(presetBasePath) };
+        }
+
+        private static readonly string[] PresetExtensions = [".pjson", ".json", ".dat"];
+
+        internal static Action<string>? SwapMoveHook { get; set; }
+
+        private static bool HasPendingBackups(string presetBasePath) =>
+            PresetExtensions.Any(extension => File.Exists(presetBasePath + extension + ".old"));
+
+        private static void PromoteStagedPreset(string stagingBasePath, string presetBasePath) {
+            Directory.CreateDirectory(Path.GetDirectoryName(presetBasePath)!);
+            string[] produced = [.. PresetExtensions.Where(extension => File.Exists(stagingBasePath + extension))];
+            try {
+                foreach (string extension in PresetExtensions)
+                    if (File.Exists(presetBasePath + extension))
+                        File.Move(presetBasePath + extension, presetBasePath + extension + ".old", overwrite: true);
+                foreach (string extension in produced) {
+                    SwapMoveHook?.Invoke(extension);
+                    File.Move(stagingBasePath + extension, presetBasePath + extension);
+                }
+            } catch {
+                RestoreBackups(presetBasePath);
+                throw;
+            }
+            foreach (string extension in PresetExtensions)
+                if (File.Exists(presetBasePath + extension + ".old"))
+                    File.Delete(presetBasePath + extension + ".old");
+        }
+
+        private static void RestoreBackups(string presetBasePath) {
+            foreach (string extension in PresetExtensions) {
+                string backup = presetBasePath + extension + ".old";
+                if (!File.Exists(backup))
+                    continue;
+                if (File.Exists(presetBasePath + extension))
+                    File.Delete(presetBasePath + extension);
+                File.Move(backup, presetBasePath + extension);
+            }
         }
 
         private static void DeletePresetFiles(string presetBasePath) {

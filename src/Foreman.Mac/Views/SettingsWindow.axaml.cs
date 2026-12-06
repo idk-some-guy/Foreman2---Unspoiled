@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -327,10 +328,15 @@ namespace Foreman.Mac.Views {
                     SelectPreset(preset);
             };
             presetListBox.AddHandler(Control.ContextRequestedEvent, OnPresetListBoxContextRequested);
+            presetListBox.AddHandler(InputElement.KeyDownEvent, OnPresetListBoxKeyDown);
 
             presetsTab.SelectPresetMenuItemControl.Click += (_, _) => {
                 if (presetListBox.SelectedItem is Preset preset)
                     SelectPreset(preset);
+            };
+            presetsTab.UpdatePresetMenuItemControl.Click += (_, _) => {
+                if (presetListBox.SelectedItem is Preset preset)
+                    Async.Fire(UpdatePresetAsync(preset), nameof(UpdatePresetAsync));
             };
             presetsTab.DeletePresetMenuItemControl.Click += (_, _) => {
                 if (presetListBox.SelectedItem is Preset preset)
@@ -399,11 +405,31 @@ namespace Foreman.Mac.Views {
             UpdatePresetMenuCaptionsFor(preset);
         }
 
+        private void OnPresetListBoxKeyDown(object? sender, KeyEventArgs e) {
+            if (e.Key != Key.F10 || !e.KeyModifiers.HasFlag(KeyModifiers.Shift) || presetListBox.ContextMenu is not { } menu)
+                return;
+            if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not { DataContext: Preset preset } row)
+                return;
+
+            e.Handled = true;
+            if (menu.IsOpen)
+                return;
+            presetListBox.SelectedItem = preset;
+            UpdatePresetMenuCaptionsFor(preset);
+            menu.PlacementTarget = row;
+            menu.Open(presetListBox);
+        }
+
         internal void UpdatePresetMenuCaptionsFor(Preset preset) {
             MenuItem selectPresetMenuItem = presetsTab.SelectPresetMenuItemControl;
             MenuItem deletePresetMenuItem = presetsTab.DeletePresetMenuItemControl;
+            MenuItem updatePresetMenuItem = presetsTab.UpdatePresetMenuItemControl;
             selectPresetMenuItem.Header = "Use Preset";
             selectPresetMenuItem.IsEnabled = !preset.IsCurrentlySelected;
+            updatePresetMenuItem.Header = "Update From Factorio…";
+            bool bundled = PresetResolver.BundledPresetNameMatching(preset.Name) is not null;
+            updatePresetMenuItem.IsEnabled = !bundled;
+            AutomationProperties.SetHelpText(updatePresetMenuItem, bundled ? "Built-in presets update with Foreman." : null);
             deletePresetMenuItem.Header = "Delete Preset";
             deletePresetMenuItem.IsEnabled = !preset.IsDefaultPreset && !preset.IsCurrentlySelected && IsDeletable(preset.Name);
         }
@@ -456,6 +482,16 @@ namespace Foreman.Mac.Views {
             WarningDialogStub?.Invoke(title, message) ?? Dialogs.ShowWarningAsync(this, title, message);
 
         internal Func<PresetImportSheet, Task>? ImportPresetDialogStub { get; set; }
+
+        private async Task UpdatePresetAsync(Preset preset) {
+            if (!await PresetUpdateFlow.RunAsync(this, preset, ImportPresetDialogStub).ConfigureAwait(true))
+                return;
+
+            PresetCaption.RefreshAll(presetsTab);
+            RefreshModList();
+            if (preset.IsCurrentlySelected)
+                RequestReload();
+        }
 
         private async Task ShowImportPresetAsync() {
             var sheet = new PresetImportSheet(Options.Presets ?? []);
@@ -701,6 +737,10 @@ namespace Foreman.Mac.Views {
         internal Task SimulateDeletePresetMenuItemClickAsync(Preset preset) {
             presetListBox.SelectedItem = preset;
             return DeletePresetAsync(preset);
+        }
+        internal Task SimulateUpdatePresetMenuItemClickAsync(Preset preset) {
+            presetListBox.SelectedItem = preset;
+            return UpdatePresetAsync(preset);
         }
         internal Task SimulateComparePresetsClickAsync() => ShowComparePresetsAsync();
         internal void SimulateModListReload() => RefreshModList();

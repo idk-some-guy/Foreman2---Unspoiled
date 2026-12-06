@@ -277,7 +277,7 @@ namespace Foreman.Mac.UiTests.Inspector {
                 name.SetValue(cache, "Vanilla Old");
                 rig.Recompute();
                 Assert.True(view.InserterNoDataPanel.IsVisible);
-                Assert.Equal("No inserter data in this preset|“Vanilla Old” was made by an older version of Foreman. Import it again from Factorio to count inserters.", Text(view.InserterNoDataPanel));
+                Assert.Equal("No inserter data in this preset|“Vanilla Old” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count inserters.", Text(view.InserterNoDataPanel));
                 Assert.Equal("Open Presets…", Assert.IsType<Button>(Assert.Single(view.InserterNoDataPanel.Buttons!.Items)).Content);
                 Assert.All(view.InserterRows, r => Assert.False(r.IsVisible));
                 Assert.False(view.InserterFootnote.IsVisible);

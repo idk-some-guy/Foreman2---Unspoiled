@@ -7,6 +7,7 @@ namespace Foreman.Mac.Kit.Controls {
         public bool IsChecked { get; set; }
         public bool HasCheckSlot { get; init; } = true;
         public bool AnnouncesCheckedState { get; init; }
+        public string? HelpText { get; init; }
         public bool IsSeparator { get; init; }
         public bool IsEnabled { get; init; } = true;
         public bool KeepOpenOnActivate { get; init; }

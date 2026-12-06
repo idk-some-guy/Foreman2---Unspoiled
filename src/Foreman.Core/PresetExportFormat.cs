@@ -16,7 +16,7 @@ namespace Foreman {
 
         public static bool IsOutdated(DataCache? dc) => dc is null || dc.Version < CurrentVersion;
 
-        public const string OutdatedSentence = "To get the latest fixes, import it again from Factorio in Settings > Presets.";
+        public const string OutdatedSentence = "To get the latest fixes, update it from Factorio in Settings > Presets.";
 
         public static string? ShowOutdatedWarningIfNeeded(DataCache? dc) {
             if (!IsOutdated(dc))

@@ -117,6 +117,11 @@ namespace Foreman.Mac.ViewModels {
             return LoadTask;
         }
 
+        public Task ReloadPresetAsync(Preset preset) {
+            LoadTask = BeginLoadAsync(preset);
+            return LoadTask;
+        }
+
         public Task TryAgainAsync() {
             if (lastAttempted is null)
                 return Task.CompletedTask;

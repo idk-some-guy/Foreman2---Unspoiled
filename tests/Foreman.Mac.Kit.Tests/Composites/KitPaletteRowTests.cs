@@ -509,7 +509,7 @@ namespace Foreman.Mac.Kit.Tests.Composites {
             PalettePanel panel = NewPanel(FourResults);
             Shown(panel);
 
-            StackPanel footer = panel.GetVisualDescendants().OfType<StackPanel>().Single(s => s.Name == "PART_Footer");
+            Panel footer = panel.GetVisualDescendants().OfType<Panel>().Single(s => s.Name == "PART_Footer");
             Border footerFrame = Assert.IsType<Border>(footer.Parent);
             Border headerBorder = panel.Search.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_BorderElement");
 
@@ -839,7 +839,7 @@ namespace Foreman.Mac.Kit.Tests.Composites {
 
             Panel header = panel.GetVisualDescendants().OfType<Panel>().Single(p => p.Name == "PART_Header");
             StackPanel track = panel.GetVisualDescendants().OfType<StackPanel>().Single(s => s.Name == "PART_Track");
-            StackPanel footer = panel.GetVisualDescendants().OfType<StackPanel>().Single(s => s.Name == "PART_Footer");
+            Panel footer = panel.GetVisualDescendants().OfType<Panel>().Single(s => s.Name == "PART_Footer");
             Border footerFrame = Assert.IsType<Border>(footer.Parent);
 
             Assert.Equal(9, panel.Search.Padding.Top);

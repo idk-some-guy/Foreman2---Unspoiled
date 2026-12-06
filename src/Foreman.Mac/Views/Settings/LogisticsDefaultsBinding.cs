@@ -75,7 +75,7 @@ namespace Foreman.Mac.Views.Settings {
 
         private void PublishState() {
             string? sentence = hasData ? null
-                : string.Format(DisplayCulture.Format, "“{0}” was made by an older version of Foreman. Import it again from Factorio in Settings > Presets to count belts, inserters and pumps.", presetLabel);
+                : string.Format(DisplayCulture.Format, "“{0}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count belts, inserters and pumps.", presetLabel);
             fluid.IsEnabled = hasData;
             warning.Text = sentence;
             warning.IsVisible = sentence is not null;
