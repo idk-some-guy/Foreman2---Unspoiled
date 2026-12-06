@@ -4,8 +4,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Styling;
 using Avalonia.Platform;
 using Avalonia.VisualTree;
 using Foreman;
@@ -16,12 +18,16 @@ using Foreman.App;
 using Foreman.App.Canvas;
 using Foreman.App.Canvas.Elements;
 using Foreman.Kit.Appearance;
+using Foreman.Kit.Composites;
+using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Sheets;
 using Foreman.Models;
 using SkiaSharp;
 using Foreman.Kit.Platform;
+using Foreman.App.Menus;
+using Foreman.App.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -76,7 +82,14 @@ namespace Foreman.App.Views {
         private readonly Dictionary<SKBitmap, Bitmap> bakedIconCache = [];
 
         private const double FixedWidth = 520, FixedHeight = 480, MaxResizableWidth = 900, MaxResizableHeight = 760;
+        private const double LinuxMinWidth = 688, LinuxMinHeight = 480, LinuxMaxWidth = 1068, LinuxMaxHeight = 760;
+        private readonly UiChrome chrome = Chrome.Current;
+        private readonly List<SidebarRow> sidebarRows = [];
+        private readonly List<TextBlock> sidebarCaptions = [];
         private double appliedScale = 1;
+        private AppSettings? appSettings;
+
+        private bool IsLinux => chrome != UiChrome.Mac;
 
         public SettingsWindowOptions Options { get; }
 
@@ -86,7 +99,14 @@ namespace Foreman.App.Views {
         //settings.json when unset, so tests can point it at a temp-directory-scoped instance instead.
         public SettingsService? SettingsService { get; set; }
 
-        public AppSettings? Settings { get; set; }
+        public AppSettings? Settings {
+            get => appSettings;
+            set {
+                appSettings = value;
+                if (IsLinux)
+                    ApplyLinuxSize();
+            }
+        }
 
         public SettingsSession? Session { get; set; }
 
@@ -102,6 +122,8 @@ namespace Foreman.App.Views {
         public SettingsWindow(SettingsWindowOptions options) {
             InitializeComponent();
             ChromeClasses.Apply(this);
+            if (IsLinux)
+                FrameBarControl = WindowFrame.Install(this, chrome == UiChrome.Gnome ? "Preferences" : "Configure", PaneNames[0], growWindow: false);
             Options = options;
             ViewModel = new SettingsViewModel();
             DataContext = ViewModel;
@@ -114,12 +136,15 @@ namespace Foreman.App.Views {
             restoreDefaultsButton = this.FindControl<Button>("RestoreDefaultsButton")!;
 
             paneStrip = this.FindControl<TabStrip>("PaneStrip")!;
-            for (int i = 0; i < PaneNames.Length; i++)
-                paneStrip.Items.Add(new TabStripItem {
-                    Text = PaneNames[i],
-                    Glyph = (Geometry)this.FindResource(PaneGlyphKeys[i])!,
-                    ToolTip = $"{PaneNames[i]} — ⌘{i + 1}",
-                });
+            if (IsLinux)
+                BuildSidebar();
+            else
+                for (int i = 0; i < PaneNames.Length; i++)
+                    paneStrip.Items.Add(new TabStripItem {
+                        Text = PaneNames[i],
+                        Glyph = (Geometry)this.FindResource(PaneGlyphKeys[i])!,
+                        ToolTip = $"{PaneNames[i]} — ⌘{i + 1}",
+                    });
             paneStrip.SelectionChanged += (_, _) => SelectTab(paneStrip.SelectedIndex);
             restoreDefaultsButton.Click += (_, _) => Async.Fire(RestoreDefaultsAsync(), nameof(RestoreDefaultsAsync));
             ViewModel.PropertyChanged += (_, _) => UpdateRestoreDefaults();
@@ -137,6 +162,8 @@ namespace Foreman.App.Views {
             WireEnabledObjectsTab();
 
             SelectTab(0);
+            if (IsLinux)
+                ApplyLinuxSize();
 
             currentPresetLabel.Text = Options.SelectedPreset?.Name;
             TextBlock currentVersion = presetsTab.CurrentPresetVersionTextControl;
@@ -164,15 +191,22 @@ namespace Foreman.App.Views {
         private void SelectTab(int index) {
             if (activeTabIndex == index)
                 return;
-            if (activeTabIndex >= 0)
+            if (activeTabIndex >= 0 && !IsLinux)
                 RecordPaneSize(appliedScale);
             activeTabIndex = index;
-            paneStrip.SelectedIndex = index;
+            if (IsLinux)
+                SyncSidebar(index);
+            else
+                paneStrip.SelectedIndex = index;
             tabBody.Content = tabControls[index];
             if (tabControls[index].Content is ScrollViewer paneScroller)
                 paneScroller.Offset = default;
-            Title = PaneNames[index];
-            ApplyPaneSize();
+            if (FrameBarControl is { } frameBar)
+                frameBar.Title = PaneNames[index];
+            else if (!IsLinux)
+                Title = PaneNames[index];
+            if (!IsLinux)
+                ApplyPaneSize();
             UpdateRestoreDefaults();
         }
 
@@ -191,7 +225,40 @@ namespace Foreman.App.Views {
             return (Math.Clamp(width ?? FixedWidth, FixedWidth, MaxResizableWidth), Math.Clamp(height ?? FixedHeight, FixedHeight, MaxResizableHeight));
         }
 
+        private double HeaderExtraAt(double scale) => chrome == UiChrome.Gnome ? WindowFrame.HeaderBarHeight * scale : 0;
+
+        private (double Width, double Height) RememberedLinuxSize() =>
+            (Math.Clamp(appSettings?.LinuxSettingsWidth ?? LinuxMinWidth, LinuxMinWidth, LinuxMaxWidth), Math.Clamp(appSettings?.LinuxSettingsHeight ?? LinuxMinHeight, LinuxMinHeight, LinuxMaxHeight));
+
+        private void ApplyLinuxSize() {
+            appliedScale = WindowScaler.CurrentScale;
+            double extra = HeaderExtraAt(appliedScale);
+            (double width, double height) = RememberedLinuxSize();
+            CanResize = true;
+            MinWidth = LinuxMinWidth * appliedScale;
+            MinHeight = LinuxMinHeight * appliedScale + extra;
+            MaxWidth = LinuxMaxWidth * appliedScale;
+            MaxHeight = LinuxMaxHeight * appliedScale + extra;
+            Width = width * appliedScale;
+            Height = height * appliedScale + extra;
+        }
+
+        private void RecordLinuxSize(double scale) {
+            if (appSettings is not AppSettings settings || ClientSize.Width <= 0 || ClientSize.Height <= 0)
+                return;
+            double width = Math.Clamp(ClientSize.Width / scale, LinuxMinWidth, LinuxMaxWidth);
+            double height = Math.Clamp((ClientSize.Height - HeaderExtraAt(scale)) / scale, LinuxMinHeight, LinuxMaxHeight);
+            if ((width, height) == RememberedLinuxSize())
+                return;
+            (settings.LinuxSettingsWidth, settings.LinuxSettingsHeight) = (width, height);
+            Session?.Apply("SettingsPaneSize");
+        }
+
         private void ApplyPaneSize() {
+            if (IsLinux) {
+                ApplyLinuxSize();
+                return;
+            }
             appliedScale = WindowScaler.CurrentScale;
             bool resizable = IsResizable(activeTabIndex);
             (double width, double height) = resizable ? RememberedSize(activeTabIndex) : (FixedWidth, FixedHeight);
@@ -205,6 +272,10 @@ namespace Foreman.App.Views {
         }
 
         private void RecordPaneSize(double scale) {
+            if (IsLinux) {
+                RecordLinuxSize(scale);
+                return;
+            }
             if (!IsResizable(activeTabIndex) || Settings is not AppSettings settings || ClientSize.Width <= 0 || ClientSize.Height <= 0)
                 return;
             double width = Math.Clamp(ClientSize.Width / scale, FixedWidth, MaxResizableWidth);
@@ -216,6 +287,54 @@ namespace Foreman.App.Views {
             else
                 (settings.SettingsAdvancedWidth, settings.SettingsAdvancedHeight) = (width, height);
             Session?.Apply("SettingsPaneSize");
+        }
+
+        private void BuildSidebar() {
+            this.FindControl<Border>("PaneStripBar")!.IsVisible = false;
+            Border sidebar = this.FindControl<Border>("PaneSidebar")!;
+            sidebar.IsVisible = true;
+            var list = this.FindControl<StackPanel>("PaneSidebarList")!;
+            list.AddHandler(KeyDownEvent, OnSidebarKeyDown);
+            var rowTheme = (ControlTheme)this.FindResource("Kit.SidebarRow")!;
+            var textTheme = (ControlTheme)this.FindResource("Kit.Text")!;
+            for (int i = 0; i < PaneNames.Length; i++) {
+                int index = i;
+                string chord = ShortcutText.Format(new KeyGesture(Key.D1 + i, LocalChords.PaneDigit(chrome)), chrome);
+                var row = new SidebarRow {
+                    Theme = rowTheme,
+                    Label = PaneNames[i],
+                    Glyph = (Geometry)this.FindResource(PaneGlyphKeys[i].Replace(".18", ".16", StringComparison.Ordinal))!,
+                };
+                ToolTip.SetTip(row, $"{PaneNames[i]} ({chord})");
+                row.GotFocus += (_, _) => SelectTab(index);
+                var caption = new TextBlock { Theme = textTheme, Text = chord, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0), IsHitTestVisible = false };
+                caption.Classes.Add("caption");
+                caption.Classes.Add("tertiary");
+                AutomationProperties.SetAccessibilityView(caption, AccessibilityView.Raw);
+                sidebarRows.Add(row);
+                sidebarCaptions.Add(caption);
+                list.Children.Add(new Grid { Children = { row, caption } });
+            }
+            if (FrameBarControl is { } bar) {
+                bar.SidebarTitle = "Preferences";
+                bar.Bind(HeaderBar.SidebarWidthProperty, new DynamicResourceExtension("Foreman.Size.BrowserSidebar"));
+            }
+        }
+
+        private void SyncSidebar(int index) {
+            for (int i = 0; i < sidebarRows.Count; i++) {
+                sidebarRows[i].IsSelected = i == index;
+                KeyboardNavigation.SetIsTabStop(sidebarRows[i], i == index);
+            }
+        }
+
+        private void OnSidebarKeyDown(object? sender, KeyEventArgs e) {
+            if (e.Key is not (Key.Up or Key.Down) || e.KeyModifiers != KeyModifiers.None)
+                return;
+            e.Handled = true;
+            int next = Math.Clamp(activeTabIndex + (e.Key == Key.Down ? 1 : -1), 0, sidebarRows.Count - 1);
+            if (next != activeTabIndex)
+                sidebarRows[next].Focus(NavigationMethod.Directional);
         }
 
         private void UpdateRestoreDefaults() {
@@ -261,6 +380,10 @@ namespace Foreman.App.Views {
         }
 
         internal TabStrip PaneStripControl => paneStrip;
+        internal Border PaneSidebarControl => this.FindControl<Border>("PaneSidebar")!;
+        internal IReadOnlyList<SidebarRow> SidebarRows => sidebarRows;
+        internal IReadOnlyList<TextBlock> SidebarCaptions => sidebarCaptions;
+        internal HeaderBar? FrameBarControl { get; private set; }
         internal int ActiveTabIndex => activeTabIndex;
         internal TextBlock FooterTextControl => footerText;
         internal DockPanel FooterRowControl => footerRow;
@@ -277,6 +400,12 @@ namespace Foreman.App.Views {
 
         protected override void OnKeyDown(KeyEventArgs e) {
             if (e.KeyModifiers == KeyModifiers.Meta && e.Key is >= Key.D1 and <= Key.D6) {
+                e.Handled = true;
+                if (!SheetHost.For(this).IsOpen)
+                    SelectTab(e.Key - Key.D1);
+                return;
+            }
+            if (IsLinux && LocalChords.IsPaneDigit(e.KeyModifiers, chrome) && e.Key is >= Key.D1 and <= Key.D6) {
                 e.Handled = true;
                 if (!SheetHost.For(this).IsOpen)
                     SelectTab(e.Key - Key.D1);

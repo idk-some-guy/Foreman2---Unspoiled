@@ -1,3 +1,4 @@
+using Foreman.App.Services;
 using Foreman.App.Canvas.Elements;
 using Foreman.App.Views.Logistics;
 using Foreman.Models;
@@ -77,7 +78,7 @@ namespace Foreman.App.Views.Networks {
         }
 
         public static string SiloNoDataSentence(string preset) =>
-            $"“{preset}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count silos.";
+            OlderPresetNotice.For(preset, "silos");
 
         public static string ItemList(IEnumerable<string> names) {
             List<string> list = [.. names];
@@ -91,7 +92,7 @@ namespace Foreman.App.Views.Networks {
         public static string ShortText(double perSec, ProductionGraph.RateUnit unit) => "Short by " + LogisticsText.Rate(perSec, unit);
 
         public static string NoDataTooltip(string preset, NetworkKind kind) =>
-            $"“{preset}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count {(kind == NetworkKind.Train ? "trains" : "robots")}.";
+            OlderPresetNotice.For(preset, kind == NetworkKind.Train ? "trains" : "robots");
 
         public static string NodeDetail(NetworkNode node, NetworkNodeCount? count, bool hasData, bool stale) {
             bool bots = node.Network?.Kind == NetworkKind.Bots;

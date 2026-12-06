@@ -1,3 +1,4 @@
+using Foreman.App.Services;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.Input;
@@ -143,7 +144,7 @@ namespace Foreman.App.ViewModels {
             ShowsNoData = !hasData;
             NoDataHeadline = ShowsNoData ? "No inserter data in this preset" : "";
             NoDataSentence = ShowsNoData
-                ? $"“{cache.PresetName}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count inserters."
+                ? OlderPresetNotice.For(cache.PresetName, "inserters")
                 : "";
 
             IInserter? effective = node?.EffectiveInserter(Item);

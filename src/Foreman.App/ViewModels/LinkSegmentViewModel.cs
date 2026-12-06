@@ -1,3 +1,4 @@
+using Foreman.App.Services;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -280,7 +281,7 @@ namespace Foreman.App.ViewModels {
             ShowsNoData = hasUnits && !hasData;
             NoDataHeadline = ShowsNoData ? $"No {(isBelt ? "belt" : "pump")} data in this preset" : "";
             NoDataSentence = ShowsNoData
-                ? $"“{cache?.PresetName}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count {(isBelt ? "belts" : "pumps")}."
+                ? OlderPresetNotice.For(cache?.PresetName, isBelt ? "belts" : "pumps")
                 : "";
 
             BuildEntity(cache, unit, isBelt, isPumped, hasData);

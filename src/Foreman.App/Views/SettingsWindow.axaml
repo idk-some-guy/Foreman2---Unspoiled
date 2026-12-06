@@ -11,7 +11,7 @@
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Foreman.Color.WindowBackground}">
   <DockPanel>
-    <Border DockPanel.Dock="Top" Background="{DynamicResource Foreman.Color.TitlebarBackground}"
+    <Border Name="PaneStripBar" DockPanel.Dock="Top" Background="{DynamicResource Foreman.Color.TitlebarBackground}"
             BorderBrush="{DynamicResource Foreman.Color.Border}" BorderThickness="0,0,0,1">
       <kit:TabStrip Name="PaneStrip" Theme="{StaticResource Kit.TabStrip}" Classes="toolbar-tabs" Margin="0,3"
                     AutomationProperties.Name="Settings panes" />
@@ -23,6 +23,12 @@
                    Theme="{StaticResource Kit.Text}" Classes="caption tertiary" />
         <Button Name="RestoreDefaultsButton" DockPanel.Dock="Right" Theme="{StaticResource Kit.Button}" Content="Restore Defaults" />
       </DockPanel>
+    </Border>
+
+    <Border Name="PaneSidebar" DockPanel.Dock="Left" IsVisible="False" Width="{DynamicResource Foreman.Size.BrowserSidebar}" Padding="0,8"
+            Background="{DynamicResource Foreman.Color.SidebarBackground}"
+            BorderBrush="{DynamicResource Foreman.Color.Border}" BorderThickness="0,0,1,0">
+      <StackPanel Name="PaneSidebarList" AutomationProperties.Name="Settings panes" />
     </Border>
 
     <ContentControl Name="TabBody" />

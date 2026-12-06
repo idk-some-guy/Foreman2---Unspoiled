@@ -1,3 +1,4 @@
+using Foreman.App.Services;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -75,7 +76,7 @@ namespace Foreman.App.Views.Settings {
 
         private void PublishState() {
             string? sentence = hasData ? null
-                : string.Format(DisplayCulture.Format, "“{0}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count belts, inserters and pumps.", presetLabel);
+                : OlderPresetNotice.For(presetLabel, "belts, inserters and pumps");
             fluid.IsEnabled = hasData;
             warning.Text = sentence;
             warning.IsVisible = sentence is not null;
