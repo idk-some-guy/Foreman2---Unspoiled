@@ -4,6 +4,7 @@ using Foreman.App.Tests.support;
 using Foreman.App.Views.Sheets;
 using Foreman.Kit.Platform;
 using SkiaSharp;
+using System.Linq;
 using Xunit;
 
 namespace Foreman.App.Tests.Canvas {
@@ -41,7 +42,26 @@ namespace Foreman.App.Tests.Canvas {
             SKTypeface bold = AnnotationFontResolver.Resolve("Inter", SKFontStyle.Bold);
             Assert.Equal("Inter", bold.FamilyName);
             Assert.True(bold.FontWeight >= 600);
-            Assert.Same(AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal), AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal));
+        }
+
+        [AvaloniaFact]
+        public void LinuxHost_DisposingAnInterTypefaceLeavesTheNextRequestUsable() {
+            using var _ = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+
+            AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal).Dispose();
+            SKTypeface again = AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal);
+
+            Assert.Equal("Inter", again.FamilyName);
+            Assert.True(again.GlyphCount > 0);
+        }
+
+        [AvaloniaFact]
+        public void MacHost_AskingForInterTakesTheSystemPath() {
+            using var _ = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);
+            bool installed = SKFontManager.Default.FontFamilies.Any(f => f.Equals("Inter", System.StringComparison.OrdinalIgnoreCase));
+            string expected = installed ? "Inter" : SKTypeface.FromFamilyName(null, SKFontStyle.Normal).FamilyName;
+
+            Assert.Equal(expected, AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal).FamilyName);
         }
 
         [AvaloniaTheory]

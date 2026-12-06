@@ -29,17 +29,17 @@ namespace Foreman.App.Canvas.Elements {
         internal static string FamilyFor(string requestedFamily) =>
             !Chrome.HostIsMac && LinuxGenerics.TryGetValue(requestedFamily, out string? generic) ? generic : requestedFamily;
 
-        private static readonly Lazy<SKTypeface> InterRegular = new(() => LoadInter("Regular"));
-        private static readonly Lazy<SKTypeface> InterBold = new(() => LoadInter("Bold"));
+        private static readonly Lazy<SKData> InterRegular = new(() => LoadInter("Regular"));
+        private static readonly Lazy<SKData> InterBold = new(() => LoadInter("Bold"));
 
-        private static SKTypeface LoadInter(string weight) {
+        private static SKData LoadInter(string weight) {
             using Stream stream = AssetLoader.Open(new Uri($"avares://Avalonia.Fonts.Inter/Assets/Inter-{weight}.ttf"));
-            return SKTypeface.FromStream(stream);
+            return SKData.Create(stream);
         }
 
         public static SKTypeface Resolve(string requestedFamily, SKFontStyle style) {
             if (!Chrome.HostIsMac && requestedFamily.Equals("Inter", StringComparison.OrdinalIgnoreCase))
-                return style.Weight >= (int)SKFontStyleWeight.SemiBold ? InterBold.Value : InterRegular.Value;
+                return SKTypeface.FromData(style.Weight >= (int)SKFontStyleWeight.SemiBold ? InterBold.Value : InterRegular.Value);
             string mapped = FamilyFor(requestedFamily);
             if (mapped != requestedFamily)
                 return SKTypeface.FromFamilyName(mapped, style) ?? SKTypeface.FromFamilyName(null, style);
