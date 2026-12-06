@@ -97,7 +97,7 @@ namespace Foreman.App.Views {
             ChromeClasses.Apply(this);
             WindowFrame.Install(this, "Loading Preset", "Loading Preset", showButtons: false);
             this.load = load ?? ((p, cache, progress, ct) => cache.LoadAllData(p, progress, cancellationToken: ct));
-            this.showAlert = showAlert ?? Dialogs.ShowWarningAsync;
+            this.showAlert = showAlert ?? Dialogs.ShowNoticeAsync;
             this.filterRecipes = filterRecipes;
             this.mode = mode;
             this.defaultPreset = defaultPreset;
@@ -259,21 +259,21 @@ namespace Foreman.App.Views {
 
         private void ShowFailure() {
             bool defaultFailed = mode == DataLoadMode.AtLaunch && (defaultPreset is null || defaultPreset.Name == currentPreset.Name);
-            Button tryAgain = SheetButtons.Make("Try Again", ButtonRowRole.Default);
+            Button tryAgain = SheetButtons.Make("_Try Again", ButtonRowRole.Default);
             tryAgain.IsDefault = true;
             tryAgain.Click += (_, _) => AttemptTask = StartAttempt();
             ButtonRow buttons;
             if (mode == DataLoadMode.AfterLaunch) {
-                Button chooseAnother = SheetButtons.Make("Choose Another Preset…", ButtonRowRole.Other);
+                Button chooseAnother = SheetButtons.Make("_Choose Another Preset…", ButtonRowRole.Other);
                 chooseAnother.Click += (_, _) => Finish(DataLoadOutcome.ChooseAnother, null);
                 buttons = SheetButtons.Row(chooseAnother, tryAgain);
             } else {
-                Button quit = SheetButtons.Make("Quit Foreman", ButtonRowRole.Other);
+                Button quit = SheetButtons.Make("_Quit Foreman", ButtonRowRole.Other);
                 quit.Click += (_, _) => Finish(DataLoadOutcome.Quit, null);
                 if (defaultFailed) {
                     buttons = SheetButtons.Row(quit, tryAgain);
                 } else {
-                    Button useDefault = SheetButtons.Make("Use Default Preset", ButtonRowRole.Other);
+                    Button useDefault = SheetButtons.Make("Use _Default Preset", ButtonRowRole.Other);
                     useDefault.Click += (_, _) => {
                         currentPreset = defaultPreset!;
                         AttemptTask = StartAttempt();

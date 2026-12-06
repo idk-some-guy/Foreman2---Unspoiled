@@ -22,6 +22,20 @@ namespace Foreman.Kit.Tests.Composites {
         public void Sequence(ButtonRowOrder order, string expected) =>
             Assert.Equal(expected, string.Join(",", ButtonRowPanel.Sequence(All, order).Select(i => All[i])));
 
+        [Theory]
+        [InlineData("Other,Other,Default", "0,1,2")]
+        [InlineData("Default,Cancel,Destructive", "2,1,0")]
+        [InlineData("Helper,Helper,Cancel", "1,2")]
+        [InlineData("Default,Default,Cancel", "2,1")]
+        [InlineData("Destructive,Default", "0,1")]
+        [InlineData("Destructive,Cancel", "0,1")]
+        [InlineData("Other,Helper,Other,Destructive,Cancel,Default", "1,0,2,3,4,5")]
+        [InlineData("Cancel,Cancel,Destructive,Destructive", "3,1")]
+        [InlineData("Cancel,Default,Other", "2,0,1")]
+        [InlineData("Default", "0")]
+        public void MacSequenceMatchesTheOriginalGroupingForLiteralRoleMixes(string mix, string expected) =>
+            Assert.Equal(expected, string.Join(",", ButtonRowPanel.Sequence(Parse(mix), ButtonRowOrder.Mac)));
+
         [Fact]
         public void SequenceKeepsOthersInTheirGivenOrder() {
             ButtonRowRole[] roles = [ButtonRowRole.Other, ButtonRowRole.Default, ButtonRowRole.Other, ButtonRowRole.Cancel];

@@ -289,7 +289,7 @@ namespace Foreman.App.Tests.Sheets {
             Shown shown = await OpenAsync(surface);
 
             Assert.Equal(labels, string.Join(",", ButtonLabels(shown.Row)));
-            Assert.Equal(defaultButton, shown.Row.ResolveDefaultButton()?.Content);
+            Assert.Equal(defaultButton, shown.Row.GetVisualDescendants().OfType<Button>().SingleOrDefault(b => b.IsDefault)?.Content);
             Assert.Equal(focused, FocusedLabel(shown.Row));
             char[] keys = [.. labels.Split(',').Where(l => l.Contains('_')).Select(l => char.ToUpperInvariant(l[l.IndexOf('_') + 1]))];
             Assert.Equal(keys.Length, keys.Distinct().Count());
@@ -326,6 +326,48 @@ namespace Foreman.App.Tests.Sheets {
             Dispatcher.UIThread.RunJobs();
             await delete.WaitAsync(Timeout);
             Assert.Empty(window.ViewModel.Rows);
+        }
+
+        [AvaloniaFact]
+        public async Task AltDOnTheDeleteVersionConfirmDeletesTheVersionWithoutOpeningASecondConfirm() {
+            Enter(UiChrome.Kde);
+            var version = new GraphVersionRow { Id = Guid.NewGuid(), CreatedAt = DateTime.UtcNow, Kind = GraphVersionKind.Saved, NodeCount = 3 };
+            var deleted = new List<Guid>();
+            var window = new AvaloniaWindow { Width = 900, Height = 700, Content = new Panel() };
+            ChromeClasses.Apply(window);
+            window.Show();
+            var sheet = new VersionBrowserSheet("Green", [version], DateTime.Now) {
+                ConfirmDeleteAsync = () => Dialogs.ShowDestructiveConfirmAsync(window, "Delete this version?", "You can\u2019t undo this action.", "_Delete"),
+                DeleteVersion = deleted.Add,
+            };
+            SheetHost host = SheetHost.For(window);
+            Task<Guid?> result = host.ShowAsync(sheet);
+            Dispatcher.UIThread.RunJobs();
+            AnimationClock.UntilSheetOpen(sheet);
+            MacPins.Track(window);
+            sheet.VersionListControl.SelectedIndex = 0;
+            Dispatcher.UIThread.RunJobs();
+
+            sheet.DeleteButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+            AlertSheet alert = host.GetVisualDescendants().OfType<AlertSheet>().Single();
+            AnimationClock.Settle();
+            alert.NoButtonControl.Focus();
+
+            window.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Alt);
+            window.KeyReleaseQwerty(PhysicalKey.D, RawInputModifiers.Alt);
+            DateTime end = DateTime.UtcNow + Timeout;
+            while (deleted.Count == 0 && DateTime.UtcNow < end) {
+                Dispatcher.UIThread.RunJobs();
+                await Task.Delay(5);
+            }
+            AnimationClock.Settle();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal([version.Id], deleted);
+            Assert.Empty(host.GetVisualDescendants().OfType<AlertSheet>());
+            Assert.False(result.IsCompleted);
+            sheet.CancelButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Null(await result.WaitAsync(Timeout));
         }
 
         [AvaloniaFact]

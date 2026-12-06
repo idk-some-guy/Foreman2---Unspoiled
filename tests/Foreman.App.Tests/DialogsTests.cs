@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman.App.Views.Sheets;
+using Foreman.Kit.Composites;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
@@ -40,6 +41,26 @@ namespace Foreman.App.Tests {
             sheet.NoButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             Assert.False(await task);
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Warning", AlertKind.Error)]
+        [InlineData("Notice", AlertKind.Information)]
+        [InlineData("Info", AlertKind.Information)]
+        public async Task TheGlyphKindFollowsTheKindOfMessage(string call, AlertKind expected) {
+            Window owner = NewOwner();
+
+            Task task = call switch {
+                "Warning" => Dialogs.ShowWarningAsync(owner, "Couldn\u2019t open \u201cGreen\u201d.", "It is unreadable."),
+                "Notice" => Dialogs.ShowNoticeAsync(owner, "Foreman is still loading.", "It closes by itself."),
+                _ => Dialogs.ShowInfoAsync(owner, "Switched presets."),
+            };
+            Dispatcher.UIThread.RunJobs();
+
+            var sheet = Assert.IsType<AlertSheet>(SheetHost.For(owner).Content);
+            Assert.Equal(expected, sheet.GetVisualDescendants().OfType<AlertFrame>().Single().Kind);
+            sheet.YesButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await task;
         }
 
         [Fact]

@@ -10,15 +10,18 @@ namespace Foreman.App {
     //Minimal UserMessages.Show substitution for Avalonia (no built-in MessageBox); later phases reuse this for other warning/info popups.
     public static class Dialogs {
         public static Task ShowWarningAsync(Window owner, string title, string message) =>
-            ShowMessageAsync(owner, title, message);
+            ShowMessageAsync(owner, title, message, AlertKind.Error);
+
+        public static Task ShowNoticeAsync(Window owner, string title, string message) =>
+            ShowMessageAsync(owner, title, message, AlertKind.Information);
 
         //Minimal UserMessages.Show(text) substitution (upstream's caption-less, OK-only overload) - the
         //cross-preset silent-switch notice (io-reference.md §8) is the first caller.
         public static Task ShowInfoAsync(Window owner, string message) =>
-            ShowMessageAsync(owner, "", message);
+            ShowMessageAsync(owner, "", message, AlertKind.Information);
 
-        private static Task<ConfirmChoice> ShowMessageAsync(Window owner, string title, string message) =>
-            SheetHost.For(owner).ShowStackedAsync(new AlertSheet(title, message, AlertButtons.Ok));
+        private static Task<ConfirmChoice> ShowMessageAsync(Window owner, string title, string message, AlertKind kind) =>
+            SheetHost.For(owner).ShowStackedAsync(new AlertSheet(title, message, AlertButtons.Ok, kind: kind));
 
         //Minimal UserMessages.Show(..., MessageBoxButtons.YesNo) substitution - WinForms' MessageBoxButtons
         //enum has no Avalonia equivalent, so this is its own small dialog rather than a MessageDialog flag.

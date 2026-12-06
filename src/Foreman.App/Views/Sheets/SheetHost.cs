@@ -188,6 +188,7 @@ namespace Foreman.App.Views.Sheets {
             double topInset = TopInset();
             Layer layer = content is IAlertContent alert ? AlertLayer(content, alert.FrameControl, topInset) : FrameLayer(content, topInset);
             content.ActivityChanged += OnActivityChanged;
+            SetCoveredLayersEnabled(false);
             layers.Add(layer);
             Children.Add(layer.Root);
             ApplyActivity(layer, content.Activity);
@@ -343,11 +344,21 @@ namespace Foreman.App.Views.Sheets {
             timer.Start();
         }
 
+        //Access keys reach every enabled layer, so a covered sheet must not answer Alt+letter meant for the alert above it.
+        private void SetCoveredLayersEnabled(bool enabled) {
+            if (Chrome.Current == UiChrome.Mac)
+                return;
+            foreach (Layer below in layers.Where(l => !l.Dismissed))
+                below.Root.IsEnabled = enabled;
+        }
+
         //Dismissed is set before SetOpen so the focus the kit hands back lands on the layer now on top.
         private void Retire(Layer layer) {
             layer.Dismissed = true;
             if (layer.Content is ISheetActivitySource source)
                 source.ActivityChanged -= OnActivityChanged;
+            if (TopLayer is { } uncovered && Chrome.Current != UiChrome.Mac)
+                uncovered.Root.IsEnabled = true;
             layer.SetOpen(false);
         }
 

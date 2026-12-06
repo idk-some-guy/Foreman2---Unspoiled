@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using Foreman;
 using Foreman.DataCaching;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using Foreman.App.Tests.support;
 using Foreman.App.Views;
 using System;
@@ -268,6 +269,40 @@ namespace Foreman.App.Tests {
             Assert.Equal(DataLoadOutcome.ChooseAnother, window.Outcome);
             Assert.Null(window.Result);
             Assert.False(window.IsVisible);
+        }
+
+        private static string[] VisualButtonLabels(DataLoadWindow window) =>
+            [.. window.FailurePanelControl!.Buttons!.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible)
+                .Select(b => (Point: b.TranslatePoint(new Point(0, 0), window)!.Value, Label: (string)b.Content!))
+                .OrderBy(b => Math.Round(b.Point.Y / 14)).ThenBy(b => b.Point.X).Select(b => b.Label)];
+
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde, false, "AfterLaunch", "_Try Again,_Choose Another Preset…")]
+        [InlineData(UiChrome.Kde, false, "LaunchOther", "_Try Again,_Quit Foreman,Use _Default Preset")]
+        [InlineData(UiChrome.Kde, false, "LaunchDefault", "_Try Again,_Quit Foreman")]
+        [InlineData(UiChrome.Gnome, false, "AfterLaunch", "_Choose Another Preset…,_Try Again")]
+        [InlineData(UiChrome.Gnome, false, "LaunchOther", "_Quit Foreman,Use _Default Preset,_Try Again")]
+        [InlineData(UiChrome.Gnome, false, "LaunchDefault", "_Quit Foreman,_Try Again")]
+        [InlineData(UiChrome.Mac, true, "AfterLaunch", "Choose Another Preset…,Try Again")]
+        [InlineData(UiChrome.Mac, true, "LaunchOther", "Quit Foreman,Use Default Preset,Try Again")]
+        [InlineData(UiChrome.Mac, true, "LaunchDefault", "Quit Foreman,Try Again")]
+        public async Task DataLoad_FailureButtons_OrderAndAccessKeysFollowTheChrome(UiChrome chrome, bool hostIsMac, string scenario, string expected) {
+            using var _ = Chrome.UseOverride(chrome, hostIsMac);
+            DataLoadWindow window = scenario switch {
+                "AfterLaunch" => await ShownFailedAsync(FailingFirst()),
+                "LaunchOther" => await ShownFailedAsync(FailingFirst(), DataLoadMode.AtLaunch, SpaceAge, Vanilla),
+                _ => await ShownFailedAsync(FailingFirst(), DataLoadMode.AtLaunch, Vanilla, Vanilla),
+            };
+            window.UpdateLayout();
+
+            string[] labels = VisualButtonLabels(window);
+            Assert.Equal(expected, string.Join(",", labels));
+            char[] keys = [.. labels.Where(l => l.Contains('_')).Select(l => char.ToUpperInvariant(l[l.IndexOf('_') + 1]))];
+            Assert.Equal(chrome == UiChrome.Mac ? 0 : labels.Length, keys.Length);
+            Assert.Equal(keys.Length, keys.Distinct().Count());
+            Button only = Assert.Single(window.FailurePanelControl!.Buttons!.Items.OfType<Button>(), b => b.IsDefault);
+            Assert.Equal(chrome == UiChrome.Mac ? "Try Again" : "_Try Again", only.Content);
+            window.Close();
         }
 
         [AvaloniaFact]
