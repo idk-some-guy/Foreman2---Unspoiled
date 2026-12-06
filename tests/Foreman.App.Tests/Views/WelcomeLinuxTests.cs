@@ -286,20 +286,15 @@ namespace Foreman.App.Tests.Views {
                 window.SettingsStub = () => { settings++; return Task.CompletedTask; };
                 window.QuitStub = () => quits++;
 
-                void Press(MenuCommand command) {
-                    KeyGesture gesture = Accelerators.For(command, chrome)[0];
-                    WindowKeys.Press(window, gesture.Key, gesture.KeyModifiers);
-                }
-
-                Press(MenuCommand.Help);
-                Press(MenuCommand.Settings);
+                WindowKeys.Press(window, Key.F1, KeyModifiers.None);
+                WindowKeys.Press(window, Key.OemComma, KeyModifiers.Control);
                 Assert.Single(launcher.Launched);
                 Assert.Equal(1, settings);
                 if (chrome == UiChrome.Kde) {
-                    Press(MenuCommand.Quit);
+                    WindowKeys.Press(window, Key.Q, KeyModifiers.Control);
                     Assert.Equal(1, quits);
                 } else {
-                    Press(MenuCommand.KeyboardShortcuts);
+                    WindowKeys.Press(window, Key.OemQuestion, KeyModifiers.Control | KeyModifiers.Shift);
                     Assert.Equal(2, launcher.Launched.Count);
                     Assert.EndsWith("keyboard-shortcuts.md", launcher.Launched[1].AbsoluteUri);
                 }

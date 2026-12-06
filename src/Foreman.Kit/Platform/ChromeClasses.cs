@@ -1,5 +1,8 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Styling;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Foreman.Kit.Platform {
     public static class ChromeClasses {
@@ -18,9 +21,21 @@ namespace Foreman.Kit.Platform {
         }
 
         public static void Apply(Window window) {
-            foreach (string name in For(Chrome.Current, Chrome.HostIsMac))
+            bool linux = false;
+            foreach (string name in For(Chrome.Current, Chrome.HostIsMac)) {
+                linux |= name == PlatformLinux;
                 if (!window.Classes.Contains(name))
                     window.Classes.Add(name);
+            }
+            if (linux && !window.Styles.OfType<AccessKeyStyle>().Any())
+                window.Styles.Add(new AccessKeyStyle());
         }
+
+        private sealed class AccessKeyStyle : Style {
+            public AccessKeyStyle() : base(x => x.OfType<Button>().Template().OfType<ContentPresenter>().Name(ButtonLabelName)) =>
+                Setters.Add(new Setter(ContentPresenter.RecognizesAccessKeyProperty, true));
+        }
+
+        public const string ButtonLabelName = "PART_Label";
     }
 }

@@ -29,6 +29,7 @@ namespace Foreman.Kit.Controls {
 
         public event EventHandler? RequestClose;
 
+        private const double CaptionGap = 24;
         private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
         private StackPanel? itemsPanel;
@@ -168,7 +169,7 @@ namespace Foreman.Kit.Controls {
                 Control rowContent = content;
                 TextBlock? caption = null;
                 if (item.Shortcut is { Length: > 0 } shortcut) {
-                    caption = new TextBlock { Text = shortcut, FontSize = fontSize, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 0, 0) };
+                    caption = new TextBlock { Text = shortcut, FontSize = fontSize, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(CaptionGap, 0, 0, 0) };
                     Grid.SetColumn(caption, 1);
                     rowContent = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("*,Auto"), Children = { content, caption } };
                 }

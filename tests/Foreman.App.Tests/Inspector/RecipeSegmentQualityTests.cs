@@ -17,10 +17,12 @@ using Foreman.App.Canvas;
 using Foreman.App.Canvas.Elements;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Tests.support;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Inspector;
 using Foreman.Models;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
@@ -151,9 +153,10 @@ namespace Foreman.App.Tests.Inspector {
 
         private const string LockSentence = "This recipe can only be crafted at Normal quality.";
 
-        private static (ShellFixture Shell, RecipeSegmentView View, IRecipeNodeViewModel Node) OpenInspectorOn(string recipe, string quality) {
+        private static (ShellFixture Shell, RecipeSegmentView View, IRecipeNodeViewModel Node) OpenInspectorOn(string recipe, string quality, Action<DataCache>? prepare = null) {
             ShellFixture shell = ShellFixture.OpenWithSpaceAge21();
             DataCache cache = shell.Window.DataCache!;
+            prepare?.Invoke(cache);
             NodeId id = shell.Window.GraphCanvas.Viewer.Session.Editor.CreateRecipeNode(new RecipeQualityPair(cache.Recipes[recipe], cache.Qualities[quality]), new Point(0, 0));
             shell.Graph.UpdateNodeValues();
             Assert.True(shell.Window.GraphCanvas.Viewer.Session.View.TryGetNode(id, out INodeViewModel? node));
@@ -224,6 +227,31 @@ namespace Foreman.App.Tests.Inspector {
                 Assert.Equal("Switch to Normal Quality", button.Content);
                 Assert.Equal(22, button.Bounds.Height);
                 Assert.Equal(((Control)block.Parent!).Bounds.Width - 24, block.Bounds.Width);
+            }
+        }
+
+        [AvaloniaFact]
+        public void SwitchQualityButton_EscapesTheQualityNameUnderLinuxOnly() {
+            var setter = typeof(DataObjectBasePrototype).GetProperty(nameof(DataObjectBasePrototype.FriendlyName))!.GetSetMethod(true)!;
+            foreach ((UiChrome chrome, bool host, string content) in new[] { (UiChrome.Kde, false, "Switch to mod__normal Quality"), (UiChrome.Mac, true, "Switch to mod_normal Quality") }) {
+                using var scope = ChromeScope.Open(chrome, host);
+                object? quality = null;
+                (ShellFixture shell, RecipeSegmentView view, _) = OpenInspectorOn("sulfur", "uncommon", cache => {
+                    quality = cache.Qualities["normal"];
+                    setter.Invoke(quality, ["mod_normal"]);
+                });
+                try {
+                    using (shell) {
+                        AnimationClock.UntilReflowsSettled(shell.Window);
+                        Button button = QualityWarning(view).GetVisualDescendants().OfType<Button>().Single();
+
+                        Assert.Equal(content, button.Content);
+                        Assert.Equal("Switch to mod_normal Quality", AutomationProperties.GetName(button));
+                    }
+                }
+                finally {
+                    setter.Invoke(quality, ["Normal"]);
+                }
             }
         }
 

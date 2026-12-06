@@ -35,7 +35,7 @@
                          Transitions="{x:Static m:Motion.FormRowReflowTransitions}" IsVisible="{Binding ShowsRecipeQualityWarning}"
                          Text="{Binding RecipeQualitySentence}">
           <Button Name="SwitchQualityButton" Theme="{StaticResource Kit.Button}"
-                  Content="{Binding SwitchQualityLabel}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  Content="{Binding SwitchQualityContent}" HorizontalAlignment="Left" Margin="0,6,0,0"
                   AutomationProperties.Name="{Binding SwitchQualityLabel}"
                   AutomationProperties.HelpText="{Binding SwitchQualityHelp}" />
         </kit:NoticeBlock>

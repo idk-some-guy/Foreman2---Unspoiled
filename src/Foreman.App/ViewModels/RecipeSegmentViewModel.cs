@@ -90,6 +90,7 @@ namespace Foreman.App.ViewModels {
         public bool ShowsRecipeQualityWarning { get; private set; }
         public string RecipeQualitySentence { get; private set; } = "";
         public string SwitchQualityLabel { get; private set; } = "";
+        public string SwitchQualityContent => Foreman.Kit.Platform.AccessKeys.Escape(SwitchQualityLabel);
         public string SwitchQualityHelp { get; private set; } = "";
 
         public IReadOnlyList<InputInserterViewModel> InserterInputs { get; private set; } = [];
@@ -428,7 +429,7 @@ namespace Foreman.App.ViewModels {
             SwitchQualityLabel = $"Switch to {lowest.FriendlyName} Quality";
             SwitchQualityHelp = $"Replaces this node with a {lowest.FriendlyName} quality copy. Its settings stay; links for items the copy doesn\u2019t make are removed.";
             foreach (string name in new[] { nameof(ShowsRecipeQualityRow), nameof(ShowsRecipeQualityGroup), nameof(RecipeQualityName), nameof(RecipeQualityIcon), nameof(RecipeQualityNote),
-                nameof(RecipeQualityHelp), nameof(ShowsRecipeQualityWarning), nameof(RecipeQualitySentence), nameof(SwitchQualityLabel), nameof(SwitchQualityHelp) })
+                nameof(RecipeQualityHelp), nameof(ShowsRecipeQualityWarning), nameof(RecipeQualitySentence), nameof(SwitchQualityLabel), nameof(SwitchQualityContent), nameof(SwitchQualityHelp) })
                 OnPropertyChanged(name);
         }
 

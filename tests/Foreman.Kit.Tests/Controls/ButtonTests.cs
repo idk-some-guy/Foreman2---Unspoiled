@@ -37,26 +37,39 @@ namespace Foreman.Kit.Tests.Controls {
             Assert.Equal(typeof(Button), KitButtonTheme().TargetType);
         }
 
+        private static string Visible(TextBlock text) =>
+            string.Concat(text.TextLayout.TextLines.SelectMany(l => l.TextRuns).Select(r => r.Text.ToString()));
+
+        private static TextBlock Label(KitFixture fixture, string content) {
+            fixture.Window.Content = Themed(content);
+            Dispatcher.UIThread.RunJobs();
+            return ((Visual)fixture.Window.Content).GetVisualDescendants().OfType<TextBlock>().Single();
+        }
+
         [AvaloniaFact]
-        public void Content_RecognizesAnAccessKeyUnderKde_AndKeepsPlainLabelsExactUnderTheMac() {
+        public void Content_UnderTheMacIsNeverAnAccessKey() {
             using var fixture = new KitFixture();
-            using (Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Kde, hostIsMac: false)) {
-                Button button = Themed("_Add");
-                fixture.Window.Content = button;
-                Dispatcher.UIThread.RunJobs();
+            using var chrome = Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Mac, hostIsMac: true);
 
-                AccessText text = button.GetVisualDescendants().OfType<AccessText>().Single();
-                Assert.Equal("A", text.AccessKey?.ToString());
-                Assert.Equal("_Add", text.Text);
-                Assert.DoesNotContain(button.GetVisualDescendants().OfType<TextBlock>().Where(t => t is not AccessText), t => t.Text == "_Add");
-            }
-            using (Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Mac, hostIsMac: true)) {
-                Button button = Themed("Add");
-                fixture.Window.Content = button;
-                Dispatcher.UIThread.RunJobs();
+            TextBlock text = Label(fixture, "a_b");
 
-                Assert.Equal("Add", button.GetVisualDescendants().OfType<TextBlock>().Single().Text);
-            }
+            Assert.Equal("a_b", Visible(text));
+            Assert.IsNotType<AccessText>(text);
+        }
+
+        [AvaloniaFact]
+        public void Content_UnderKdeRecognizesAnAccessKeyUnlessTheLabelIsEscaped() {
+            using var fixture = new KitFixture();
+            using var tokens = new LinuxTokenScope();
+            using var chrome = Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Kde, hostIsMac: false);
+            Foreman.Kit.Platform.ChromeClasses.Apply(fixture.Window);
+
+            var plain = Assert.IsType<AccessText>(Label(fixture, "a_b"));
+            Assert.Equal("b", plain.AccessKey?.ToString().ToLowerInvariant());
+            Assert.Equal("ab", Visible(plain));
+
+            var escaped = Assert.IsType<AccessText>(Label(fixture, Foreman.Kit.Platform.AccessKeys.Escape("a_b")));
+            Assert.Equal("a_b", Visible(escaped));
         }
 
         [AvaloniaFact]
