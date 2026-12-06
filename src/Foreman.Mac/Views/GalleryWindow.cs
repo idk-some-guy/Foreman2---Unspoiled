@@ -2130,7 +2130,7 @@ namespace Foreman.Mac.Views {
                 ("Casting iron plate", "recipe"));
             panel.Search.Text = "iron pl";
 
-            return new StackPanel { Spacing = 8, Children = { KitText("Palette panel", "caption", "tertiary"), PalettePopoverTile(panel, 320, 260) } };
+            return new StackPanel { Spacing = 8, Children = { KitText("Palette panel", "caption", "tertiary"), PalettePopoverTile(panel, 320, 330) } };
         }
 
         private static StackPanel BuildPalettePanelNoResultsTile() {
