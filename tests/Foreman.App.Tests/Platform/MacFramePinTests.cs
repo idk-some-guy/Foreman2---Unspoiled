@@ -77,7 +77,8 @@ namespace Foreman.App.Tests.Platform {
         public void MacSheetPlacement() {
             using var mac = PlatformModifiers.UseIsMacOs(true);
             PresetImportSheet sheet = MacPins.AnySheet();
-            var (_, host, _) = SheetFixture.Present(sheet);
+            var (window, host, _) = SheetFixture.Present(sheet);
+            MacPins.Track(window);
             Border panel = SheetFixture.PanelOf(host, sheet);
             Assert.Equal((HorizontalAlignment.Center, VerticalAlignment.Top), (panel.HorizontalAlignment, panel.VerticalAlignment));
             Assert.Equal(new CornerRadius(0, 0, 10, 10), panel.CornerRadius);

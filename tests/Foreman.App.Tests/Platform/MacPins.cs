@@ -10,7 +10,6 @@ using Foreman.DataCaching.Storage;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.Versioning;
 using System.Threading.Tasks;
 
 namespace Foreman.App.Tests.Platform {
@@ -66,7 +65,6 @@ namespace Foreman.App.Tests.Platform {
             return window;
         }
 
-        [UnsupportedOSPlatform("windows")]
         public static PresetImportSheet ValidatedUpdateSheet() {
             PresetImportSheet sheet = AnySheet();
             string install = TempDirectory();
@@ -74,7 +72,8 @@ namespace Foreman.App.Tests.Platform {
             Directory.CreateDirectory(macOsDir);
             string exePath = Path.Combine(macOsDir, "factorio");
             File.WriteAllText(exePath, "#!/bin/sh\nprintf 'Version: 2.0.28 (build 1, mac64, headless)\\n'\nexit 0\n");
-            File.SetUnixFileMode(exePath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            if (!OperatingSystem.IsWindows())
+                File.SetUnixFileMode(exePath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             sheet.FactorioLocationTextBoxControl.Text = Path.GetDirectoryName(macOsDir);
             string mods = TempDirectory();
             File.WriteAllText(Path.Combine(mods, "mod-list.json"), "{\"mods\":[]}");

@@ -15,14 +15,12 @@ using Foreman.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.Versioning;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 using AvaloniaWindow = Avalonia.Controls.Window;
 
 namespace Foreman.App.Tests.Platform {
-    [UnsupportedOSPlatform("windows")]
     public sealed class MacButtonOrderPinTests : IDisposable {
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
         private const string SavePath = "/tmp/saves/Megabase.zip";
@@ -82,6 +80,7 @@ namespace Foreman.App.Tests.Platform {
 
         [AvaloniaFact]
         public async Task MacMissingIconsAlert() {
+            Assert.SkipUnless(OperatingSystem.IsMacOS(), "The fixture lays out a macOS Factorio install.");
             using var mac = PlatformModifiers.UseIsMacOs(true);
             PresetImportSheet sheet = MacPins.ValidatedUpdateSheet();
             Task<bool>? answer = null;
@@ -89,7 +88,7 @@ namespace Foreman.App.Tests.Platform {
                 answer = confirm(3, 400);
                 return answer.ContinueWith(_ => new PresetImporter.Result { Outcome = PresetImportOutcome.Ok, NewPresetName = name }, TaskScheduler.Default);
             };
-            (AvaloniaWindow window, SheetHost host, Task<bool?> result) = Present(sheet);
+            (AvaloniaWindow window, SheetHost host, _) = Present(sheet);
             Task run = sheet.RunImportAsync();
             DateTime end = DateTime.UtcNow + Timeout;
             while (!host.GetVisualDescendants().OfType<AlertSheet>().Any() && DateTime.UtcNow < end) {
@@ -101,11 +100,10 @@ namespace Foreman.App.Tests.Platform {
             alert.NoButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Dispatcher.UIThread.RunJobs();
             await run.WaitAsync(Timeout);
-            Assert.NotNull(result);
         }
 
         [AvaloniaFact]
-        public async Task MacBrowserFailureAlert() {
+        public void MacBrowserFailureAlert() {
             using var mac = PlatformModifiers.UseIsMacOs(true);
             MainWindow window = MacPins.OpenMainWindow();
             window.IsDocumentOpen = false;
@@ -116,7 +114,6 @@ namespace Foreman.App.Tests.Platform {
             Assert.Equal("OK · Copy Link | default Copy Link | focus none", Describe(window, alert.Buttons));
             alert.NoButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Dispatcher.UIThread.RunJobs();
-            await Task.CompletedTask;
         }
 
         [AvaloniaFact]
