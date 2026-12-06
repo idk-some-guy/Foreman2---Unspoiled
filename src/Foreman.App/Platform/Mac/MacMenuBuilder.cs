@@ -233,8 +233,8 @@ namespace Foreman.App {
 
             var helpMenu = new NativeMenu {
                 Items = {
-                    ActionItem("Foreman 2 Help", () => OpenInBrowser(RepositoryUrl + "#readme"), new KeyGesture(Key.OemQuestion, PlatformModifiers.Primary | KeyModifiers.Shift)),
-                    ActionItem("Keyboard Shortcuts", () => OpenInBrowser(RepositoryUrl + "/blob/main/docs/keyboard-shortcuts.md")),
+                    ActionItem("Foreman 2 Help", () => OpenInBrowser(ExternalLinks.HelpUrl), new KeyGesture(Key.OemQuestion, PlatformModifiers.Primary | KeyModifiers.Shift)),
+                    ActionItem("Keyboard Shortcuts", () => OpenInBrowser(ExternalLinks.KeyboardShortcutsUrl)),
                     new NativeMenuItemSeparator(),
                     ActionItem("Foreman 2 on GitHub", () => OpenInBrowser(RepositoryUrl)),
                     ActionItem("Report an Issue…", () => OpenInBrowser(ReportIssueUrl())),

@@ -53,7 +53,7 @@ namespace Foreman.Kit.Controls {
         private IBrush text = Brushes.Transparent;
         private IBrush textTertiary = Brushes.Transparent;
 
-        private sealed record RowVisual(Border Row, Path? Check, TextBlock? Text, MenuRow Model);
+        private sealed record RowVisual(Border Row, Path? Check, TextBlock? Text, MenuRow Model, TextBlock? Caption = null);
 
         static MenuPanel() {
             FocusableProperty.OverrideDefaultValue<MenuPanel>(true);
@@ -165,6 +165,14 @@ namespace Foreman.Kit.Controls {
                     text.FontFamily = item.FontFamily;
                 content.Children.Add(text);
 
+                Control rowContent = content;
+                TextBlock? caption = null;
+                if (item.Shortcut is { Length: > 0 } shortcut) {
+                    caption = new TextBlock { Text = shortcut, FontSize = fontSize, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 0, 0) };
+                    Grid.SetColumn(caption, 1);
+                    rowContent = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("*,Auto"), Children = { content, caption } };
+                }
+
                 var row = new Border {
                     Height = itemHeight,
                     Margin = itemMargin,
@@ -172,7 +180,7 @@ namespace Foreman.Kit.Controls {
                     CornerRadius = itemRadius,
                     Cursor = item.IsEnabled ? HandCursor : Cursor.Default,
                     IsEnabled = item.IsEnabled,
-                    Child = content,
+                    Child = rowContent,
                 };
                 AutomationProperties.SetName(row, item.AnnouncesCheckedState ? $"{item.Text}, {(item.IsChecked ? "checked" : "unchecked")}" : item.Text);
 
@@ -189,7 +197,7 @@ namespace Foreman.Kit.Controls {
                 };
 
                 itemsPanel.Children.Add(row);
-                rows.Add(new RowVisual(row, check, text, item));
+                rows.Add(new RowVisual(row, check, text, item, caption));
             }
 
             UpdateHighlight();
@@ -206,6 +214,8 @@ namespace Foreman.Kit.Controls {
                 IBrush foreground = highlighted ? textOnAccent : row.Model.IsEnabled ? text : textTertiary;
                 if (row.Text is not null)
                     row.Text.Foreground = foreground;
+                if (row.Caption is not null)
+                    row.Caption.Foreground = highlighted ? textOnAccent : textTertiary;
                 if (row.Check is not null)
                     row.Check.Stroke = foreground;
             }

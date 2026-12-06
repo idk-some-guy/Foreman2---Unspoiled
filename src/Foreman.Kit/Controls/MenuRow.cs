@@ -8,6 +8,7 @@ namespace Foreman.Kit.Controls {
         public bool HasCheckSlot { get; init; } = true;
         public bool AnnouncesCheckedState { get; init; }
         public string? HelpText { get; init; }
+        public string? Shortcut { get; init; }
         public bool IsSeparator { get; init; }
         public bool IsEnabled { get; init; } = true;
         public bool KeepOpenOnActivate { get; init; }

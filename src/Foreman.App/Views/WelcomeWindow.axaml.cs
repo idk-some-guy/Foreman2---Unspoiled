@@ -373,6 +373,7 @@ namespace Foreman.App.Views {
                 Text = text,
                 HasCheckSlot = false,
                 Activate = () => Async.Fire(action(), text),
+                Shortcut = text == "Delete Graph…" && Chrome.Current != UiChrome.Mac ? ShortcutText.Format(new KeyGesture(Key.Delete), Chrome.Current) : null,
             };
 
             List<MenuRow> items = [
@@ -478,9 +479,13 @@ namespace Foreman.App.Views {
         internal ToolbarItem? MainMenuItem => mainMenuItem;
         internal NativeMenuPopup? OpenMenuPopup => menuPopup;
         internal ILauncher? LauncherOverride { get; set; }
+        internal Func<Task>? SettingsStub { get; set; }
+        internal Action? QuitStub { get; set; }
 
         private void BuildMainMenu(HeaderBar? frameBar) {
             mainMenu = MenuModel.BuildWelcomeMenu(Chrome.Current, ResolveMenuCommand);
+            foreach (KeyBinding binding in Accelerators.Bindings(Chrome.Current, ResolveMenuCommand))
+                KeyBindings.Add(binding);
             mainMenuItem = WindowFrame.CreateMainMenuItem();
             mainMenuItem.Click += (_, _) => OpenMainMenu();
             if (frameBar is not null) {
@@ -507,12 +512,17 @@ namespace Foreman.App.Views {
             static ICommand Act(Action action) => new RelayCommand(action);
             ICommand Open(string url) => Act(() => Async.Fire(ExternalLinks.OpenAsync(this, LauncherOverride, url), nameof(ExternalLinks.OpenAsync)));
             return command switch {
-                MenuCommand.Settings => Act(() => Async.Fire(OpenSettingsAsync(), nameof(OpenSettingsAsync))),
+                MenuCommand.Settings => Act(() => Async.Fire(SettingsStub?.Invoke() ?? OpenSettingsAsync(), nameof(OpenSettingsAsync))),
                 MenuCommand.Help => Open(ExternalLinks.HelpUrl),
                 MenuCommand.KeyboardShortcuts => Open(ExternalLinks.KeyboardShortcutsUrl),
                 MenuCommand.ReportBug => Act(() => Async.Fire(ExternalLinks.OpenAsync(this, LauncherOverride, MainWindow.ReportIssueUrl()), nameof(ExternalLinks.OpenAsync))),
                 MenuCommand.About => Act(() => Async.Fire(new AboutWindow(AppVersion.VersionedDisplay) { LauncherOverride = LauncherOverride }.ShowDialog(this), nameof(AboutWindow.ShowDialog))),
-                MenuCommand.Quit => Act(() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown()),
+                MenuCommand.Quit => Act(() => {
+                    if (QuitStub is { } quit)
+                        quit();
+                    else
+                        (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown();
+                }),
                 _ => null,
             };
         }

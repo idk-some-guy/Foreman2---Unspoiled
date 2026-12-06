@@ -258,5 +258,61 @@ namespace Foreman.App.Tests.Views {
             AlertSheet alert = SheetHost.For(window).GetVisualDescendants().OfType<AlertSheet>().Single();
             Assert.Equal("Delete “Green”?", alert.Title);
         }
+
+        [AvaloniaFact]
+        public void RowMenuDeleteGraphShowsTheDeleteCaptionOnLinuxOnly() {
+            foreach ((UiChrome chrome, bool host, string? caption) in new[] { (UiChrome.Kde, false, "Delete"), (UiChrome.Gnome, false, "Delete"), (UiChrome.Mac, true, (string?)null) }) {
+                using var scope = ChromeScope.Open(chrome, host);
+                using var env = new Env();
+                env.Library.Store.Create("Green", Vanilla.Name, "{}", 3, null, env.Library.Clock.GetUtcNow().UtcDateTime);
+                WelcomeWindow window = env.Open();
+
+                IReadOnlyList<MenuRow> rows = window.BuildRowMenu(window.ViewModel.Rows.Single());
+
+                Assert.Equal(caption, rows.Single(r => r.Text == "Delete Graph…").Shortcut);
+                Assert.All(rows.Where(r => r.Text != "Delete Graph…"), r => Assert.Null(r.Shortcut));
+            }
+        }
+
+        [AvaloniaFact]
+        public void TheShownMainMenuChordsReachTheirCommands() {
+            foreach (UiChrome chrome in new[] { UiChrome.Kde, UiChrome.Gnome }) {
+                using var scope = ChromeScope.Open(chrome);
+                using var env = new Env();
+                WelcomeWindow window = env.Open();
+                var launcher = new RecordingLauncher();
+                int settings = 0, quits = 0;
+                window.LauncherOverride = launcher;
+                window.SettingsStub = () => { settings++; return Task.CompletedTask; };
+                window.QuitStub = () => quits++;
+
+                void Press(MenuCommand command) {
+                    KeyGesture gesture = Accelerators.For(command, chrome)[0];
+                    WindowKeys.Press(window, gesture.Key, gesture.KeyModifiers);
+                }
+
+                Press(MenuCommand.Help);
+                Press(MenuCommand.Settings);
+                Assert.Single(launcher.Launched);
+                Assert.Equal(1, settings);
+                if (chrome == UiChrome.Kde) {
+                    Press(MenuCommand.Quit);
+                    Assert.Equal(1, quits);
+                } else {
+                    Press(MenuCommand.KeyboardShortcuts);
+                    Assert.Equal(2, launcher.Launched.Count);
+                    Assert.EndsWith("keyboard-shortcuts.md", launcher.Launched[1].AbsoluteUri);
+                }
+            }
+        }
+
+        [AvaloniaFact]
+        public void TheMacWindowRegistersNoLinuxChords() {
+            using var scope = ChromeScope.Open(UiChrome.Mac, hostIsMac: true);
+            using var env = new Env();
+            WelcomeWindow window = env.Open();
+
+            Assert.Empty(window.KeyBindings);
+        }
     }
 }

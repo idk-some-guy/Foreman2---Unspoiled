@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Tests.support;
 using System;
@@ -34,6 +35,28 @@ namespace Foreman.Kit.Tests.Controls {
         public void KitButton_IsAControlThemeTargetingButton() {
             using var fixture = new KitFixture();
             Assert.Equal(typeof(Button), KitButtonTheme().TargetType);
+        }
+
+        [AvaloniaFact]
+        public void Content_RecognizesAnAccessKeyUnderKde_AndKeepsPlainLabelsExactUnderTheMac() {
+            using var fixture = new KitFixture();
+            using (Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Kde, hostIsMac: false)) {
+                Button button = Themed("_Add");
+                fixture.Window.Content = button;
+                Dispatcher.UIThread.RunJobs();
+
+                AccessText text = button.GetVisualDescendants().OfType<AccessText>().Single();
+                Assert.Equal("A", text.AccessKey?.ToString());
+                Assert.Equal("_Add", text.Text);
+                Assert.DoesNotContain(button.GetVisualDescendants().OfType<TextBlock>().Where(t => t is not AccessText), t => t.Text == "_Add");
+            }
+            using (Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Mac, hostIsMac: true)) {
+                Button button = Themed("Add");
+                fixture.Window.Content = button;
+                Dispatcher.UIThread.RunJobs();
+
+                Assert.Equal("Add", button.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+            }
         }
 
         [AvaloniaFact]

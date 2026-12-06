@@ -82,8 +82,7 @@ namespace Foreman.App {
         private double CapsuleSpace(string key) => this.TryFindResource(key, ActualThemeVariant, out object? value) && value is double space ? space : 0;
 
         private void InstallKdeFrame() {
-            ExtendClientAreaToDecorationsHint = false;
-            WindowDecorations = WindowDecorations.Full;
+            WindowFrame.ApplyDecorations(this, UiChrome.Kde);
             Grid.SetRow(menuBarHost, 0);
             Grid.SetRow(titleBarRow, 1);
             titleBarRow.Bind(Layoutable.HeightProperty, new DynamicResourceExtension("Foreman.Size.ToolbarRowHeight"));
@@ -95,8 +94,7 @@ namespace Foreman.App {
         }
 
         private void InstallGnomeFrame() {
-            ExtendClientAreaToDecorationsHint = true;
-            WindowDecorations = Chrome.HostIsMac ? WindowDecorations.None : WindowDecorations.BorderOnly;
+            WindowFrame.ApplyDecorations(this, UiChrome.Gnome);
             titleBarRow.ClearValue(Layoutable.HeightProperty);
             titleBarRow.Children.Remove(toolbar);
             titleBarRow.Children.Remove(titleBarSolveStatus);

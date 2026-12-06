@@ -85,6 +85,16 @@ namespace Foreman.App.Tests.Views {
         }
 
         [AvaloniaFact]
+        public void GnomePreviewOnAMacHostDrawsTheHeaderWithNoNativeDecorations() {
+            using var scope = ChromeScope.Open(UiChrome.Gnome, hostIsMac: true);
+            AddBrowserWindow window = Shown(NewBrowser());
+
+            Assert.True(window.ExtendClientAreaToDecorationsHint);
+            Assert.Equal(WindowDecorations.None, window.WindowDecorations);
+            Assert.Equal("Add to Graph", Bar(window)!.Title);
+        }
+
+        [AvaloniaFact]
         public void AddToGraphOnTheMacKeepsTheNativeTitle() {
             using var scope = ChromeScope.Open(UiChrome.Mac, hostIsMac: true);
             AddBrowserWindow window = Shown(NewBrowser());
@@ -228,6 +238,7 @@ namespace Foreman.App.Tests.Views {
             Assert.Equal("About Foreman 2", window.Title);
             AssertKdeFrame(window);
             Assert.False(window.CanResize);
+            Assert.False(window.CanMinimize);
         }
 
         [AvaloniaFact]

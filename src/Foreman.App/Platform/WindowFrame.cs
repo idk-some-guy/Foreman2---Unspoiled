@@ -22,13 +22,11 @@ namespace Foreman.App.Platform {
             if (chrome == UiChrome.Mac)
                 return null;
             window.Title = WindowTitles.Fixed(name, chrome);
-            if (chrome == UiChrome.Kde) {
-                window.ExtendClientAreaToDecorationsHint = false;
-                window.WindowDecorations = WindowDecorations.Full;
+            ApplyDecorations(window, chrome);
+            if (closeOnly)
+                window.CanMinimize = false;
+            if (chrome == UiChrome.Kde)
                 return null;
-            }
-            window.ExtendClientAreaToDecorationsHint = true;
-            window.WindowDecorations = Chrome.HostIsMac ? WindowDecorations.None : WindowDecorations.BorderOnly;
             window.ExtendClientAreaTitleBarHeightHint = HeaderExtra;
             HeaderBar bar = new() {
                 Theme = Application.Current!.TryGetResource("Kit.HeaderBar", null, out object? theme) ? (ControlTheme)theme! : null,
@@ -50,6 +48,12 @@ namespace Foreman.App.Platform {
             return bar;
         }
 
+        internal static void ApplyDecorations(Window window, UiChrome chrome) {
+            bool server = chrome != UiChrome.Gnome;
+            window.ExtendClientAreaToDecorationsHint = !server;
+            window.WindowDecorations = server ? WindowDecorations.Full : Chrome.HostIsMac ? WindowDecorations.None : WindowDecorations.BorderOnly;
+        }
+
         internal static ToolbarItem CreateMainMenuItem() {
             var item = new ToolbarItem {
                 Name = "MainMenuButton",
@@ -64,6 +68,7 @@ namespace Foreman.App.Platform {
             return item;
         }
 
+        //WindowMinSizeScale captures MinHeight at construction, so Install must run before it.
         private static void Grow(Window window) {
             if (!double.IsNaN(window.Height))
                 window.Height += HeaderExtra;

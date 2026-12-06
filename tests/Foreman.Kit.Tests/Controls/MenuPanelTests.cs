@@ -42,6 +42,24 @@ namespace Foreman.Kit.Tests.Controls {
         private static Border Separator(MenuPanel panel) => Rows(panel).Single(r => r.Child is null);
 
         [AvaloniaFact]
+        public void Row_Shortcut_ShowsACaptionAtTheTrailingEdge_AndRowsWithoutOneAreUnchanged() {
+            using var fixture = new KitFixture();
+            var panel = new MenuPanel { Theme = KitMenuPanelTheme() };
+            panel.Items.Add(new MenuRow { Text = "Open", HasCheckSlot = false });
+            panel.Items.Add(new MenuRow { Text = "Delete Graph…", HasCheckSlot = false, Shortcut = "Delete" });
+            fixture.Window.Content = panel;
+            Dispatcher.UIThread.RunJobs();
+
+            Border plain = ItemRow(panel, 0);
+            Border captioned = ItemRow(panel, 1);
+            Assert.IsType<StackPanel>(plain.Child);
+            TextBlock caption = captioned.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Delete");
+            TextBlock label = captioned.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "Delete Graph…");
+            Assert.True(caption.TranslatePoint(default, captioned)!.Value.X > label.TranslatePoint(default, captioned)!.Value.X + label.Bounds.Width);
+            Assert.Equal(captioned.Bounds.Width - captioned.Padding.Right, caption.TranslatePoint(new Point(caption.Bounds.Width, 0), captioned)!.Value.X, 0.5);
+        }
+
+        [AvaloniaFact]
         public void Row_HelpText_ReachesTheRowsAutomationHelpText() {
             using var fixture = new KitFixture();
             var panel = new MenuPanel { Theme = KitMenuPanelTheme() };
