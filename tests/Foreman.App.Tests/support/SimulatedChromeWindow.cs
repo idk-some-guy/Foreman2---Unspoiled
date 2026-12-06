@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Foreman.App.Converters;
+using Foreman.App.Platform.Mac;
 using System.Globalization;
 
 namespace Foreman.App.Tests.support {

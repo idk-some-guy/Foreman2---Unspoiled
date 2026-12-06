@@ -4,6 +4,7 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using System;
 using System.Collections.Specialized;
@@ -31,7 +32,14 @@ namespace Foreman.Kit.Controls {
         public static readonly StyledProperty<string?> TooltipProperty =
             AvaloniaProperty.Register<ToolbarItem, string?>(nameof(Tooltip));
 
+        public static readonly StyledProperty<double> TrailingWidthProperty =
+            AvaloniaProperty.Register<ToolbarItem, double>(nameof(TrailingWidth));
+
+        public static readonly StyledProperty<string?> TrailingNameProperty =
+            AvaloniaProperty.Register<ToolbarItem, string?>(nameof(TrailingName));
+
         private TextBlock? label;
+        private Button? trailing;
         private IDisposable? labelOpacitySub;
         private NotifyCollectionChangedEventHandler? classesChanged;
 
@@ -43,6 +51,28 @@ namespace Foreman.Kit.Controls {
             AutomationNameProperty.Changed.AddClassHandler<ToolbarItem>((item, _) => item.SyncAutomationName());
             LabelProperty.Changed.AddClassHandler<ToolbarItem>((item, _) => item.SyncAutomationName());
             TooltipProperty.Changed.AddClassHandler<ToolbarItem>((item, _) => item.ApplyTooltip());
+            TrailingWidthProperty.Changed.AddClassHandler<ToolbarItem>((item, _) => item.SyncTrailing());
+            TrailingNameProperty.Changed.AddClassHandler<ToolbarItem>((item, _) => item.SyncTrailing());
+        }
+
+        public event EventHandler? TrailingClicked;
+
+        public double TrailingWidth {
+            get => GetValue(TrailingWidthProperty);
+            set => SetValue(TrailingWidthProperty, value);
+        }
+
+        public string? TrailingName {
+            get => GetValue(TrailingNameProperty);
+            set => SetValue(TrailingNameProperty, value);
+        }
+
+        private void SyncTrailing() {
+            if (trailing is null)
+                return;
+            trailing.IsVisible = TrailingWidth > 0;
+            AutomationProperties.SetName(trailing, TrailingName);
+            ToolTip.SetTip(trailing, TrailingName);
         }
 
         public Geometry? Glyph {
@@ -101,6 +131,12 @@ namespace Foreman.Kit.Controls {
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e) {
             base.OnApplyTemplate(e);
+            if (trailing is not null)
+                trailing.Click -= OnTrailingClick;
+            trailing = e.NameScope.Find<Button>("PART_Trailing");
+            if (trailing is not null)
+                trailing.Click += OnTrailingClick;
+            SyncTrailing();
             label = e.NameScope.Find<TextBlock>("PART_Label");
             if (label is not null)
                 label.Transitions = Motion.Transition(TransitionKind.CrossFade, Motion.TabLabelCrossFadeDuration);
@@ -119,6 +155,11 @@ namespace Foreman.Kit.Controls {
                 Classes.CollectionChanged -= classesChanged;
             labelOpacitySub?.Dispose();
             labelOpacitySub = null;
+        }
+
+        private void OnTrailingClick(object? sender, RoutedEventArgs e) {
+            TrailingClicked?.Invoke(this, EventArgs.Empty);
+            e.Handled = true;
         }
 
         private void ApplyLabelVisibility() {

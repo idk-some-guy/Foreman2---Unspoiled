@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Foreman.App.Menus;
 using Foreman.App.Platform.Linux;
 using Foreman.Kit.Composites;
+using Foreman.App.Services;
 using Foreman.Models;
 using Foreman.Kit.Platform;
 using System;
@@ -119,14 +120,24 @@ namespace Foreman.App {
         }
 
         private void OpenMainMenu() {
-            if (Chrome.Current == UiChrome.Kde)
-                menuBarRow?.OpenFirstMenu();
+            if (Chrome.Current == UiChrome.Kde && menuBarRow is { IsVisible: true })
+                menuBarRow.OpenFirstMenu();
+            else if (Chrome.Current == UiChrome.Kde && mainMenuItem is not null)
+                ShowPopup(Menus.MainMenu, mainMenuItem, PlacementMode.BottomEdgeAlignedRight);
             else
                 MainMenuRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void ToggleMenubar() {
-            showMenubar = !showMenubar;
+            SetShowMenubar(!showMenubar);
+            if (Settings is AppSettings current)
+                SettingsService?.Save(current);
+        }
+
+        private void SetShowMenubar(bool value) {
+            showMenubar = value;
+            if (Settings is AppSettings current)
+                current.ShowMenuBar = value;
             ApplyMenubarShown();
         }
 
@@ -136,6 +147,8 @@ namespace Foreman.App {
             menuBarRow.SetCurrentValue(IsVisibleProperty, showMenubar && !menuBarRow.IsExported);
             if (primaryMenuItems.TryGetValue((MenuCommand.ShowMenubar, null), out CommandMenuItem? item))
                 item.IsChecked = showMenubar;
+            ApplyMainMenuItemVisibility();
+            PlaceSolveStatus(IsToolbarShown);
         }
 
         private bool HasStoredSave => GraphCanvas.Viewer.Graph.Research.Source is not null;

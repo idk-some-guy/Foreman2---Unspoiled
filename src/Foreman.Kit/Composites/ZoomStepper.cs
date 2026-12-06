@@ -4,7 +4,9 @@ using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -96,7 +98,7 @@ namespace Foreman.Kit.Composites {
             string text = SolveStatus.State switch {
                 SolveStatusState.Solving => $"Solving — zoom {percent}",
                 SolveStatusState.Failed => $"Solve failed — zoom {percent}",
-                _ => "Actual Size (⌘0)",
+                _ => $"Actual Size ({ShortcutText.Format(new KeyGesture(Key.D0, Chrome.Current.PrimaryModifier()), Chrome.Current)})",
             };
             ToolTip.SetTip(readout, text);
             AutomationProperties.SetName(readout, text);

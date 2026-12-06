@@ -1,5 +1,5 @@
 using Avalonia;
-using Foreman.App.Converters;
+using Foreman.App.Platform.Mac;
 using System.Globalization;
 using Xunit;
 

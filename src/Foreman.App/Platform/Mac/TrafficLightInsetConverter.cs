@@ -3,7 +3,7 @@ using Avalonia.Data.Converters;
 using System;
 using System.Globalization;
 
-namespace Foreman.App.Converters {
+namespace Foreman.App.Platform.Mac {
     public sealed class TrafficLightInsetConverter : IValueConverter {
         public const double TrafficLightInsetWidth = 78;
 

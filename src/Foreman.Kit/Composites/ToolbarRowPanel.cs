@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.VisualTree;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -97,15 +98,20 @@ namespace Foreman.Kit.Composites {
                 child.Measure(Size.Infinity);
 
             appliedStep = -1;
+            RestyleSpacers();
             RecomputeRequiredWidths();
             InvalidateMeasure();
         }
 
         private int appliedStep = -1;
 
+        private bool LeadingGapCollapsed => Chrome.Current != UiChrome.Mac && (Children.Count == 0 || Children[0].DesiredSize.Width == 0);
+
         private void RestyleSpacers() {
             foreach (Control spacer in gapSpacerBefore.Values)
                 spacer.Width = groupGap;
+            if (LeadingGapCollapsed && groupPanels.Count > 0 && gapSpacerBefore.TryGetValue(groupPanels[0], out Control? lead))
+                lead.Width = 0;
         }
 
         private void ReapplySearchWidth() {
@@ -117,8 +123,8 @@ namespace Foreman.Kit.Composites {
             double paddingH = itemPadding.Left + itemPadding.Right;
             double iconOnly = Math.Max(iconOnlyWidthToken, paddingH + glyph17);
             foreach (ToolbarItem item in allItems) {
-                iconOnlyWidths[item] = iconOnly;
-                labeledWidths[item] = Math.Max(itemWidthToken, paddingH + Math.Max(glyph17, LabelWidth(item)));
+                iconOnlyWidths[item] = iconOnly + item.TrailingWidth;
+                labeledWidths[item] = Math.Max(itemWidthToken, paddingH + Math.Max(glyph17, LabelWidth(item))) + item.TrailingWidth;
             }
         }
 
@@ -183,6 +189,8 @@ namespace Foreman.Kit.Composites {
                 bool overflow = step >= 3 && overflowGroupPanels.Count > 0;
 
                 double sum = titleWidth;
+                if (LeadingGapCollapsed && groupPanels.Count > 0)
+                    sum -= groupGap;
                 foreach (StackPanel group in groupPanels) {
                     if (overflow && overflowGroupPanels.Contains(group)) {
                         if (group == overflowGroupPanels[0])

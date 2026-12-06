@@ -23,7 +23,7 @@ using Foreman.Models;
 using Foreman.Models.Research;
 using Foreman.App.Canvas;
 using Foreman.App.Canvas.Elements;
-using Foreman.App.Converters;
+using Foreman.App.Platform.Mac;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;

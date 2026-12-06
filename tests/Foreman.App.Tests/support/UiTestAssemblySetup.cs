@@ -1,4 +1,5 @@
 using Foreman.DataCaching;
+using Foreman.Kit.Platform.Linux;
 using System;
 using System.Globalization;
 using System.IO;
@@ -24,6 +25,9 @@ namespace Foreman.App.Tests.support {
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
 
             App.DefaultAppearanceSource = () => new FixedAppearance();
+
+            //Nothing in this assembly may reach the session bus: the portal reader is replaced for the whole run.
+            ButtonLayout.UseCurrent(ButtonLayout.Fallback);
 
             ProductionAttachSolveContext = Foreman.App.Canvas.GraphViewer.AttachSolveContext;
             Foreman.App.Canvas.GraphViewer.AttachSolveContext = graph => ManualTaskScheduler.InstallInline(graph);

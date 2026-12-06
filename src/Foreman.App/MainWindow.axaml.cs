@@ -27,6 +27,7 @@ using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Menus;
 using Foreman.App.Platform.Linux;
+using Foreman.App.Platform.Mac;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.App.Views;
@@ -69,8 +70,10 @@ namespace Foreman.App {
             get => settings;
             set {
                 settings = value;
-                if (value is not null)
+                if (value is not null) {
                     SetShowToolbar(value.ShowToolbar);
+                    SetShowMenubar(value.ShowMenuBar);
+                }
             }
         }
         public PresetResolver? PresetResolver { get; set; }
@@ -200,6 +203,7 @@ namespace Foreman.App {
             Inspector = this.FindControl<InspectorView>("Inspector")!;
             Inspector.Viewer = GraphCanvas.Viewer;
             Inspector.RequestRedraw = () => GraphCanvas.InvalidateVisual();
+            FindFrameParts();
             toolbar = this.FindControl<ToolbarRow>("Toolbar")!;
             titleBarTitle = this.FindControl<TextBlock>("TitleBarTitle")!;
             contentPopoverHost = this.FindControl<PopoverHost>("ContentPopoverHost")!;
@@ -269,10 +273,11 @@ namespace Foreman.App {
                 if (e.PropertyName == nameof(MainWindowViewModel.IsInspectorVisible))
                     Inspector.IsVisible = ViewModel.IsInspectorVisible;
                 else if (e.PropertyName == nameof(MainWindowViewModel.DocumentTitle))
-                    toolbar.Title = ViewModel.DocumentTitle;
+                    ApplyDocumentTitle();
                 else if (e.PropertyName == nameof(MainWindowViewModel.IsDirty)) {
                     saveItem.IsOn = ViewModel.IsDirty;
                     ApplyDocumentEditedState(ViewModel.IsDirty);
+                    ApplyDocumentTitle();
                 } else if (e.PropertyName == nameof(MainWindowViewModel.IsViewOptionsOpen))
                     viewOptionsPopover.IsOpen = ViewModel.IsViewOptionsOpen;
             };
@@ -283,7 +288,8 @@ namespace Foreman.App {
             InitializeSolveStatus();
             BuildViewOptionsPopover();
             this.FindControl<Grid>("TitleBarRow")!.Children.Add(searchAnnouncer);
-            toolbar.Title = ViewModel.DocumentTitle;
+            InstallFrame();
+            ApplyDocumentTitle();
             GraphCanvas.KeyDown += OnGraphCanvasKeyDown;
             toolbar.SearchField.PropertyChanged += (_, e) => {
                 if (e.Property == IsKeyboardFocusWithinProperty && !toolbar.SearchField.IsKeyboardFocusWithin && searchRevealsToolbar) {
@@ -315,12 +321,14 @@ namespace Foreman.App {
         private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 
         private void BuildToolbarRow() {
-            saveItem = ToolbarButton("SaveButton", "Save", "Save", Commands.SaveCommand, acceleratorKey: "⌘S");
+            saveItem = ToolbarButton("SaveButton", "Save", "Save", Commands.SaveCommand, acceleratorKey: Accel(MenuCommand.Save));
+            ToolbarItem load = ToolbarButton("LoadGraphButton", "Open", "Load", Commands.LoadCommand, acceleratorKey: Accel(MenuCommand.Open));
+            ConfigureLoadSplit(load);
             toolbar.Groups.Add(new ToolbarGroup {
                 Role = ToolbarGroupRole.Document,
                 Items = [
-                    ToolbarButton("NewGraphButton", "New", "New", Commands.NewCommand, automationName: "New Graph", acceleratorKey: "⌘N"),
-                    ToolbarButton("LoadGraphButton", "Open", "Load", Commands.LoadCommand, acceleratorKey: "⌘O"),
+                    ToolbarButton("NewGraphButton", "New", "New", Commands.NewCommand, automationName: "New Graph", acceleratorKey: Accel(MenuCommand.NewGraph)),
+                    load,
                     saveItem,
                 ],
             });
@@ -338,9 +346,11 @@ namespace Foreman.App {
                     ToolbarButton("AlignSelectionButton", "Align", "Align", Commands.AlignSelectionCommand, automationName: "Align Selected"),
                 ],
             });
-            syncResearchItem = ToolbarButton("SyncResearchButton", "Sync", "Sync", Commands.SyncResearchCommand, automationName: "Sync Research", acceleratorKey: "⌘R", overflowLabel: "Sync Research");
+            syncResearchItem = ToolbarButton("SyncResearchButton", "Sync", "Sync", Commands.SyncResearchCommand, automationName: "Sync Research", acceleratorKey: Accel(MenuCommand.SyncResearch), overflowLabel: "Sync Research");
             researchItem = ToolbarButton("ResearchButton", "Research", "Research", Commands.ResearchWindowToggleCommand, automationName: "Research", overflowLabel: "Research");
             researchItem.IsToggle = true;
+            if (Chrome.Current != UiChrome.Mac)
+                researchItem.Tooltip = $"Research ({Accel(MenuCommand.Research)})";
             toolbar.Groups.Add(new ToolbarGroup {
                 Role = ToolbarGroupRole.Research,
                 Items = [syncResearchItem, researchItem],
@@ -349,7 +359,7 @@ namespace Foreman.App {
             toolbar.Groups.Add(new ToolbarGroup {
                 Role = ToolbarGroupRole.ShareView,
                 Items = [
-                    ToolbarButton("ExportImageButton", "Export", "Export", Commands.ExportImageCommand, automationName: "Export Image", acceleratorKey: "⇧⌘E", overflowLabel: "Export Image…"),
+                    ToolbarButton("ExportImageButton", "Export", "Export", Commands.ExportImageCommand, automationName: "Export Image", acceleratorKey: Accel(MenuCommand.ExportImage), overflowLabel: "Export Image…"),
                     ToolbarButton("GraphSummaryButton", "Summary", "Summary", Commands.GraphSummaryCommand, automationName: "Graph Summary", overflowLabel: "Graph Summary"),
                     viewOptionsItem,
                 ],
@@ -430,6 +440,11 @@ namespace Foreman.App {
             gridlinesGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Major", LabelColumn = FormRowLabelColumn.Popover, Content = majorGridlinesPopUp });
 
             var display = new StackPanel { Spacing = 6, Children = { iconViewCheckBox, showLogisticsCheckBox, logisticsNote, pauseUpdatesCheckBox } };
+            if (Chrome.Current == UiChrome.Gnome) {
+                var fitToGraph = new Button { Name = "FitToGraphButton", Theme = KitTheme("Kit.Button"), Content = "Fit to Graph", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
+                fitToGraph.Click += (_, _) => MenuFitToGraph();
+                display.Children.Add(fitToGraph);
+            }
             var graphGroup = new FormGroup { Theme = KitTheme("Kit.FormGroup"), Title = "Graph", TrailingGap = 0 };
             graphGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Rate unit", LabelColumn = FormRowLabelColumn.Popover, Content = rateOptionsPopUp });
             graphGroup.Items.Add(new FormRow { Theme = KitTheme("Kit.FormRow"), Label = "Display", LabelColumn = FormRowLabelColumn.Popover, Content = display });
@@ -458,25 +473,8 @@ namespace Foreman.App {
 
         private void ApplyDocumentEditedState(bool isDirty) {
             documentEdited = isDirty;
-            if (OperatingSystem.IsMacOS() && TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } handle)
+            if (Chrome.Current == UiChrome.Mac && OperatingSystem.IsMacOS() && TryGetPlatformHandle() is { HandleDescriptor: "NSWindow" } handle)
                 NativeWindowChrome.SetDocumentEdited(handle.Handle, isDirty);
-        }
-
-        private static class NativeWindowChrome {
-            [DllImport("/usr/lib/libobjc.dylib")]
-            private static extern IntPtr sel_registerName(IntPtr name);
-
-            [DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
-            private static extern void SendBool(IntPtr receiver, IntPtr selector, bool value);
-
-            internal static void SetDocumentEdited(IntPtr nsWindow, bool edited) {
-                IntPtr selector = Marshal.StringToHGlobalAnsi("setDocumentEdited:");
-                try {
-                    SendBool(nsWindow, sel_registerName(selector), edited);
-                } finally {
-                    Marshal.FreeHGlobal(selector);
-                }
-            }
         }
 
         protected override void OnKeyDown(KeyEventArgs e) {
@@ -1436,10 +1434,10 @@ namespace Foreman.App {
             syncResearchMenuItem.IsEnabled = enabled;
             syncResearchFromAnotherMenuItem.IsEnabled = enabled;
             if (source is null) {
-                syncResearchItem.Tooltip = "Sync research from a save (⌘R)";
+                syncResearchItem.Tooltip = $"Sync research from a save ({Accel(MenuCommand.SyncResearch)})";
                 AutomationProperties.SetHelpText(syncResearchItem, "Asks for a save, then syncs research from it.");
             } else {
-                syncResearchItem.Tooltip = $"Sync research from “{Dialogs.MiddleTruncate(source.SaveName)}” (⌘R)";
+                syncResearchItem.Tooltip = $"Sync research from “{Dialogs.MiddleTruncate(source.SaveName)}” ({Accel(MenuCommand.SyncResearch)})";
                 AutomationProperties.SetHelpText(syncResearchItem, $"Syncs research from “{source.SaveName}”.");
             }
             researchMenuItem.IsEnabled = isDocumentOpen;
@@ -1961,7 +1959,7 @@ namespace Foreman.App {
         internal int TitleBarDragRequestCount { get; private set; }
 
         private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e) {
-            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            if (Chrome.Current == UiChrome.Kde || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 return;
 
             if (e.ClickCount == 2) {
@@ -2195,6 +2193,10 @@ namespace Foreman.App {
 
         private void ApplyToolbarShown() {
             bool shown = showToolbar || searchRevealsToolbar;
+            if (Chrome.Current != UiChrome.Mac) {
+                ApplyLinuxToolbarShown(shown);
+                return;
+            }
             double height = shown ? ToolbarTitleBarHeight : PlainTitleBarHeight;
             double growth = ExtendClientAreaTitleBarHeightHint - height;
             if (growth != 0 && GraphCanvas.Bounds.Height > 0) {

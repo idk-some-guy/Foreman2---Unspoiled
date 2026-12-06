@@ -138,7 +138,7 @@ namespace Foreman.App.Tests.Views {
                  "Toolbar row — full, labels dropped, overflowed", "Toolbar row (150%)",
                  "Palette panel — quick-add results", "Palette panel — no results", "Palette panel (150%)",
                  "Recent row — selected, hovered, inactive, unavailable & focused", "Recent row (150%)",
-                 "Menu bar row — File, Edit & View"],
+                 "Menu bar row — File, Edit & View", "Header bar & Window buttons — main, secondary"],
                 window.Registry.Tiles.Select(t => t.Name));
         }
 

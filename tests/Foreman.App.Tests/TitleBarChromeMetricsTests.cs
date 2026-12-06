@@ -4,7 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Foreman.App.Converters;
+using Foreman.App.Platform.Mac;
 using Foreman.App.Services;
 using Foreman.App.Tests.support;
 using System.Linq;

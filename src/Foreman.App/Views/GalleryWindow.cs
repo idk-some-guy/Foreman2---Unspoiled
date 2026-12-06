@@ -20,6 +20,7 @@ using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.Kit.Gallery;
 using Foreman.Kit.Platform;
+using Foreman.Kit.Platform.Linux;
 using Foreman.App.Services;
 using Foreman.Models;
 using Foreman.Models.Solver;
@@ -177,6 +178,7 @@ namespace Foreman.App.Views {
             registry.Register(new GalleryTile("Kit", "Recent row — selected, hovered, inactive, unavailable & focused", "Default", BuildRecentRowTile));
             registry.Register(new GalleryTile("Kit", "Recent row (150%)", "150%", BuildRecentRowScaledTile));
             registry.Register(new GalleryTile("Kit", "Menu bar row — File, Edit & View", "Default", BuildMenuBarRowTile));
+            registry.Register(new GalleryTile("Kit", "Header bar & Window buttons — main, secondary", "Default", BuildHeaderBarTile));
             return registry;
         }
 
@@ -2229,6 +2231,27 @@ namespace Foreman.App.Views {
                 Menu = new NativeMenu { Items = { new NativeMenuItem("_File") { Menu = file }, new NativeMenuItem("_Edit") { Menu = edit }, new NativeMenuItem("_View") { Menu = view } } },
             };
             return new StackPanel { Spacing = 8, Children = { KitText("Menu bar row", "caption", "tertiary"), row } };
+        }
+
+        private static StackPanel BuildHeaderBarTile() {
+            var main = new HeaderBar {
+                Theme = KitTheme("Kit.HeaderBar"),
+                Width = 520,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Layout = ButtonLayout.Parse("close:minimize,maximize"),
+                StartContent = new TextBlock { Theme = KitTheme("Kit.Text"), Classes = { "headline" }, Text = "Megabase", VerticalAlignment = VerticalAlignment.Center },
+            };
+            var secondary = new HeaderBar {
+                Theme = KitTheme("Kit.HeaderBar"),
+                Width = 520,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Kind = HeaderBarKind.Secondary,
+                Layout = ButtonLayout.Parse(":close"),
+                Title = "Megabase",
+                Subtitle = "Edited",
+            };
+            var buttons = new WindowButtons { Theme = KitTheme("Kit.WindowButtons"), Buttons = [WindowButtonKind.Minimize, WindowButtonKind.Maximize, WindowButtonKind.Close], HorizontalAlignment = HorizontalAlignment.Left };
+            return new StackPanel { Spacing = 8, Children = { KitText("Header bar", "caption", "tertiary"), main, secondary, KitText("Window buttons", "caption", "tertiary"), buttons } };
         }
 
         private static readonly string[] RecentRowScaledSizeKeys = [

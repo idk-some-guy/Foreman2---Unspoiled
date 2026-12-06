@@ -12,6 +12,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.Kit.Tests.support;
 using System;
 using System.Linq;
@@ -141,6 +142,7 @@ namespace Foreman.Kit.Tests.Composites {
 
         [AvaloniaFact]
         public void Readout_Tooltip_And_AutomationName_NameActualSizeShortcut_WhenNormal() {
+            using var mac = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);
             using var fixture = new KitFixture();
             ZoomStepper stepper = NewStepper();
             Shown(stepper);
@@ -148,6 +150,20 @@ namespace Foreman.Kit.Tests.Composites {
             Button readout = Readout(stepper);
             Assert.Equal("Actual Size (⌘0)", ToolTip.GetTip(readout));
             Assert.Equal("Actual Size (⌘0)", AutomationProperties.GetName(readout));
+        }
+
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde)]
+        [InlineData(UiChrome.Gnome)]
+        public void Readout_Tooltip_NamesCtrlZeroOnLinux(UiChrome which) {
+            using var linux = Chrome.UseOverride(which, hostIsMac: false);
+            using var fixture = new KitFixture();
+            ZoomStepper stepper = NewStepper();
+            Shown(stepper);
+
+            Button readout = Readout(stepper);
+            Assert.Equal("Actual Size (Ctrl+0)", ToolTip.GetTip(readout));
+            Assert.Equal("Actual Size (Ctrl+0)", AutomationProperties.GetName(readout));
         }
 
         [AvaloniaFact]
@@ -250,6 +266,7 @@ namespace Foreman.Kit.Tests.Composites {
 
         [AvaloniaFact]
         public void ReadoutTooltip_ReadsSolvingOrSolveFailedDashZoom() {
+            using var mac = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);
             using var fixture = new KitFixture();
             ZoomStepper stepper = NewStepper(140);
             Shown(stepper);

@@ -1,4 +1,5 @@
 using Foreman;
+using Foreman.DataCaching.Storage;
 using Foreman.Models;
 using Foreman.Models.Logistics;
 using System;
@@ -97,6 +98,9 @@ namespace Foreman.App.Services {
         public LinkRouting DefaultLinkRouting { get; set; } = LinkRouting.Rounded;
 
         public bool ShowToolbar { get; set; } = true;
+        public bool ShowMenuBar { get; set; } = true;
+        public double LinuxSettingsWidth { get; set; } = SettingsRow.DefaultLinuxSettingsWidth;
+        public double LinuxSettingsHeight { get; set; } = SettingsRow.DefaultLinuxSettingsHeight;
         public bool ShowWelcomeAtLaunch { get; set; } = true;
 
         public DateTime? OpenRecentClearedAt { get; set; }

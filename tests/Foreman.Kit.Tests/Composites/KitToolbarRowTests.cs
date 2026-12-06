@@ -14,6 +14,7 @@ using Avalonia.VisualTree;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.Kit.Tests.support;
 using System;
 using System.Collections.Generic;
@@ -53,6 +54,21 @@ namespace Foreman.Kit.Tests.Composites {
             //A style-driven property settles a pass behind its class, so the dispatcher must be pumped to a fixed point.
             AnimationClock.Settle(50);
             return window;
+        }
+
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde, 12)]
+        [InlineData(UiChrome.Gnome, 12)]
+        [InlineData(UiChrome.Mac, 28)]
+        public void FirstGroupStartsAfterTheSidePaddingOnlyWhenThereIsNoTitle(UiChrome chrome, double expectedLeft) {
+            using var fixture = new KitFixture();
+            using var scope = Chrome.UseOverride(chrome, chrome == UiChrome.Mac);
+            ToolbarRow row = NewRow();
+            row.Title = null;
+            Window window = Shown(row, 1600);
+            ToolbarItem first = AllItems(row)[0];
+            Assert.Equal(expectedLeft, RootLeft(first, row), 0.5);
+            window.Close();
         }
 
         private static ToolbarItem[] AllItems(ToolbarRow row) =>

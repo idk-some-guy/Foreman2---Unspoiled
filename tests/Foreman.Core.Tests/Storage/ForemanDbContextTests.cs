@@ -29,12 +29,12 @@ namespace Foreman.Core.Tests.Storage {
 
             using (ForemanDbContext context = ForemanDbContext.Open(dbPath)) {
                 Assert.IsTrue(File.Exists(dbPath));
-                Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+                Assert.AreEqual(9, context.SchemaVersions.Single().Version);
             }
 
             using (ForemanDbContext reopened = ForemanDbContext.Open(dbPath)) {
                 Assert.AreEqual(1, reopened.SchemaVersions.Count());
-                Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
+                Assert.AreEqual(9, reopened.SchemaVersions.Single().Version);
             }
         }
 

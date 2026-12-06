@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Foreman.App.ViewModels"
-        xmlns:conv="using:Foreman.App.Converters"
+        xmlns:conv="using:Foreman.App.Platform.Mac"
         xmlns:inspector="using:Foreman.App.Views.Inspector"
         xmlns:composites="using:Foreman.Kit.Composites"
         x:Class="Foreman.App.MainWindow"
@@ -15,6 +15,29 @@
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaTitleBarHeightHint="52"
         Background="{DynamicResource Foreman.Color.WindowBackground}">
+  <Window.Resources>
+    <ControlTheme x:Key="Foreman.GraphNameButton" TargetType="Button">
+      <Setter Property="Padding" Value="3,6" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Foreman.Color.ControlBackgroundHover}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource Foreman.Color.ControlBackgroundPressed}" />
+      </Style>
+    </ControlTheme>
+  </Window.Resources>
   <Grid RowDefinitions="Auto,Auto,*">
     <Grid Name="TitleBarRow" Grid.Row="0" Height="{Binding #RootWindow.ExtendClientAreaTitleBarHeightHint}"
           ClipToBounds="True" ZIndex="1" Background="{DynamicResource Foreman.Color.TitlebarMaterial}"
@@ -27,12 +50,18 @@
                  IsHitTestVisible="False" AutomationProperties.AccessibilityView="Raw" />
       <composites:SolveStatus x:Name="TitleBarSolveStatus" Theme="{StaticResource Kit.SolveStatus}"
                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" IsVisible="False" />
+      <composites:HeaderBar x:Name="MainHeaderBar" Theme="{StaticResource Kit.HeaderBar}" Grid.ColumnSpan="2" IsVisible="False" />
     </Grid>
 
-    <composites:MenuBarRow x:Name="MenuBar" Grid.Row="1" Theme="{StaticResource Kit.MenuBarRow}" IsVisible="False" />
+    <Grid Name="MenuBarHost" Grid.Row="1">
+      <composites:MenuBarRow x:Name="MenuBar" Theme="{StaticResource Kit.MenuBarRow}" IsVisible="False" />
+      <Panel Name="MenuBarSolveSlot" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0" IsVisible="False" />
+    </Grid>
 
     <Grid Grid.Row="2">
       <ContentControl Name="GraphViewerHost" />
+      <Border Name="CanvasSolveCapsule" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,12,0" ZIndex="1"
+              Padding="8,0" IsVisible="False" />
       <inspector:InspectorView Name="Inspector" DataContext="{Binding Inspector}"
                                 HorizontalAlignment="Right" ZIndex="1" />
     </Grid>

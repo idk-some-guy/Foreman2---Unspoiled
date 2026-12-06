@@ -114,7 +114,7 @@ namespace Foreman.Core.Tests.Storage {
             Assert.AreEqual(99, row.IconsSize);
             Assert.AreEqual(1.0, row.UiScale);
             Assert.IsFalse(row.InspectorPinned);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
         }
 
         [TestMethod]
@@ -124,7 +124,7 @@ namespace Foreman.Core.Tests.Storage {
             using (ForemanDbContext.Open(dbPath)) { }
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
-            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, reopened.SchemaVersions.Single().Version);
             Assert.AreEqual("pre-migration-preset", reopened.Settings.Single().CurrentPresetName);
         }
 
@@ -146,7 +146,7 @@ namespace Foreman.Core.Tests.Storage {
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(99, row.IconsSize);
             Assert.AreEqual(1.0, row.UiScale);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
         }
 
         private sealed class SettingsRowV2 {
@@ -240,7 +240,7 @@ namespace Foreman.Core.Tests.Storage {
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(1.25, row.UiScale);
             Assert.IsFalse(row.InspectorPinned);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
         }
 
         [TestMethod]
@@ -250,7 +250,7 @@ namespace Foreman.Core.Tests.Storage {
             using (ForemanDbContext.Open(dbPath)) { }
 
             using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
-            Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, reopened.SchemaVersions.Single().Version);
             Assert.AreEqual("pre-migration-preset", reopened.Settings.Single().CurrentPresetName);
         }
 
@@ -271,7 +271,7 @@ namespace Foreman.Core.Tests.Storage {
             SettingsRow row = context.Settings.Single();
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.AreEqual(1.25, row.UiScale);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
         }
 
         private string BuildV3Fixture() {
@@ -301,7 +301,7 @@ namespace Foreman.Core.Tests.Storage {
             string dbPath = BuildV3Fixture();
 
             using (ForemanDbContext context = ForemanDbContext.Open(dbPath)) {
-                Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+                Assert.AreEqual(9, context.SchemaVersions.Single().Version);
                 string[] columns = SettingsColumns(context);
                 CollectionAssert.DoesNotContain(columns, "ShowRecipeToolTip");
                 CollectionAssert.DoesNotContain(columns, "RecipeNameOnlyFilter");
@@ -333,7 +333,7 @@ namespace Foreman.Core.Tests.Storage {
             }
 
             using (ForemanDbContext reopened = ForemanDbContext.Open(dbPath)) {
-                Assert.AreEqual(8, reopened.SchemaVersions.Single().Version);
+                Assert.AreEqual(9, reopened.SchemaVersions.Single().Version);
                 SettingsRow row = reopened.Settings.Single();
                 Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
                 Assert.IsTrue(row.InspectorPinned);
@@ -362,7 +362,7 @@ namespace Foreman.Core.Tests.Storage {
             SettingsRow row = context.Settings.Single();
             Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
             Assert.IsTrue(row.ShowLogistics);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
         }
 
         [TestMethod]
@@ -390,7 +390,61 @@ namespace Foreman.Core.Tests.Storage {
             Assert.IsNull(row.DefaultInserter);
             Assert.IsNull(row.DefaultPump);
             Assert.AreEqual(1, row.DefaultFluidTransport);
-            Assert.AreEqual(8, context.SchemaVersions.Single().Version);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
+        }
+
+        [TestMethod]
+        public void Open_V8Db_AddsFrameColumns_KeepsExistingRows_ReadsDefaults() {
+            string dbPath = StoragePaths.DbPath(tempRoot);
+            using (ForemanDbContext fresh = ForemanDbContext.Open(dbPath)) {
+                fresh.Settings.Add(new SettingsRow { Id = 1, CurrentPresetName = "pre-migration-preset", InspectorWidth = 333, ShowLogistics = false });
+                fresh.SaveChanges();
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN ShowMenuBar");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN LinuxSettingsWidth");
+                fresh.Database.ExecuteSqlRaw("ALTER TABLE Settings DROP COLUMN LinuxSettingsHeight");
+                fresh.Database.ExecuteSqlRaw("UPDATE SchemaVersions SET Version = 8");
+            }
+
+            using ForemanDbContext context = ForemanDbContext.Open(dbPath);
+
+            string[] columns = SettingsColumns(context);
+            foreach (string column in new[] { "ShowMenuBar", "LinuxSettingsWidth", "LinuxSettingsHeight" })
+                CollectionAssert.Contains(columns, column);
+            SettingsRow row = context.Settings.Single();
+            Assert.AreEqual("pre-migration-preset", row.CurrentPresetName);
+            Assert.AreEqual(333, row.InspectorWidth);
+            Assert.IsFalse(row.ShowLogistics);
+            Assert.IsTrue(row.ShowMenuBar);
+            Assert.AreEqual(688, row.LinuxSettingsWidth);
+            Assert.AreEqual(480, row.LinuxSettingsHeight);
+            Assert.AreEqual(9, context.SchemaVersions.Single().Version);
+        }
+
+        [TestMethod]
+        public void Open_V8Db_ReopenedTwice_IsIdempotent() {
+            string dbPath = StoragePaths.DbPath(tempRoot);
+            using (ForemanDbContext fresh = ForemanDbContext.Open(dbPath)) {
+                fresh.Database.ExecuteSqlRaw("UPDATE SchemaVersions SET Version = 8");
+            }
+            ForemanDbContext.Open(dbPath).Dispose();
+
+            using ForemanDbContext reopened = ForemanDbContext.Open(dbPath);
+
+            Assert.AreEqual(9, reopened.SchemaVersions.Single().Version);
+        }
+
+        [TestMethod]
+        public void NewDatabase_ReadsTheFrameDefaults() {
+            using ForemanDbContext context = ForemanDbContext.Open(StoragePaths.DbPath(tempRoot));
+            context.Settings.Add(new SettingsRow { Id = 1 });
+            context.SaveChanges();
+            context.ChangeTracker.Clear();
+
+            SettingsRow row = context.Settings.Single();
+
+            Assert.IsTrue(row.ShowMenuBar);
+            Assert.AreEqual(688, row.LinuxSettingsWidth);
+            Assert.AreEqual(480, row.LinuxSettingsHeight);
         }
     }
 }

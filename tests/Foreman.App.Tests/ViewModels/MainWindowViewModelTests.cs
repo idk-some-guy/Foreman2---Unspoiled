@@ -1,15 +1,35 @@
 using Foreman.App.ViewModels;
+using Foreman.Kit.Platform;
+using System;
 using Xunit;
 
 namespace Foreman.App.Tests.ViewModels {
     public class MainWindowViewModelTests {
         [Fact]
         public void Constructor_DefaultsDocumentTitleToUntitled() {
+            using IDisposable chrome = PlatformModifiers.UseIsMacOs(true);
             var vm = new MainWindowViewModel();
 
             Assert.Equal("Untitled", vm.DocumentTitle);
             Assert.Equal("", vm.EditedSuffix);
             Assert.Equal("Untitled", vm.WindowTitle);
+        }
+
+        [Theory]
+        [InlineData(UiChrome.Kde, "Iron Plate Line [modified] — Foreman 2", "Iron Plate Line — Foreman 2")]
+        [InlineData(UiChrome.Gnome, "Iron Plate Line — Foreman 2", "Iron Plate Line — Foreman 2")]
+        public void WindowTitle_OnLinux_FollowsTheChromeTitlePattern(UiChrome which, string dirty, string clean) {
+            using IDisposable chrome = Chrome.UseOverride(which, hostIsMac: false);
+            var vm = new MainWindowViewModel { DocumentName = "Iron Plate Line" };
+            Assert.Equal(clean, vm.WindowTitle);
+
+            vm.IsDirty = true;
+            Assert.Equal(dirty, vm.WindowTitle);
+            Assert.Equal("Edited", vm.EditedSubtitle);
+
+            vm.IsDirty = false;
+            Assert.Equal(clean, vm.WindowTitle);
+            Assert.Null(vm.EditedSubtitle);
         }
 
         [Fact]
@@ -41,6 +61,7 @@ namespace Foreman.App.Tests.ViewModels {
 
         [Fact]
         public void WindowTitle_CombinesDocumentTitleAndEditedSuffix_TracksBothLive() {
+            using IDisposable chrome = PlatformModifiers.UseIsMacOs(true);
             var vm = new MainWindowViewModel();
 
             vm.DocumentName = "Iron Plate Line";

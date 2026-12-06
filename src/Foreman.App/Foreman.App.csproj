@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>WinExe</OutputType>
+    <StartupObject>Foreman.App.Program</StartupObject>
     <RootNamespace>Foreman.App</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>

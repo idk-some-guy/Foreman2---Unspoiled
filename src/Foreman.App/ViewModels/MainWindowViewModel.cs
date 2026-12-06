@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Foreman.App.Platform;
+using Foreman.Kit.Platform;
 
 namespace Foreman.App.ViewModels {
     public sealed partial class MainWindowViewModel : ObservableObject {
@@ -10,6 +12,7 @@ namespace Foreman.App.ViewModels {
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(EditedSuffix))]
+        [NotifyPropertyChangedFor(nameof(EditedSubtitle))]
         [NotifyPropertyChangedFor(nameof(WindowTitle))]
         private bool isDirty;
 
@@ -31,7 +34,9 @@ namespace Foreman.App.ViewModels {
 
         public string EditedSuffix => IsDirty ? " — Edited" : "";
 
-        public string WindowTitle => DocumentTitle + EditedSuffix;
+        public string WindowTitle => WindowTitles.Main(DocumentTitle, IsDirty, Chrome.Current);
+
+        public string? EditedSubtitle => IsDirty ? "Edited" : null;
 
         public IRelayCommand ToggleViewOptionsCommand { get; }
 

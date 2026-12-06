@@ -106,6 +106,9 @@ namespace Foreman.App.Tests {
             DefaultInserter = "bulk-inserter",
             DefaultPump = "pump",
             DefaultFluidTransport = TransportKind.Pumped,
+            ShowMenuBar = false,
+            LinuxSettingsWidth = 720,
+            LinuxSettingsHeight = 510,
         };
 
         [Fact]
@@ -140,6 +143,9 @@ namespace Foreman.App.Tests {
             Assert.Null(settings.DefaultPump);
             Assert.Equal(TransportKind.Pipeline, settings.DefaultFluidTransport);
             Assert.Equal(300, settings.InspectorWidth);
+            Assert.True(settings.ShowMenuBar);
+            Assert.Equal(688, settings.LinuxSettingsWidth);
+            Assert.Equal(480, settings.LinuxSettingsHeight);
         }
 
         [Theory]
