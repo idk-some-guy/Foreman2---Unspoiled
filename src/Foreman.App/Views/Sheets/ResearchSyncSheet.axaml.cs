@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using Foreman.App.Views.Research;
 using Foreman.Models.Research;
 using System;
@@ -71,12 +72,12 @@ namespace Foreman.App.Views.Sheets {
             versionNoteBlock = this.FindControl<TextBlock>("VersionNoteBlock")!;
             ledeBlock.Text = RunningLede;
 
-            showLogButton = SheetButtons.Make("Show Log…", ButtonRowRole.Helper);
+            showLogButton = SheetButtons.Make("Show L_og…", ButtonRowRole.Helper);
             showLogButton.IsVisible = false;
-            showResearchButton = SheetButtons.Make("Show Research", ButtonRowRole.Helper);
+            showResearchButton = SheetButtons.Make("Show _Research", ButtonRowRole.Helper);
             showResearchButton.IsVisible = false;
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            defaultButton = SheetButtons.Make("Sync", ButtonRowRole.Default);
+            defaultButton = SheetButtons.Make("_Sync", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(showLogButton, showResearchButton, cancelButton, defaultButton);
             DefaultButton = defaultButton;
 
@@ -140,7 +141,7 @@ namespace Foreman.App.Views.Sheets {
             string quoted = $"“{Dialogs.MiddleTruncate(SaveName)}”";
             if (StoredSaveMissing) {
                 phase = Phase.Missing;
-                defaultButton.Content = "Choose Save…";
+                defaultButton.Content = AccessKeys.Label("_Choose Save…");
                 ReportFailure($"Couldn’t find {quoted}. It was moved or deleted after the last sync.", offersRetry: false);
                 return;
             }
@@ -281,7 +282,7 @@ namespace Foreman.App.Views.Sheets {
 
             bool newer = read.SaveGameVersion is { } saveVersion && cache.GameVersion is { } presetVersion && saveVersion > presetVersion;
             versionNoteBlock.Text = newer
-                ? $"“{save}” comes from Factorio {read.SaveGameVersion}; the preset “{preset}” is from {cache.GameVersion}. To match them, import the preset again in Settings > Presets."
+                ? $"“{save}” comes from Factorio {read.SaveGameVersion}; the preset “{preset}” is from {cache.GameVersion}. To match them, import the preset again in {Chrome.Current.SettingsWord()} > Presets."
                 : "";
             versionNoteBlock.IsVisible = newer;
 

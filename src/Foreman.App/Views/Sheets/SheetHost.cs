@@ -9,6 +9,7 @@ using Avalonia.VisualTree;
 using Foreman.Kit;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,7 @@ namespace Foreman.App.Views.Sheets {
     public sealed class SheetHost : Panel {
         private const double ClampMargin = 12;
         private const int TopmostZIndex = 10_000;
-        private const string TryAgainLabel = "Try Again";
+        private const string TryAgainLabel = "_Try Again";
 
         private static readonly Dictionary<Window, SheetHost> hostsByWindow = [];
 
@@ -90,7 +91,7 @@ namespace Foreman.App.Views.Sheets {
                     Grid.SetColumn(host, 0);
                     Grid.SetRowSpan(host, Math.Max(1, grid.RowDefinitions.Count));
                     Grid.SetColumnSpan(host, Math.Max(1, grid.ColumnDefinitions.Count));
-                    host.blockedSiblings = [.. grid.Children.Where(c => !ReferenceEquals(c, host.topAnchor))];
+                    host.blockedSiblings = [.. grid.Children.Where(c => !ReferenceEquals(c, host.topAnchor) && c is not HeaderBar)];
                     grid.Children.Add(host);
                     break;
                 case Panel panel when panel.GetType() == typeof(Panel):
@@ -171,8 +172,20 @@ namespace Foreman.App.Views.Sheets {
             return tcs.Task;
         }
 
+        private double TopInset() {
+            if (Chrome.Current == UiChrome.Mac)
+                return topAnchor?.Bounds.Bottom ?? 0;
+            double inset = topAnchor is { IsEffectivelyVisible: true } ? BottomOf(topAnchor) : 0;
+            if (TopLevel.GetTopLevel(this) is { } top)
+                foreach (Control bar in top.GetVisualDescendants().OfType<Control>().Where(c => c is HeaderBar or MenuBarRow && c.IsEffectivelyVisible))
+                    inset = Math.Max(inset, BottomOf(bar));
+            return inset;
+        }
+
+        private double BottomOf(Control control) => control.TranslatePoint(new Point(0, control.Bounds.Height), this)?.Y ?? control.Bounds.Bottom;
+
         private Layer PushLayer<T>(SheetContent<T> content) {
-            double topInset = topAnchor?.Bounds.Bottom ?? 0;
+            double topInset = TopInset();
             Layer layer = content is IAlertContent alert ? AlertLayer(content, alert.FrameControl, topInset) : FrameLayer(content, topInset);
             content.ActivityChanged += OnActivityChanged;
             layers.Add(layer);
@@ -265,7 +278,7 @@ namespace Foreman.App.Views.Sheets {
                 if (activity.Kind == SheetActivityKind.InProgress)
                     def.IsEnabled = false;
                 else if (activity.OffersRetry)
-                    def.Content = TryAgainLabel;
+                    def.Content = AccessKeys.Label(TryAgainLabel);
             }
 
             if (layer.Body.Strip is not StatePanel panel) {

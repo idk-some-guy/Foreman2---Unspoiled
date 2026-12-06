@@ -44,10 +44,10 @@ namespace Foreman.App.Views.Sheets {
             dCache = cache;
             this.enabledObjects = enabledObjects;
             Title = "Load a Factorio save";
-            showLogButton = SheetButtons.Make("Show Log…", ButtonRowRole.Helper);
+            showLogButton = SheetButtons.Make("Show L_og…", ButtonRowRole.Helper);
             showLogButton.IsVisible = false;
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            loadButton = SheetButtons.Make("Load", ButtonRowRole.Default);
+            loadButton = SheetButtons.Make("_Load", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(showLogButton, cancelButton, loadButton);
             DefaultButton = loadButton;
             defaultSaveFileLocation = SaveFileReader.ResolveDefaultSaveFileLocation(lastSaveFileLocation);
@@ -178,7 +178,7 @@ namespace Foreman.App.Views.Sheets {
 
         private Task<bool> ShowConfirmAsync(string title, string message) =>
             ConfirmDialogStub?.Invoke(title, message)
-            ?? Dialogs.ShowConfirmAsync((Window)TopLevel.GetTopLevel(this)!, title, message, "Use Save", SheetWidthClass.Standard);
+            ?? Dialogs.ShowConfirmAsync((Window)TopLevel.GetTopLevel(this)!, title, message, "_Use Save", SheetWidthClass.Standard);
 
         internal Button CancelButtonControl => cancelButton;
         internal Button LoadButtonControl => loadButton;

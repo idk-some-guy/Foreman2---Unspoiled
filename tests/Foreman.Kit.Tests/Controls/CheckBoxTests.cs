@@ -33,6 +33,25 @@ namespace Foreman.Kit.Tests.Controls {
             Assert.Equal(typeof(CheckBox), KitCheckBoxTheme().TargetType);
         }
 
+        [AvaloniaTheory]
+        [InlineData(Foreman.Kit.Platform.UiChrome.Kde, false, "t", "Transparent")]
+        [InlineData(Foreman.Kit.Platform.UiChrome.Gnome, false, "t", "Transparent")]
+        [InlineData(Foreman.Kit.Platform.UiChrome.Mac, true, null, "_Transparent")]
+        public void LabelRecognizesAnAccessKeyOnlyUnderLinux(Foreman.Kit.Platform.UiChrome chrome, bool hostIsMac, string? key, string visible) {
+            using var fixture = new KitFixture();
+            using var tokens = new LinuxTokenScope();
+            using var _ = Foreman.Kit.Platform.Chrome.UseOverride(chrome, hostIsMac);
+            Foreman.Kit.Platform.ChromeClasses.Apply(fixture.Window);
+            CheckBox box = Themed();
+            box.Content = "_Transparent";
+            fixture.Window.Content = box;
+            Dispatcher.UIThread.RunJobs();
+
+            TextBlock label = box.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Equal(key, (label as AccessText)?.AccessKey?.ToString().ToLowerInvariant());
+            Assert.Equal(visible, string.Concat(label.TextLayout.TextLines.SelectMany(l => l.TextRuns).Select(r => r.Text.ToString())));
+        }
+
         [AvaloniaFact]
         public void Normal_BoxUsesWellBackgroundAndBorderStrongAndHidesTheCheck() {
             using var fixture = new KitFixture();

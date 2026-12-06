@@ -2,12 +2,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Styling;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using System;
 
 namespace Foreman.App.Views.Sheets {
     internal static class SheetButtons {
         public static Button Make(string label, ButtonRowRole role) {
-            var button = new Button { Theme = KitTheme("Kit.Button"), Content = label };
+            var button = new Button { Theme = KitTheme("Kit.Button"), Content = AccessKeys.Label(label) };
             ButtonRow.SetRole(button, role);
             return button;
         }

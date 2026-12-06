@@ -45,9 +45,9 @@ namespace Foreman.App.Views.Sheets {
 
             versionList = this.FindControl<ListBox>("VersionList")!;
             headerRow = this.FindControl<Grid>("HeaderRow")!;
-            deleteButton = SheetButtons.Make("Delete Version…", ButtonRowRole.Helper);
+            deleteButton = SheetButtons.Make("_Delete Version…", ButtonRowRole.Helper);
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            restoreButton = SheetButtons.Make("Restore", ButtonRowRole.Default);
+            restoreButton = SheetButtons.Make("_Restore", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(deleteButton, cancelButton, restoreButton);
             DefaultButton = restoreButton;
 

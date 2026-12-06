@@ -20,7 +20,7 @@ namespace Foreman.App.Views.Sheets {
 
             nameInput = this.FindControl<TextBox>("NameInput")!;
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            renameButton = SheetButtons.Make("Rename", ButtonRowRole.Default);
+            renameButton = SheetButtons.Make("_Rename", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(cancelButton, renameButton);
             DefaultButton = renameButton;
 

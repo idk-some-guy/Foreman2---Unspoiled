@@ -227,7 +227,7 @@ namespace Foreman.App.Views {
         private async Task RestoreDefaultsAsync() {
             var pane = (SettingsPane)activeTabIndex;
             if (!await Dialogs.ShowDestructiveConfirmAsync(this, $"Restore the default {PaneNames[activeTabIndex]} settings?",
-                    "Every setting in this pane goes back to its original value. You can’t undo this action.", "Restore Defaults").ConfigureAwait(true))
+                    "Every setting in this pane goes back to its original value. You can’t undo this action.", "Restore _Defaults").ConfigureAwait(true))
                 return;
 
             ViewModel.RestoreDefaults(pane);
@@ -475,7 +475,7 @@ namespace Foreman.App.Views {
 
         private Task<bool> ConfirmDeleteAsync(Preset preset) =>
             DeleteConfirmationStub?.Invoke(preset) ?? Dialogs.ShowDestructiveConfirmAsync(this, $"Delete the preset “{Dialogs.MiddleTruncate(preset.Name)}”?",
-                "Its items, recipes, and icons are removed from Foreman. You can’t undo this action.", "Delete");
+                "Its items, recipes, and icons are removed from Foreman. You can’t undo this action.", "_Delete");
 
         //Test-only seam: lets a test capture a warning dialog's title/message without a real modal window.
         internal Func<string, string, Task>? WarningDialogStub { get; set; }

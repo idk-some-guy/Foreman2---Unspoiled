@@ -284,7 +284,7 @@ namespace Foreman.App.Views.Networks {
             if (nodes > 0) {
                 if (TopLevel.GetTopLevel(this) is not Window window)
                     return;
-                if (!await Dialogs.ShowDestructiveConfirmAsync(window, NetworksListViewModel.DeleteHeadline(network), NetworksListViewModel.DeleteMessage(nodes, links), "Delete").ConfigureAwait(true))
+                if (!await Dialogs.ShowDestructiveConfirmAsync(window, NetworksListViewModel.DeleteHeadline(network), NetworksListViewModel.DeleteMessage(nodes, links), "_Delete").ConfigureAwait(true))
                     return;
             }
             viewModel.Delete(network);

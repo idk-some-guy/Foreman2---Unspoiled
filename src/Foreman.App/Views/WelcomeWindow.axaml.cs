@@ -637,7 +637,7 @@ namespace Foreman.App.Views {
             if (row.Unavailable) {
                 string headline = $"“{Dialogs.MiddleTruncate(row.Name)}” can’t be opened.";
                 string message = $"Its preset, “{Dialogs.MiddleTruncate(row.PresetName)}”, isn’t installed. Choose a preset that has its items and recipes.";
-                if (await Dialogs.ShowConfirmAsync(this, headline, message, "Choose Preset…").ConfigureAwait(true))
+                if (await Dialogs.ShowConfirmAsync(this, headline, message, "_Choose Preset…").ConfigureAwait(true))
                     await ChoosePresetAsync(row).ConfigureAwait(true);
                 return;
             }
@@ -681,7 +681,7 @@ namespace Foreman.App.Views {
 
         internal async Task DeleteRowAsync(WelcomeRow row) {
             bool confirmed = await Dialogs.ShowDestructiveConfirmAsync(this, $"Delete “{Dialogs.MiddleTruncate(row.Name)}”?",
-                "The graph and all its versions are removed from Foreman. You can’t undo this action.", "Delete").ConfigureAwait(true);
+                "The graph and all its versions are removed from Foreman. You can’t undo this action.", "_Delete").ConfigureAwait(true);
             if (!confirmed)
                 return;
             host.Library.Delete(row.Id);

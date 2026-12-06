@@ -29,14 +29,21 @@ namespace Foreman.Kit.Platform {
                 if (!window.Classes.Contains(name))
                     window.Classes.Add(name);
             }
-            if (linux && !window.Styles.OfType<AccessKeyStyle>().Any())
+            if (linux && !window.Styles.OfType<AccessKeyStyle>().Any()) {
                 window.Styles.Add(new AccessKeyStyle());
+                window.Styles.Add(new CheckBoxAccessKeyStyle());
+            }
             if (linux && !window.Styles.OfType<StyleInclude>().Any(s => s.Source == LinuxStyles))
                 window.Styles.Add(new StyleInclude(new Uri("avares://Foreman.Kit/")) { Source = LinuxStyles });
         }
 
         private sealed class AccessKeyStyle : Style {
             public AccessKeyStyle() : base(x => x.OfType<Button>().Template().OfType<ContentPresenter>().Name(ButtonLabelName)) =>
+                Setters.Add(new Setter(ContentPresenter.RecognizesAccessKeyProperty, true));
+        }
+
+        private sealed class CheckBoxAccessKeyStyle : Style {
+            public CheckBoxAccessKeyStyle() : base(x => x.OfType<CheckBox>().Template().OfType<ContentPresenter>()) =>
                 Setters.Add(new Setter(ContentPresenter.RecognizesAccessKeyProperty, true));
         }
 

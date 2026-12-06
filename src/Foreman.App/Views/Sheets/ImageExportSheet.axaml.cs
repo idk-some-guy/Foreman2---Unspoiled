@@ -6,6 +6,7 @@ using Foreman.DataCaching;
 using Foreman.App.Canvas;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using SkiaSharp;
 using System;
 using System.Drawing;
@@ -54,10 +55,13 @@ namespace Foreman.App.Views.Sheets {
             scaleSelectionBox = this.FindControl<PopUp>("ScaleSelectionBox")!;
             transparencyCheckBox = this.FindControl<CheckBox>("TransparencyCheckBox")!;
             viewLimitCheckBox = this.FindControl<CheckBox>("ViewLimitCheckBox")!;
+            browseButton.Content = AccessKeys.Label("_Browse…");
+            transparencyCheckBox.Content = AccessKeys.Label("_Transparent background");
+            viewLimitCheckBox.Content = AccessKeys.Label("_Limit to the visible area");
             imageSizeLabel = this.FindControl<TextBlock>("ImageSizeLabel")!;
             saveToRow = this.FindControl<FormRow>("SaveToRow")!;
             Button cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            exportButton = SheetButtons.Make("Export", ButtonRowRole.Default);
+            exportButton = SheetButtons.Make("_Export", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(cancelButton, exportButton);
             DefaultButton = exportButton;
 

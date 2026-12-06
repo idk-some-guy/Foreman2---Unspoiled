@@ -6,6 +6,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using System;
 
 namespace Foreman.App.Views.Sheets {
@@ -27,7 +28,7 @@ namespace Foreman.App.Views.Sheets {
         public AlertSheet() : this("", "", AlertButtons.Ok) {
         }
 
-        public AlertSheet(string title, string message, AlertButtons buttons, string? verb = null, SheetWidthClass width = SheetWidthClass.Alert, string? secondaryLabel = null) {
+        public AlertSheet(string title, string message, AlertButtons buttons, string? verb = null, SheetWidthClass width = SheetWidthClass.Alert, string? secondaryLabel = null, AlertKind? kind = null) {
             InitializeComponent();
             this.buttons = buttons;
             WidthClass = width;
@@ -41,6 +42,10 @@ namespace Foreman.App.Views.Sheets {
             frame.Headline = Title;
             frame.InformativeText = titled ? message : null;
             frame.Icon = AppIcon;
+            frame.Kind = kind ?? buttons switch {
+                AlertButtons.Ok => titled ? AlertKind.Error : AlertKind.Information,
+                _ => AlertKind.Warning,
+            };
 
             noButton = RowButton(buttons switch {
                 AlertButtons.Destructive => "Cancel",
@@ -77,7 +82,7 @@ namespace Foreman.App.Views.Sheets {
 
         private static Button RowButton(string label) {
             Application.Current!.TryGetResource("Kit.Button", null, out object? theme);
-            return new Button { Theme = theme as ControlTheme, Content = label };
+            return new Button { Theme = theme as ControlTheme, Content = AccessKeys.Label(label) };
         }
 
         private static void AddTo(ButtonRow row, Button button, ButtonRowRole role) {

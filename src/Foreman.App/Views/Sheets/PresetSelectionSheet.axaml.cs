@@ -57,7 +57,7 @@ namespace Foreman.App.Views.Sheets {
             presetListView = this.FindControl<ListBox>("PresetSelectionListView")!;
             headerRow = this.FindControl<Grid>("HeaderRow")!;
             cancellingButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            confirmationButton = SheetButtons.Make("Load Preset", ButtonRowRole.Default);
+            confirmationButton = SheetButtons.Make("_Load Preset", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(cancellingButton, confirmationButton);
             DefaultButton = confirmationButton;
 

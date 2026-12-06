@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Foreman.DataCaching;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -71,14 +72,15 @@ namespace Foreman.App.Views.Sheets {
             factorioLocationComboBox = this.FindControl<PopUp>("FactorioLocationComboBox")!;
             factorioLocationTextBox = this.FindControl<TextBox>("FactorioLocationTextBox")!;
             factorioBrowseButton = this.FindControl<Button>("FactorioBrowseButton")!;
+            factorioBrowseButton.Content = AccessKeys.Label("_Browse…");
             presetNameRow = this.FindControl<FormRow>("PresetNameRow")!;
             presetNameTextBox = this.FindControl<TextBox>("PresetNameTextBox")!;
             modsLocationTextBox = this.FindControl<TextBox>("ModsLocationTextBox")!;
             modsBrowseButton = this.FindControl<Button>("ModsBrowseButton")!;
-            showLogButton = SheetButtons.Make("Show Log…", ButtonRowRole.Helper);
+            showLogButton = SheetButtons.Make("Show L_og…", ButtonRowRole.Helper);
             showLogButton.IsVisible = false;
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            okButton = SheetButtons.Make(updating ? "Update" : "Import", ButtonRowRole.Default);
+            okButton = SheetButtons.Make(updating ? "Update" : "_Import", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(showLogButton, cancelButton, okButton);
             DefaultButton = okButton;
 
@@ -249,7 +251,7 @@ namespace Foreman.App.Views.Sheets {
             if (!updating && existingPresets.Any(p => string.Equals(p.Name, NewPresetName, StringComparison.OrdinalIgnoreCase))) {
                 bool overwrite = await ShowConfirmAsync($"Replace the preset “{Dialogs.MiddleTruncate(NewPresetName)}”?",
                     "A preset with this name already exists. Importing replaces its items, recipes, and icons. You can’t undo this action.",
-                    "Replace", destructive: true).ConfigureAwait(true);
+                    "_Replace", destructive: true).ConfigureAwait(true);
                 if (!overwrite)
                     return;
             }
@@ -336,7 +338,7 @@ namespace Foreman.App.Views.Sheets {
             var tcs = new TaskCompletionSource<bool>();
             string message = string.Create(DisplayCulture.Format,
                 $"{failedCount} of {totalCount} icon images weren’t found, so some icons may be wrong or empty.");
-            Dispatcher.UIThread.Post(async () => tcs.SetResult(await ShowConfirmAsync(updating ? "Continue updating with missing icons?" : "Continue importing with missing icons?", message, "Continue").ConfigureAwait(true)));
+            Dispatcher.UIThread.Post(async () => tcs.SetResult(await ShowConfirmAsync(updating ? "Continue updating with missing icons?" : "Continue importing with missing icons?", message, "_Continue").ConfigureAwait(true)));
             return tcs.Task;
         }
 

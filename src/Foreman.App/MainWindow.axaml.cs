@@ -1518,7 +1518,7 @@ namespace Foreman.App {
                 return;
             Library.FlushAndWait();
             var sheet = new VersionBrowserSheet(ViewModel.DocumentTitle, Library.Versions()) {
-                ConfirmDeleteAsync = () => Dialogs.ShowDestructiveConfirmAsync(this, "Delete this version?", "You can’t undo this action.", "Delete"),
+                ConfirmDeleteAsync = () => Dialogs.ShowDestructiveConfirmAsync(this, "Delete this version?", "You can’t undo this action.", "_Delete"),
                 DeleteVersion = versionId => Library.DeleteVersion(versionId),
             };
             Guid? versionId = await SheetHost.For(this).ShowAsync(sheet).ConfigureAwait(true);

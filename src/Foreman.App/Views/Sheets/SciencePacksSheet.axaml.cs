@@ -36,7 +36,7 @@ namespace Foreman.App.Views.Sheets {
 
             sciencePackGrid = this.FindControl<WrapPanel>("SciencePackGrid")!;
             cancellationButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            confirmationButton = SheetButtons.Make("Confirm", ButtonRowRole.Default);
+            confirmationButton = SheetButtons.Make("_Confirm", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(cancellationButton, confirmationButton);
             DefaultButton = confirmationButton;
 

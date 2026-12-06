@@ -24,6 +24,7 @@ namespace Foreman.App.Views.Sheets {
             frame = this.FindControl<AlertFrame>("Frame")!;
             frame.WidthClass = WidthClass;
             frame.Icon = AlertSheet.AppIcon;
+            frame.Kind = AlertKind.Warning;
             Title = single
                 ? "One node already has extra productivity typed in."
                 : ResearchText.CountWords(nodeNames.Count, true) + " nodes already have extra productivity typed in.";
@@ -35,9 +36,9 @@ namespace Foreman.App.Views.Sheets {
                 frame.InformativeText += "\n\n" + SaveModComparison.NameList(nodeNames);
 
             ButtonRow row = this.FindControl<ButtonRow>("Row")!;
-            keepButton = SheetButtons.Make(single ? "Keep It" : "Keep Them", ButtonRowRole.Other);
+            keepButton = SheetButtons.Make(single ? "_Keep It" : "_Keep Them", ButtonRowRole.Other);
             cancelButton = SheetButtons.Make("Cancel", ButtonRowRole.Cancel);
-            clearButton = SheetButtons.Make(single ? "Clear It" : "Clear Them", ButtonRowRole.Default);
+            clearButton = SheetButtons.Make(single ? "C_lear It" : "C_lear Them", ButtonRowRole.Default);
             row.Items.Add(keepButton);
             row.Items.Add(cancelButton);
             row.Items.Add(clearButton);

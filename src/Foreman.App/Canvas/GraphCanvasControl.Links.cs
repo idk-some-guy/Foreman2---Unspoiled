@@ -92,7 +92,7 @@ namespace Foreman.App.Canvas {
             string text = parts.Count == 1
                 ? $"A silo with cargo uses its rocket parts itself, so the link from {item} to “{Viewer.NodeElementDictionary[parts[0].ViewModel.ConsumerId].NodeName}” is deleted."
                 : $"A silo with cargo uses its rocket parts itself, so the {parts.Count} links from {item} are deleted.";
-            if (!await Dialogs.ShowConfirmAsync(owner, "Load cargo into this silo?", text, "Load Cargo").ConfigureAwait(true))
+            if (!await Dialogs.ShowConfirmAsync(owner, "Load cargo into this silo?", text, "Load _Cargo").ConfigureAwait(true))
                 return false;
             foreach (LinkElement part in parts)
                 Viewer.Session.Editor.DeleteLink(part.ViewModel.Id);
