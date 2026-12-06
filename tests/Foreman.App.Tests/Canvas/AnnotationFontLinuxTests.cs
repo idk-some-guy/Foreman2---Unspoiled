@@ -3,6 +3,7 @@ using Foreman.App.Canvas.Elements;
 using Foreman.App.Tests.support;
 using Foreman.App.Views.Sheets;
 using Foreman.Kit.Platform;
+using SkiaSharp;
 using Xunit;
 
 namespace Foreman.App.Tests.Canvas {
@@ -23,13 +24,35 @@ namespace Foreman.App.Tests.Canvas {
         }
 
         [AvaloniaTheory]
-        [InlineData(UiChrome.Mac, true)]
-        [InlineData(UiChrome.Kde, true)]
-        public void MacHost_KeepsTodaysNames(UiChrome chrome, bool hostIsMac) {
-            using var _ = Chrome.UseOverride(chrome, hostIsMac);
+        [InlineData(UiChrome.Mac)]
+        [InlineData(UiChrome.Kde)]
+        public void MacHost_KeepsTodaysNames(UiChrome chrome) {
+            using var _ = Chrome.UseOverride(chrome, hostIsMac: true);
 
             Assert.Equal("Segoe UI", AnnotationFontResolver.FamilyFor("Segoe UI"));
             Assert.Equal("Courier New", AnnotationFontResolver.FamilyFor("Courier New"));
+        }
+
+        [AvaloniaFact]
+        public void LinuxHost_InterResolvesToTheEmbeddedFont() {
+            using var _ = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+
+            Assert.Equal("Inter", AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal).FamilyName);
+            SKTypeface bold = AnnotationFontResolver.Resolve("Inter", SKFontStyle.Bold);
+            Assert.Equal("Inter", bold.FamilyName);
+            Assert.True(bold.FontWeight >= 600);
+            Assert.Same(AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal), AnnotationFontResolver.Resolve("Inter", SKFontStyle.Normal));
+        }
+
+        [AvaloniaTheory]
+        [InlineData("Segoe UI")]
+        [InlineData("Times New Roman")]
+        [InlineData("Courier New")]
+        [InlineData("Monospace")]
+        public void LinuxHost_MappedFamiliesStillResolve(string stored) {
+            using var _ = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+
+            Assert.NotNull(AnnotationFontResolver.Resolve(stored, SKFontStyle.Normal));
         }
 
         [AvaloniaFact]

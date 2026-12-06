@@ -72,8 +72,8 @@
               </Grid>
             </Border>
             <StackPanel Grid.Column="1" Orientation="Horizontal">
-              <Button x:Name="PART_Down" Classes="spin minus" Focusable="False" />
-              <Button x:Name="PART_Up" Classes="spin plus" Focusable="False" />
+              <Button x:Name="PART_Down" Classes="spin minus" Focusable="False" AutomationProperties.Name="Decrease" />
+              <Button x:Name="PART_Up" Classes="spin plus" Focusable="False" AutomationProperties.Name="Increase" />
             </StackPanel>
           </Grid>
         </Border>

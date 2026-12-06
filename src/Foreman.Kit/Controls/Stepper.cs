@@ -139,6 +139,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             PlaceholderProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay());
             ShowsPlusSignProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay());
             IsWideProperty.Changed.AddClassHandler<Stepper>((s, _) => s.ApplyFieldWidth());
+            AutomationProperties.NameProperty.Changed.AddClassHandler<Stepper>((s, _) => s.ApplyButtonNames());
         }
 
         private static double CoerceValue(AvaloniaObject sender, double value) =>
@@ -178,6 +179,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
                     columns.ColumnDefinitions[2].Width = new GridLength(arrowColumn);
             }
             ApplyFieldWidth();
+            ApplyButtonNames();
 
             RefreshValueDisplay();
             RefreshUnitDisplay();
@@ -218,6 +220,14 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
             foreach (IDisposable sub in subs)
                 sub.Dispose();
             subs.Clear();
+        }
+
+        private void ApplyButtonNames() {
+            string label = AutomationProperties.GetName(this) is { Length: > 0 } name ? " " + name : "";
+            if (upButton is not null && upButton.GetValue(AutomationProperties.NameProperty) is { Length: > 0 })
+                AutomationProperties.SetName(upButton, "Increase" + label);
+            if (downButton is not null && downButton.GetValue(AutomationProperties.NameProperty) is { Length: > 0 })
+                AutomationProperties.SetName(downButton, "Decrease" + label);
         }
 
         private void ApplyFieldWidth() {

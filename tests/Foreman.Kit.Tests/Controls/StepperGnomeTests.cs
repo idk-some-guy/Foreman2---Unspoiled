@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Headless.XUnit;
@@ -150,6 +151,31 @@ namespace Foreman.Kit.Tests.Controls {
 
             Assert.Equal(mac, stepper.Bounds.Width, 0.5);
             Assert.Equal(15, Named(stepper, "PART_Up").Bounds.Width, 0.5);
+        }
+
+        [AvaloniaFact]
+        public void Gnome_ButtonsAreNamedForAutomation_WithTheFieldsLabelWhenItHasOne() {
+            using var rig = new Rig(UiChrome.Gnome);
+            Stepper stepper = rig.Show();
+
+            Assert.Equal("Decrease", AutomationProperties.GetName(Named(stepper, "PART_Down")));
+            Assert.Equal("Increase", AutomationProperties.GetName(Named(stepper, "PART_Up")));
+
+            AutomationProperties.SetName(stepper, "Rate");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal("Decrease Rate", AutomationProperties.GetName(Named(stepper, "PART_Down")));
+            Assert.Equal("Increase Rate", AutomationProperties.GetName(Named(stepper, "PART_Up")));
+        }
+
+        [AvaloniaFact]
+        public void Kde_ArrowsStayUnnamed() {
+            using var rig = new Rig(UiChrome.Kde);
+            Stepper stepper = rig.Show();
+            AutomationProperties.SetName(stepper, "Rate");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(string.IsNullOrEmpty(AutomationProperties.GetName(Named(stepper, "PART_Up"))));
         }
     }
 }

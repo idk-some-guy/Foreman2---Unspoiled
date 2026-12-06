@@ -1,7 +1,9 @@
 using Foreman.Kit.Platform;
+using Avalonia.Platform;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
+using System.IO;
 
 namespace Foreman.App.Canvas.Elements {
     //Divergence: upstream builds a GDI Font straight from the settings-provided family name (default
@@ -27,7 +29,17 @@ namespace Foreman.App.Canvas.Elements {
         internal static string FamilyFor(string requestedFamily) =>
             !Chrome.HostIsMac && LinuxGenerics.TryGetValue(requestedFamily, out string? generic) ? generic : requestedFamily;
 
+        private static readonly Lazy<SKTypeface> InterRegular = new(() => LoadInter("Regular"));
+        private static readonly Lazy<SKTypeface> InterBold = new(() => LoadInter("Bold"));
+
+        private static SKTypeface LoadInter(string weight) {
+            using Stream stream = AssetLoader.Open(new Uri($"avares://Avalonia.Fonts.Inter/Assets/Inter-{weight}.ttf"));
+            return SKTypeface.FromStream(stream);
+        }
+
         public static SKTypeface Resolve(string requestedFamily, SKFontStyle style) {
+            if (!Chrome.HostIsMac && requestedFamily.Equals("Inter", StringComparison.OrdinalIgnoreCase))
+                return style.Weight >= (int)SKFontStyleWeight.SemiBold ? InterBold.Value : InterRegular.Value;
             string mapped = FamilyFor(requestedFamily);
             if (mapped != requestedFamily)
                 return SKTypeface.FromFamilyName(mapped, style) ?? SKTypeface.FromFamilyName(null, style);

@@ -35,6 +35,13 @@ namespace Foreman.Kit.Composites {
         }
 
         private bool forcesWrap;
+        private WrapPanel? spacedRow;
+        private double originalLineSpacing;
+
+        private void RestoreLineSpacing() {
+            spacedRow?.SetCurrentValue(WrapPanel.LineSpacingProperty, originalLineSpacing);
+            spacedRow = null;
+        }
 
         private Control? Host => Children.Count > 0 ? Children[0] : null;
         private Control? Unit => Children.Count > 1 ? Children[1] : null;
@@ -49,9 +56,15 @@ namespace Foreman.Kit.Composites {
             forcesWrap = false;
             if (WrapsSegmentedStepper && SegmentedStepperRow() is { } wrapped) {
                 forcesWrap = true;
+                if (spacedRow != wrapped) {
+                    RestoreLineSpacing();
+                    spacedRow = wrapped;
+                    originalLineSpacing = wrapped.LineSpacing;
+                }
                 wrapped.SetCurrentValue(WrapPanel.LineSpacingProperty, WrappedLineSpacing);
                 hostRoom = Math.Min(hostRoom, WidestItem(wrapped));
-            }
+            } else
+                RestoreLineSpacing();
             host?.Measure(new Size(hostRoom, availableSize.Height));
             double hostWidth = host?.DesiredSize.Width ?? 0;
             double width = Fill && !double.IsInfinity(availableSize.Width) ? availableSize.Width : hostWidth + unitSpan;

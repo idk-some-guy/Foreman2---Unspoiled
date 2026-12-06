@@ -68,6 +68,9 @@ namespace Foreman.Kit.Tests.Composites {
             Point stepperAt = TopLeft(rig, stepper);
             Assert.Equal(modeAt.X, stepperAt.X, 0.5);
             Assert.Equal(modeAt.Y + mode.Bounds.Height + 6, stepperAt.Y, 0.5);
+            Assert.Equal(new Size(84, 22), stepper.Bounds.Size);
+            Assert.Equal(22, mode.Bounds.Height, 0.5);
+            Assert.Equal(mode.Bounds.Height + 6 + stepper.Bounds.Height, ((Control)mode.Parent!).Bounds.Height, 0.5);
         }
 
         [AvaloniaTheory]
@@ -93,6 +96,20 @@ namespace Foreman.Kit.Tests.Composites {
             using var narrowRig = new Rig(chrome);
             var (narrowMode, narrowStepper) = narrowRig.Show(250);
             Assert.True(TopLeft(narrowRig, narrowStepper).Y > TopLeft(narrowRig, narrowMode).Y);
+        }
+
+        [AvaloniaFact]
+        public void Gnome_UnwrappingTheRowRestoresTheAppsLineSpacing() {
+            using var rig = new Rig(UiChrome.Gnome);
+            var (mode, _) = rig.Show(400);
+            var panel = (WrapPanel)mode.Parent!;
+            Assert.Equal(6, panel.LineSpacing);
+
+            FormRowControlPanel column = panel.GetVisualAncestors().OfType<FormRowControlPanel>().First();
+            column.WrapsSegmentedStepper = false;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(4, panel.LineSpacing);
         }
     }
 }

@@ -103,5 +103,21 @@ namespace Foreman.Kit.Tests.Controls {
             Assert.Equal(Glyph("Kit.Glyph.Chevron.10").ToString(), chevron.Data!.ToString());
             Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(rig.Fixture.Brush("Foreman.Color.TextTertiary")).Color, Assert.IsAssignableFrom<ISolidColorBrush>(chevron.Fill).Color);
         }
+
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde)]
+        [InlineData(UiChrome.Gnome)]
+        public void Linux_MenuButtonKeepsItsTertiaryChevron(UiChrome chrome) {
+            using var rig = new Rig(chrome);
+            Application.Current!.TryGetResource("Kit.MenuButton", null, out object? theme);
+            var button = new MenuButton { Theme = (ControlTheme)theme!, Label = "Add" };
+            rig.Fixture.Window.Content = button;
+            Dispatcher.UIThread.RunJobs();
+
+            Path chevron = button.GetVisualDescendants().OfType<Path>().Single(p => p.Name == "PART_Chevron");
+            Assert.Equal(Glyph("Kit.Glyph.Chevron.10").ToString(), chevron.Data!.ToString());
+            Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(rig.Fixture.Brush("Foreman.Color.TextTertiary")).Color, Assert.IsAssignableFrom<ISolidColorBrush>(chevron.Fill).Color);
+            Assert.Equal(10, chevron.FindAncestorOfType<Viewbox>()!.Width);
+        }
     }
 }
