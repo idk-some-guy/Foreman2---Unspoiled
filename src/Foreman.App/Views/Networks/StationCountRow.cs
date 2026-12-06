@@ -9,6 +9,8 @@ using Foreman.Kit;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
+using Foreman.App.Menus;
+using Foreman.Kit.Platform;
 using System;
 
 namespace Foreman.App.Views.Networks {
@@ -20,7 +22,7 @@ namespace Foreman.App.Views.Networks {
         private bool overridden;
 
         public StationCountRow(string label, string spokenName, int maximum) {
-            stepper = new Stepper { Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 56, Minimum = 1, Maximum = maximum, Decimals = 0 };
+            stepper = new Stepper { Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(56), Minimum = 1, Maximum = maximum, Decimals = 0 };
             AutomationProperties.SetName(stepper, spokenName);
             revert = new RevertButton { Theme = NetworkGlyphs.KitTheme("Kit.RevertButton"), IsReserved = true, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Transitions = Motion.SplitGripTransitions };
             dot = new Ellipse { Width = 6, Height = 6, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(-9, 0, 0, 0), IsHitTestVisible = false, Opacity = 0, Transitions = Motion.SplitGripTransitions };
@@ -39,7 +41,7 @@ namespace Foreman.App.Views.Networks {
                 stepper.Focus(NavigationMethod.Tab);
             };
             Row.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => {
-                if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta || !overridden)
+                if (!LocalChords.IsRevertRow(e, Chrome.Current) || !overridden)
                     return;
                 RevertRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;

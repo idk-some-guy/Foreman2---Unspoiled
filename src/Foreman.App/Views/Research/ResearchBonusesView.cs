@@ -11,7 +11,9 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Foreman.Kit;
 using Foreman.Kit.Composites;
+using Foreman.App.Menus;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models.Research;
@@ -176,7 +178,7 @@ namespace Foreman.App.Views.Research {
                 FocusStepper(stepper);
             };
             formRow.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => {
-                if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta)
+                if (!LocalChords.IsRevertRow(e, Chrome.Current))
                     return;
                 if (viewModel.State.IsHandEdited(field)) {
                     viewModel.Revert(field);

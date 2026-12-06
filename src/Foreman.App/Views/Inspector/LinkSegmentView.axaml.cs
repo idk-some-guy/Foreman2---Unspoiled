@@ -18,6 +18,8 @@ using Foreman.App.ViewModels;
 using Foreman.App.Views.Networks;
 using Foreman.Models.Networks;
 using Foreman.App.Views.Research;
+using Foreman.App.Menus;
+using Foreman.Kit.Platform;
 using System;
 using System.Linq;
 using KitPickGrid = Foreman.Kit.Composites.PickGrid;
@@ -135,6 +137,7 @@ namespace Foreman.App.Views.Inspector {
             modeSegmented = this.FindControl<Segmented>("ModeSegmented")!;
             countRow = this.FindControl<FormRow>("CountRow")!;
             countStepper = this.FindControl<Stepper>("CountStepper")!;
+            countStepper.Width = NetworkGlyphs.FixedStepperWidth;
             needsRow = this.FindControl<FormRow>("NeedsRow")!;
             needsValue = this.FindControl<TextBlock>("NeedsValue")!;
             showLinkButton = ResearchSourceBar.NewMiniButton("Show Link");
@@ -223,7 +226,7 @@ namespace Foreman.App.Views.Inspector {
         }
 
         private static void RevertOnKey(KeyEventArgs e, Func<bool> overridden, Action revert) {
-            if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta || !overridden())
+            if (!LocalChords.IsRevertRow(e, Chrome.Current) || !overridden())
                 return;
             revert();
             e.Handled = true;

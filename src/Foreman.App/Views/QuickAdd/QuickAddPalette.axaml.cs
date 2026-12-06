@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using System;
@@ -27,10 +28,7 @@ namespace Foreman.App.Views.QuickAdd {
         public QuickAddPalette() {
             InitializeComponent();
             panel = this.FindControl<PalettePanel>("Panel")!;
-            panel.FooterHints.Add(new PaletteFooterHint { KeyText = "↵", KeyAccessibleName = "Return", Description = "Place" });
-            panel.FooterHints.Add(new PaletteFooterHint { KeyText = "⌥↵", KeyAccessibleName = "Option Return", Description = "Place, stay open" });
-            panel.FooterHints.Add(new PaletteFooterHint { KeyText = "⌘↵", KeyAccessibleName = "Command Return", Description = "Browse…" });
-            panel.FooterHints.Add(new PaletteFooterHint { KeyText = "esc", KeyAccessibleName = "Escape", Description = "Close" });
+            AddFooterHints();
             panel.Committed += OnCommitted;
             panel.CommittedAsSource += OnCommittedKeepingOpen;
             panel.CloseRequested += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -39,6 +37,23 @@ namespace Foreman.App.Views.QuickAdd {
             AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             DataContextChanged += OnDataContextChanged;
         }
+
+        private void AddFooterHints() {
+            if (Chrome.Current == UiChrome.Mac) {
+                panel.FooterHints.Add(new PaletteFooterHint { KeyText = "↵", KeyAccessibleName = "Return", Description = "Place" });
+                panel.FooterHints.Add(new PaletteFooterHint { KeyText = "⌥↵", KeyAccessibleName = "Option Return", Description = "Place, stay open" });
+                panel.FooterHints.Add(new PaletteFooterHint { KeyText = "⌘↵", KeyAccessibleName = "Command Return", Description = "Browse…" });
+                panel.FooterHints.Add(new PaletteFooterHint { KeyText = "esc", KeyAccessibleName = "Escape", Description = "Close" });
+                return;
+            }
+            panel.FooterHints.Add(LinuxHint(Key.Enter, KeyModifiers.None, "Enter", "Place"));
+            panel.FooterHints.Add(LinuxHint(Key.Enter, KeyModifiers.Alt, "Alt Enter", "Place, stay open"));
+            panel.FooterHints.Add(LinuxHint(Key.Enter, KeyModifiers.Control, "Control Enter", "Browse…"));
+            panel.FooterHints.Add(LinuxHint(Key.Escape, KeyModifiers.None, "Escape", "Close"));
+        }
+
+        private static PaletteFooterHint LinuxHint(Key key, KeyModifiers modifiers, string accessibleName, string description) =>
+            new() { KeyText = ShortcutText.Format(new KeyGesture(key, modifiers), Chrome.Current), KeyAccessibleName = accessibleName, Description = description };
 
         public event EventHandler<AddCandidate>? PickCommitted;
         public event EventHandler<string>? BrowseRequested;
@@ -129,7 +144,7 @@ namespace Foreman.App.Views.QuickAdd {
         }
 
         private void OnKeyDown(object? sender, KeyEventArgs e) {
-            if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Meta)) {
+            if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(PlatformModifiers.Primary)) {
                 RequestBrowse();
                 e.Handled = true;
             }

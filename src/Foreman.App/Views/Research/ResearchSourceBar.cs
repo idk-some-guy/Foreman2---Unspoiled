@@ -9,6 +9,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Spinner = Foreman.Kit.Controls.Spinner;
 using Foreman.Models.Research;
@@ -53,8 +54,8 @@ namespace Foreman.App.Views.Research {
             LiveBrush.Bind(warningText, TextBlock.ForegroundProperty, "Foreman.Color.Warning");
             LiveBrush.Bind(editsLabel, TextBlock.ForegroundProperty, "Foreman.Color.AccentText");
 
-            ChooseButton = NewButton("Choose Save…");
-            SyncButton = NewButton("Sync");
+            ChooseButton = NewButton(AccessKeys.Label("_Choose Save…"));
+            SyncButton = NewButton(AccessKeys.Label("_Sync"));
             RevertAllButton = NewMiniButton("Revert All");
             AutomationProperties.SetName(RevertAllButton, "Revert All Edits");
 

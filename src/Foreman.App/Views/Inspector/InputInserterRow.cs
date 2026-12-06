@@ -14,6 +14,9 @@ using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
+using Foreman.App.Menus;
+using Foreman.App.Views.Networks;
+using Foreman.Kit.Platform;
 using System;
 using System.Linq;
 using KitPickGrid = Foreman.Kit.Composites.PickGrid;
@@ -62,7 +65,7 @@ namespace Foreman.App.Views.Inspector {
             };
 
             mode = new Segmented { Theme = KitTheme("Kit.Segmented"), Classes = { "mini" }, Items = { "Auto", "Fixed" } };
-            stepper = new Stepper { Theme = KitTheme("Kit.Stepper"), Minimum = 1, Maximum = InputInserterViewModel.CountMaximum, Decimals = 0, IsVisible = false };
+            stepper = new Stepper { Theme = KitTheme("Kit.Stepper"), Width = NetworkGlyphs.FixedStepperWidth, Minimum = 1, Maximum = InputInserterViewModel.CountMaximum, Decimals = 0, IsVisible = false };
             modeRow = new FormRow {
                 Theme = KitTheme("Kit.FormRow"), Label = "Per machine", LabelColumn = FormRowLabelColumn.Inspector,
                 Content = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 7, LineSpacing = 4, Children = { mode, stepper } },
@@ -98,7 +101,7 @@ namespace Foreman.App.Views.Inspector {
             };
             revert.Click += (_, _) => RevertAndFocus();
             inserterRow.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => {
-                if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta || !viewModel.IsOverridden)
+                if (!LocalChords.IsRevertRow(e, Chrome.Current) || !viewModel.IsOverridden)
                     return;
                 viewModel.RevertCommand.Execute(null);
                 e.Handled = true;

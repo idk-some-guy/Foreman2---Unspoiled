@@ -11,6 +11,7 @@ using Foreman.DataCaching.DataTypes;
 using Foreman.Kit;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models.Research;
@@ -85,8 +86,8 @@ namespace Foreman.App.Views.Research {
             KeyboardNavigation.SetTabNavigation(Table, KeyboardNavigationMode.Once);
 
             EmptyPanel = NewPanel(StatePanelShape.Empty, "No technologies yet", "Sync from a save to list its technologies and their levels.", "Choose Save…", chooseSave);
-            NoMatchPanel = NewPanel(StatePanelShape.NoResults, "", "Check the spelling, or clear the filter.", "Clear Filter", () => Filter.Text = "");
-            HiddenPanel = NewPanel(StatePanelShape.NoResults, "No technologies to show", "Every technology is hidden by the filter.", "Show All", () => StateFilter.SelectedIndex = 0);
+            NoMatchPanel = NewPanel(StatePanelShape.NoResults, "", "Check the spelling, or clear the filter.", AccessKeys.Label("Clear _Filter"), () => Filter.Text = "");
+            HiddenPanel = NewPanel(StatePanelShape.NoResults, "No technologies to show", "Every technology is hidden by the filter.", AccessKeys.Label("Show _All"), () => StateFilter.SelectedIndex = 0);
             var tableHost = new Grid { Children = { Table, EmptyPanel, NoMatchPanel, HiddenPanel } };
             EmptyPanel.IsVisible = false;
             NoMatchPanel.IsVisible = false;

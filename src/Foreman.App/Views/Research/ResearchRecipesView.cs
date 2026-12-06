@@ -13,7 +13,9 @@ using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Kit;
 using Foreman.Kit.Composites;
+using Foreman.App.Menus;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models.Research;
@@ -67,7 +69,7 @@ namespace Foreman.App.Views.Research {
             };
             Filter.MoveDownRequested += (_, _) => FocusFirstRow();
 
-            AddButton = new Button { Theme = ResearchTableKit.KitTheme("Kit.Button"), Content = "Add Recipe…", VerticalAlignment = VerticalAlignment.Center };
+            AddButton = new Button { Theme = ResearchTableKit.KitTheme("Kit.Button"), Content = AccessKeys.Label("_Add Recipe…"), VerticalAlignment = VerticalAlignment.Center };
             AddButton.Click += (_, _) => OpenPopover(AddButton);
 
             var controls = new Grid { ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto"), Margin = new Thickness(0, 12, 0, 10), Children = { Filter, AddButton } };
@@ -82,8 +84,8 @@ namespace Foreman.App.Views.Research {
             KeyboardNavigation.SetTabNavigation(Table, KeyboardNavigationMode.Once);
             Table.AddHandler(KeyDownEvent, OnTableKeyDown, RoutingStrategies.Tunnel);
 
-            (EmptyPanel, emptyAddButton) = NewPanel(StatePanelShape.Empty, "No recipe productivity", "A sync lists the recipes research has made more productive. You can also add one by hand.", "Add Recipe…", () => OpenPopover(emptyAddButton!));
-            (NoMatchPanel, _) = NewPanel(StatePanelShape.NoResults, "", "Check the spelling, or clear the filter.", "Clear Filter", () => Filter.Text = "");
+            (EmptyPanel, emptyAddButton) = NewPanel(StatePanelShape.Empty, "No recipe productivity", "A sync lists the recipes research has made more productive. You can also add one by hand.", AccessKeys.Label("_Add Recipe…"), () => OpenPopover(emptyAddButton!));
+            (NoMatchPanel, _) = NewPanel(StatePanelShape.NoResults, "", "Check the spelling, or clear the filter.", AccessKeys.Label("Clear _Filter"), () => Filter.Text = "");
             var tableHost = new Grid { Children = { Table, EmptyPanel, NoMatchPanel } };
             EmptyPanel.IsVisible = false;
             NoMatchPanel.IsVisible = false;
@@ -232,7 +234,7 @@ namespace Foreman.App.Views.Research {
             return row;
         }
 
-        private static ColumnDefinitions Columns() => ColumnDefinitions.Parse("10,*,96,20");
+        private static ColumnDefinitions Columns() => ColumnDefinitions.Parse(Chrome.Current == UiChrome.Gnome ? "10,*,124,20" : "10,*,96,20");
 
         private void Commit(ResearchRecipeRow row) {
             viewModel.SetRecipe(row.Name, row.Stepper.Value);
@@ -300,6 +302,7 @@ namespace Foreman.App.Views.Research {
             Table.IsVisible = showTable;
             HeaderRow.IsVisible = showTable;
             EmptyPanel.IsVisible = total == 0;
+            AddButton.Content = AccessKeys.Label(EmptyPanel.IsVisible ? "Add Recipe…" : "_Add Recipe…");
             NoMatchPanel.IsVisible = total > 0 && !showTable;
             NoMatchPanel.Headline = $"No recipes match “{query}”";
             Footer.IsVisible = total > 0;
@@ -342,7 +345,7 @@ namespace Foreman.App.Views.Research {
                 e.Handled = true;
                 return;
             }
-            bool commandBackspace = e.Key == Key.Back && e.KeyModifiers == KeyModifiers.Meta;
+            bool commandBackspace = LocalChords.IsRevertRow(e, Chrome.Current);
             bool delete = e.Key == Key.Delete && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox;
             if (!commandBackspace && !delete)
                 return;

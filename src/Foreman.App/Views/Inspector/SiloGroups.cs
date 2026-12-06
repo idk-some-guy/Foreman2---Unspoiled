@@ -63,7 +63,7 @@ namespace Foreman.App.Views.Inspector {
             AutomationProperties.SetName(ModeSegmented, "Silo count");
             ModeRow = Row("Mode", ModeSegmented);
             ModeRow.SpokenLabel = "Silo count";
-            SilosStepper = new Stepper { Name = "SiloCount", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 56, Minimum = 1, Maximum = SiloSegmentViewModel.SilosMaximum, Decimals = 0 };
+            SilosStepper = new Stepper { Name = "SiloCount", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(56), Minimum = 1, Maximum = SiloSegmentViewModel.SilosMaximum, Decimals = 0 };
             AutomationProperties.SetName(SilosStepper, "Silos");
             SilosRow = Row("Silos", SilosStepper);
             needsValue = Value();

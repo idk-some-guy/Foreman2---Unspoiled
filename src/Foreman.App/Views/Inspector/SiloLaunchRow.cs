@@ -10,6 +10,8 @@ using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.Views.Networks;
+using Foreman.App.Menus;
+using Foreman.Kit.Platform;
 using System;
 
 namespace Foreman.App.Views.Inspector {
@@ -19,7 +21,7 @@ namespace Foreman.App.Views.Inspector {
 
         public SiloLaunchRow() {
             Stepper = new Stepper {
-                Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 88, Minimum = 1, Maximum = 600, Decimals = 1, Unit = "s", SpokenUnit = "seconds",
+                Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(88), Minimum = 1, Maximum = 600, Decimals = 1, Unit = "s", SpokenUnit = "seconds",
             };
             AutomationProperties.SetName(Stepper, "Launch time");
             Revert = new RevertButton { Theme = NetworkGlyphs.KitTheme("Kit.RevertButton"), IsReserved = true, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Transitions = Motion.SplitGripTransitions };
@@ -39,7 +41,7 @@ namespace Foreman.App.Views.Inspector {
                 Stepper.Focus(NavigationMethod.Tab);
             };
             Row.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => {
-                if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta || !overridden)
+                if (!LocalChords.IsRevertRow(e, Chrome.Current) || !overridden)
                     return;
                 RevertRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;

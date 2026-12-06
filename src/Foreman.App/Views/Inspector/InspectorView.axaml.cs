@@ -19,6 +19,8 @@ using Foreman.Kit;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
+using Foreman.Kit.Platform;
+using Foreman.App.Menus;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Networks;
 using Foreman.App.Views.Research;
@@ -335,7 +337,7 @@ namespace Foreman.App.Views.Inspector {
         private void OnInspectorKeyDown(object? sender, KeyEventArgs e) {
             if (e.Handled || boundViewModel is not { OpenedFromList: true, HasNetwork: true })
                 return;
-            if ((e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) || (e.Key == Key.Up && e.KeyModifiers == PlatformModifiers.Primary)) {
+            if ((e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None) || LocalChords.BackToNetworks(Chrome.Current).Any(g => g.Key == e.Key && g.KeyModifiers == e.KeyModifiers)) {
                 ReturnToList();
                 e.Handled = true;
             }

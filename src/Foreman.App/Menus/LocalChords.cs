@@ -29,5 +29,8 @@ namespace Foreman.App.Menus {
                 : [new(Key.Up, KeyModifiers.Control), new(Key.Left, KeyModifiers.Alt), new(Key.Escape)];
 
         public static KeyGesture? RevertRow(UiChrome chrome) => chrome == UiChrome.Mac ? new KeyGesture(Key.Back, KeyModifiers.Meta) : null;
+
+        public static bool IsRevertRow(KeyEventArgs e, UiChrome chrome) =>
+            RevertRow(chrome) is { } gesture && e.Key == gesture.Key && e.KeyModifiers == gesture.KeyModifiers;
     }
 }

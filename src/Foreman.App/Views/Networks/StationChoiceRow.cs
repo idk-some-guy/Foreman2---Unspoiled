@@ -13,6 +13,8 @@ using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Inspector;
+using Foreman.App.Menus;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -61,7 +63,7 @@ namespace Foreman.App.Views.Networks {
                 Focus();
             };
             Row.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => {
-                if (e.Key != Key.Back || e.KeyModifiers != KeyModifiers.Meta || !overridden)
+                if (!LocalChords.IsRevertRow(e, Chrome.Current) || !overridden)
                     return;
                 RevertRequested?.Invoke(this, EventArgs.Empty);
                 e.Handled = true;

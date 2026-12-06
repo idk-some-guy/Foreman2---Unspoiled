@@ -97,7 +97,7 @@ namespace Foreman.App.Views.Networks {
             AutomationProperties.SetName(nameBox, "Name");
             nameRow = Row("Name", nameBox);
             figureStepper = new Stepper {
-                Name = "NetworkFigure", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 88, Minimum = 1, Increment = 10, IsClearable = true,
+                Name = "NetworkFigure", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(88), Minimum = 1, Increment = 10, IsClearable = true,
                 Placeholder = "Not set", SpokenPlaceholder = "not set", IsEmpty = true,
             };
             figureRow = Row("Round trip", figureStepper);
@@ -122,7 +122,7 @@ namespace Foreman.App.Views.Networks {
             modeSegmented.Items.Add("Auto");
             modeSegmented.Items.Add("Fixed");
             modeRow = Row("Mode", modeSegmented);
-            fixedStepper = new Stepper { Name = "NetworkFixed", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 56, Minimum = 1, Decimals = 0 };
+            fixedStepper = new Stepper { Name = "NetworkFixed", Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(56), Minimum = 1, Decimals = 0 };
             fixedRow = Row("Trains", fixedStepper);
             needsValue = new TextBlock { Name = "NeedsValue", Theme = NetworkGlyphs.KitTheme("Kit.Text"), VerticalAlignment = VerticalAlignment.Center, FontFeatures = FontFeatureCollection.Parse("tnum") };
             needsValue.Classes.Add("callout");
@@ -183,7 +183,7 @@ namespace Foreman.App.Views.Networks {
         }
 
         private static Stepper LayoutStepper(string name, int maximum) {
-            var stepper = new Stepper { Name = name, Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = 56, Minimum = 1, Maximum = maximum, Decimals = 0 };
+            var stepper = new Stepper { Name = name, Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(56), Minimum = 1, Maximum = maximum, Decimals = 0 };
             AutomationProperties.SetName(stepper, name);
             return stepper;
         }
