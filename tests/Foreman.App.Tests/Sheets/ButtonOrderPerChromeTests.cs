@@ -370,6 +370,33 @@ namespace Foreman.App.Tests.Sheets {
             Assert.Null(await result.WaitAsync(Timeout));
         }
 
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde)]
+        [InlineData(UiChrome.Gnome)]
+        public async Task ClosingAnAlertReturnsFocusToTheCoveredSheetAndEscapeStillCancelsIt(UiChrome chrome) {
+            Enter(chrome);
+            var version = new GraphVersionRow { Id = Guid.NewGuid(), CreatedAt = DateTime.UtcNow, Kind = GraphVersionKind.Saved, NodeCount = 3 };
+            var sheet = new VersionBrowserSheet("Green", [version], DateTime.Now);
+            (AvaloniaWindow window, SheetHost host, Task<Guid?> result) = Present(sheet);
+            sheet.CancelButtonControl.Focus();
+            Dispatcher.UIThread.RunJobs();
+
+            Task<bool> ask = Dialogs.ShowConfirmAsync(window, "Discard?", "Sure?");
+            Dispatcher.UIThread.RunJobs();
+            AlertSheet alert = host.GetVisualDescendants().OfType<AlertSheet>().Single();
+            AnimationClock.Settle();
+            alert.NoButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.False(await ask.WaitAsync(Timeout));
+            AnimationClock.Settle();
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Same(sheet.CancelButtonControl, window.FocusManager!.GetFocusedElement());
+            window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            window.KeyReleaseQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Null(await result.WaitAsync(Timeout));
+        }
+
         [AvaloniaFact]
         public async Task CommandBackspaceStillConfirmsDeleteGraphOnTheMac() {
             Enter(UiChrome.Mac, hostIsMac: true);

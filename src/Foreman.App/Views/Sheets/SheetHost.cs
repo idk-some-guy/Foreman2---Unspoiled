@@ -34,6 +34,7 @@ namespace Foreman.App.Views.Sheets {
             public bool Dismissed;
             public Button? ActivityDefault;
             public InputElement? LastFocused;
+            public InputElement? FocusBeforeCover;
             public bool PriorDefaultEnabled;
             public object? PriorDefaultContent;
         }
@@ -188,6 +189,7 @@ namespace Foreman.App.Views.Sheets {
             double topInset = TopInset();
             Layer layer = content is IAlertContent alert ? AlertLayer(content, alert.FrameControl, topInset) : FrameLayer(content, topInset);
             content.ActivityChanged += OnActivityChanged;
+            layer.FocusBeforeCover = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() as InputElement;
             SetCoveredLayersEnabled(false);
             layers.Add(layer);
             Children.Add(layer.Root);
@@ -359,6 +361,8 @@ namespace Foreman.App.Views.Sheets {
                 source.ActivityChanged -= OnActivityChanged;
             if (TopLayer is { } uncovered && Chrome.Current != UiChrome.Mac)
                 uncovered.Root.IsEnabled = true;
+            if (layer.FocusBeforeCover is { Focusable: true, IsEffectivelyEnabled: true, IsEffectivelyVisible: true } before && TopLayer is { } top && IsInside(top.Root, before) && Chrome.Current != UiChrome.Mac)
+                before.Focus();
             layer.SetOpen(false);
         }
 
