@@ -119,6 +119,7 @@ namespace Foreman.App.Tests.Views {
             Assert.Equal("Open “a.fjson”", overlay.Capsule.GetVisualDescendants().OfType<TextBlock>().Single().Text);
             Avalonia.Controls.Shapes.Path glyph = overlay.Capsule.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single();
             Assert.Same(Find(window, "Kit.Glyph.Open.12"), glyph.Data);
+            Assert.Equal(new Thickness((double)Find(window, "Foreman.Space.CapsuleLeading"), 0, (double)Find(window, "Foreman.Space.CapsuleTrailing"), 0), overlay.Capsule.Padding);
             Assert.False(overlay.IsHitTestVisible);
         }
 

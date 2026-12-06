@@ -49,6 +49,13 @@ namespace Foreman.App.Views {
             Children.Add(Capsule);
         }
 
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+            base.OnAttachedToVisualTree(e);
+            Capsule.Padding = new Thickness(Space("Foreman.Space.CapsuleLeading"), 0, Space("Foreman.Space.CapsuleTrailing"), 0);
+        }
+
+        private double Space(string key) => this.TryFindResource(key, ActualThemeVariant, out object? value) && value is double space ? space : 0;
+
         internal static FileDropOverlay? Attach(Window window, Action<IReadOnlyList<string>> onDrop) {
             if (Chrome.HostIsMac)
                 return null;

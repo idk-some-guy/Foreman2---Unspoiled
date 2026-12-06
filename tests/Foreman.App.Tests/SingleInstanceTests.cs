@@ -123,7 +123,8 @@ namespace Foreman.App.Tests {
             Assert.False(File.Exists(Socket));
             Assert.False(SingleInstance.TrySend(Socket, ["/tmp/a.fjson"]));
         }
-            private string? Env(string name) => name == "XDG_RUNTIME_DIR" ? runtimeDir : null;
+
+        private string? Env(string name) => name == "XDG_RUNTIME_DIR" ? runtimeDir : null;
 
         [Fact]
         public void LaunchHandOff_WithARunningInstance_SendsTheAbsolutePathsAndReportsHandedOff() {
@@ -184,6 +185,40 @@ namespace Foreman.App.Tests {
 
                 Assert.False(handedOff);
                 Assert.Null(instance);
+            }
+        }
+            [Fact]
+        public void Prepare_HandsOffBeforeTouchingTheLog() {
+            using var inbox = new Inbox();
+            using SingleInstance? running = SingleInstance.Listen(Socket, inbox.Post);
+            var steps = new List<string>();
+            UiChrome before = Chrome.Current;
+            using IDisposable scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+
+            bool handedOff = Program.Prepare(["/tmp/a.fjson"], Env, false, () => steps.Add("clear"), steps.Add, _ => { }, out _, out SingleInstance? instance);
+
+            Assert.True(handedOff);
+            Assert.Null(instance);
+            Assert.Empty(steps);
+            Assert.Equal(["/tmp/a.fjson"], inbox.Await());
+            Chrome.SetCurrent(before);
+        }
+
+        [Fact]
+        public void Prepare_WithNoRunningInstance_ClearsTheLogThenWritesTheIgnoredLines() {
+            var steps = new List<string>();
+            UiChrome before = Chrome.Current;
+            using IDisposable scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+            try {
+                bool handedOff = Program.Prepare(["--chrome=nonsense", "/tmp/a.fjson"], Env, false, () => steps.Add("clear"), steps.Add, _ => { }, out ProgramArgs parsed, out SingleInstance? instance);
+                using SingleInstance? listening = instance;
+
+                Assert.False(handedOff);
+                Assert.NotNull(listening);
+                Assert.Equal(["/tmp/a.fjson"], parsed.Files);
+                Assert.Equal(["clear", "Ignoring chrome override 'nonsense'."], steps);
+            } finally {
+                Chrome.SetCurrent(before);
             }
         }
     }

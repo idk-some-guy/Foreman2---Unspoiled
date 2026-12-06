@@ -1,3 +1,4 @@
+using Foreman.DataCaching;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -49,7 +50,7 @@ namespace Foreman.App.Platform.Linux {
                     return null;
                 try {
                     File.Delete(socketPath);
-                } catch (IOException) {
+                } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
                     return null;
                 }
             }
@@ -74,7 +75,7 @@ namespace Foreman.App.Platform.Linux {
             listener.Dispose();
             try {
                 File.Delete(socketPath);
-            } catch (IOException) {
+            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
             }
         }
 
@@ -89,7 +90,7 @@ namespace Foreman.App.Platform.Linux {
         }
 
         private void AcceptLoop() {
-            while (disposed == 0) {
+            while (Volatile.Read(ref disposed) == 0) {
                 try {
                     if (!listener.Poll(PollInterval, SelectMode.SelectRead))
                         continue;
@@ -97,9 +98,13 @@ namespace Foreman.App.Platform.Linux {
                     connection.ReceiveTimeout = (int)IoTimeout.TotalMilliseconds;
                     IReadOnlyList<string> paths = ReadMessage(connection);
                     connection.Send(Ack);
-                    onPaths(paths);
+                    try {
+                        onPaths(paths);
+                    } catch (Exception ex) {
+                        ErrorLogging.LogException(ex, "Handing off launch files failed");
+                    }
                 } catch (Exception ex) when (ex is SocketException or ObjectDisposedException or IOException) {
-                    if (disposed != 0)
+                    if (Volatile.Read(ref disposed) != 0)
                         return;
                 }
             }

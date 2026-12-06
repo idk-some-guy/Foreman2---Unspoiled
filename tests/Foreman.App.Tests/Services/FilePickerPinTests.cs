@@ -136,7 +136,8 @@ namespace Foreman.App.Tests.Services {
 
             Assert.Equal(Path.Combine(home, "Library", "Application Support", "factorio", "saves"), FilePickerOptions.FactorioSavesFolder(null, home));
         }
-            [Theory]
+
+        [Theory]
         [InlineData(UiChrome.Kde, false, "This folder doesn’t contain Factorio. Choose the folder that holds bin/x64/factorio.")]
         [InlineData(UiChrome.Gnome, false, "This folder doesn’t contain Factorio. Choose the folder that holds bin/x64/factorio.")]
         [InlineData(UiChrome.Mac, true, "This folder doesn’t contain Factorio. Choose the folder that holds factorio.app.")]

@@ -78,6 +78,8 @@ namespace Foreman.App {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
                 if (!GalleryMode && !Chrome.HostIsMac)
                     ShellHost.InstallQuitFlush(handler => desktop.ShutdownRequested += handler, flush => AppDomain.CurrentDomain.ProcessExit += (_, _) => flush());
+                if (!GalleryMode && !Chrome.HostIsMac)
+                    Program.HandOffs.MarkReady();
                 BootAndShow(desktop);
             }
             if (!GalleryMode && this.TryGetFeature<IActivatableLifetime>() is { } activatable)
