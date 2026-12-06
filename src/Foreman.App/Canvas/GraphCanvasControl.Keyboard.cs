@@ -193,7 +193,7 @@ namespace Foreman.App.Canvas {
             }
             if (chrome != UiChrome.Mac && ReferenceEquals(e.Source, this) && IsContextMenuKey(e) && OpenFocusedMenu())
                 return true;
-            bool command = modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(PlatformModifiers.Primary);
+            bool command = modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(PlatformModifiers.Primary) || modifiers.HasFlag(KeyModifiers.Meta);
             if (command)
                 return false;
 

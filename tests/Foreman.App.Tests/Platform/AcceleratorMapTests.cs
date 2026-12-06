@@ -81,6 +81,7 @@ namespace Foreman.App.Tests.Platform {
             Assert.DoesNotContain(all, g => g.KeyModifiers.HasFlag(KeyModifiers.Control) && g.KeyModifiers.HasFlag(KeyModifiers.Alt));
             Assert.DoesNotContain(all, g => g.KeyModifiers.HasFlag(KeyModifiers.Meta));
             Assert.DoesNotContain(all, g => g.KeyModifiers == KeyModifiers.Alt && (g.Key is Key.Tab or Key.F4));
+            Assert.DoesNotContain(all, g => g.KeyModifiers == KeyModifiers.Alt && g.Key is >= Key.A and <= Key.Z);
             Assert.Equal(all.Count, all.Distinct().Count());
             IReadOnlyList<KeyBinding> bindings = Accelerators.Bindings(chrome, StubCommands.Resolve);
             Assert.NotEmpty(bindings);

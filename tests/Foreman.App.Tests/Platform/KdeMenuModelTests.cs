@@ -63,13 +63,16 @@ namespace Foreman.App.Tests.Platform {
             "[x] Show _Logistics|Ctrl+Shift+B", "[x] _Pause All Calculations|Ctrl+Shift+P", "Show Solve _Error|", "—",
             "[x] Show In_spector|F9", "[x] Pin Inspec_tor|Shift+F9", "Show Net_works|Ctrl+Shift+N", "—", "Full Screen Mo_de|Ctrl+Shift+F"], Items(KdeMenu(), "_View"));
 
+        private static readonly string[] Gridlines = ["None", "1", "2", "4", "8", "16", "32", "64", "128", "256", "512", "1024"];
+        private static readonly string[] RateUnits = ["1 sec", "1 min", "5 min", "10 min", "30 min", "1 hour"];
+
         [Fact]
         public void ViewSubmenusCarryTheirOptions() {
             NativeMenu view = MenuText.Submenu(KdeMenu(), "_View");
             NativeMenuItem Parent(string header) => view.Items.OfType<NativeMenuItem>().Single(i => i.Header == header);
-            Assert.Equal(MainWindow.GridlineLabels, Parent("Mi_nor Gridlines").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
-            Assert.Equal(MainWindow.GridlineLabels, Parent("Ma_jor Gridlines").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
-            Assert.Equal(MainWindow.RateUnitLabels, Parent("_Rate Unit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
+            Assert.Equal(Gridlines, Parent("Mi_nor Gridlines").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
+            Assert.Equal(Gridlines, Parent("Ma_jor Gridlines").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
+            Assert.Equal(RateUnits, Parent("_Rate Unit").Menu!.Items.OfType<NativeMenuItem>().Select(i => i.Header));
             Assert.Equal(["Rounded|", "Orthogonal|", "—", "Clear Waypoints|"], MenuText.Lines(Parent("Link Ro_uting").Menu!, Kde));
             Assert.All(Parent("Mi_nor Gridlines").Menu!.Items.OfType<CommandMenuItem>(), i => Assert.Equal(MenuItemToggleType.Radio, i.ToggleType));
             Assert.Equal([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], Parent("Mi_nor Gridlines").Menu!.Items.OfType<CommandMenuItem>().Select(i => (int)i.Parameter!));

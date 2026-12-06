@@ -150,6 +150,8 @@ namespace Foreman.App {
             NativeMenu main = KdeMenuModel.Build(ResolveMenuCommand, BuildRecentMenu(), HasStoredSave);
             AdoptMenuItems([bar], primary: true);
             AdoptMenuItems([main], primary: false);
+            HookMenuRefresh(bar);
+            HookMenuRefresh(main);
             return new MenuSet(bar, main, null, null);
         }
 
@@ -161,6 +163,9 @@ namespace Foreman.App {
             NativeMenu load = GnomeMenuModel.BuildLoadMenu(ResolveMenuCommand, BuildRecentMenu());
             gnomeLoadMenu = load;
             AdoptMenuItems([main, graph, load], primary: true);
+            HookMenuRefresh(main);
+            HookMenuRefresh(graph);
+            HookMenuRefresh(load);
             return new MenuSet(null, main, graph, load);
         }
 
@@ -259,18 +264,25 @@ namespace Foreman.App {
             public void OnCompleted() { }
         }
 
+        private void HookMenuRefresh(NativeMenu root) {
+            foreach (NativeMenu menu in root.Items.OfType<NativeMenuItem>().Where(i => i.Menu is not null).Select(i => i.Menu!).Prepend(root))
+                menu.Opening += (_, _) => RefreshMenuState(menu);
+            GraphCanvas.Viewer.SelectionChanged += (_, _) => UpdateLinkRoutingMenu();
+        }
+
+        private void RefreshMenuState(NativeMenu menu) {
+            MenuCommand[] ids = [.. Flatten(menu).OfType<CommandMenuItem>().Select(i => i.Id)];
+            if (ReferenceEquals(menu, gnomeLoadMenu) || ids.Any(id => id is MenuCommand.OpenRecent or MenuCommand.RevertToLastSaved or MenuCommand.SyncResearch))
+                RefreshLibraryMenus();
+            if (ids.Contains(MenuCommand.LinkRouting))
+                UpdateLinkRoutingMenu();
+            if (ids.Contains(MenuCommand.PresetComparator))
+                presetComparatorCommand.NotifyCanExecuteChanged();
+        }
+
         private void OnMenuBarSubmenuOpening(NativeMenuItem item) {
-            switch (item.Header) {
-                case "_File":
-                    RefreshLibraryMenus();
-                    break;
-                case "_View":
-                    UpdateLinkRoutingMenu();
-                    break;
-                case "_Tools":
-                    presetComparatorCommand.NotifyCanExecuteChanged();
-                    break;
-            }
+            if (item.Menu is { } menu)
+                RefreshMenuState(menu);
         }
 
         private static void Mirror(NativeMenuItem original, NativeMenuItem clone) {

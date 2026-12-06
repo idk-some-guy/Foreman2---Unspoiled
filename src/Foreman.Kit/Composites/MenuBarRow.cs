@@ -59,11 +59,10 @@ namespace Foreman.Kit.Composites {
             if (Menu is null)
                 return;
             foreach (NativeMenuItemBase item in Menu.Items)
-                if (Convert(item, topLevel: true) is { } converted)
-                    host.Items.Add(converted);
+                host.Items.Add(Convert(item, topLevel: true));
         }
 
-        private Control? Convert(NativeMenuItemBase source, bool topLevel) {
+        private Control Convert(NativeMenuItemBase source, bool topLevel) {
             if (source is NativeMenuItemSeparator || source is not NativeMenuItem native)
                 return new Separator();
             var item = new MenuItem {
@@ -77,8 +76,7 @@ namespace Foreman.Kit.Composites {
             item.Header = topLevel ? native.Header : RowHeader(native);
             if (native.Menu is { } submenu) {
                 foreach (NativeMenuItemBase child in submenu.Items)
-                    if (Convert(child, topLevel: false) is { } converted)
-                        item.Items.Add(converted);
+                    item.Items.Add(Convert(child, topLevel: false));
                 item.SubmenuOpened += (_, _) => SubmenuOpening?.Invoke(this, native);
             }
             subscriptions.Add(native.GetObservable(NativeMenuItem.IsEnabledProperty).Subscribe(new Sink<bool>(v => item.IsEnabled = v)));
