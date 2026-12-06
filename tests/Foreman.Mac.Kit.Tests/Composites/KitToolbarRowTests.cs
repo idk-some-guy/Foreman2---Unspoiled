@@ -530,6 +530,20 @@ namespace Foreman.Mac.Kit.Tests.Composites {
         }
 
         [AvaloniaFact]
+        public void IconOnlyStep_SizesEachItemToItsCachedWidth_SoTheZoomStepperStaysInsideTheRow() {
+            using var fixture = new KitFixture();
+            ToolbarRow row = NewRow();
+            Window window = Shown(row, 900);
+            var panel = row.GetVisualDescendants().OfType<ToolbarRowPanel>().Single();
+
+            Assert.All(AllItems(row), i => Assert.Contains("icon-only", i.Classes));
+            Assert.All(AllItems(row), i => Assert.Equal(panel.IconOnlyWidthOf(i), i.Bounds.Width, 0.5));
+            double right = RootLeft(row.ZoomStepper, row) + row.ZoomStepper.Bounds.Width;
+            Assert.True(right <= row.Bounds.Width, $"zoom stepper right {right} past row {row.Bounds.Width}");
+            window.Close();
+        }
+
+        [AvaloniaFact]
         public void TitleAndZoomStepper_NeverCollapse_AtTheNarrowestWidth() {
             using var fixture = new KitFixture();
             ToolbarRow row = NewRow(260);
