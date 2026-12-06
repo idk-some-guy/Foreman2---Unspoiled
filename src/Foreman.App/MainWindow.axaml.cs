@@ -2336,7 +2336,10 @@ namespace Foreman.App {
             GraphCanvas.RequestRedraw();
         }
 
+        internal int LinkRoutingRefreshes { get; private set; }
+
         internal void UpdateLinkRoutingMenu() {
+            LinkRoutingRefreshes++;
             if (roundedRoutingMenuItem is null || orthogonalRoutingMenuItem is null || clearWaypointsMenuItem is null)
                 return;
 

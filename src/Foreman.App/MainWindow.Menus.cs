@@ -152,6 +152,7 @@ namespace Foreman.App {
             AdoptMenuItems([main], primary: false);
             HookMenuRefresh(bar);
             HookMenuRefresh(main);
+            GraphCanvas.Viewer.SelectionChanged += (_, _) => UpdateLinkRoutingMenu();
             return new MenuSet(bar, main, null, null);
         }
 
@@ -166,6 +167,7 @@ namespace Foreman.App {
             HookMenuRefresh(main);
             HookMenuRefresh(graph);
             HookMenuRefresh(load);
+            GraphCanvas.Viewer.SelectionChanged += (_, _) => UpdateLinkRoutingMenu();
             return new MenuSet(null, main, graph, load);
         }
 
@@ -267,7 +269,6 @@ namespace Foreman.App {
         private void HookMenuRefresh(NativeMenu root) {
             foreach (NativeMenu menu in root.Items.OfType<NativeMenuItem>().Where(i => i.Menu is not null).Select(i => i.Menu!).Prepend(root))
                 menu.Opening += (_, _) => RefreshMenuState(menu);
-            GraphCanvas.Viewer.SelectionChanged += (_, _) => UpdateLinkRoutingMenu();
         }
 
         private void RefreshMenuState(NativeMenu menu) {

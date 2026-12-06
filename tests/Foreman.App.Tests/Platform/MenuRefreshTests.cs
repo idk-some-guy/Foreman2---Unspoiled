@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Foreman.App.Canvas.Elements;
 using Foreman.App.Menus;
 using Foreman.App.Tests.support;
 using Foreman.Kit.Platform;
@@ -34,23 +35,25 @@ namespace Foreman.App.Tests.Platform {
         private static CommandMenuItem Find(NativeMenu menu, MenuCommand id, object? parameter = null) =>
             MenuText.All(menu).OfType<CommandMenuItem>().First(i => i.Id == id && Equals(i.Parameter, parameter));
 
-        private static void SelectALink(MainWindow window) {
+        private static LinkElement CreateALink(MainWindow window) {
             var editor = window.GraphCanvas.Viewer.Session.Editor;
             var pair = new ItemQualityPair(window.DataCache!.Items["iron-plate"], window.DataCache.DefaultQuality!);
             var supplier = editor.CreateSupplierNode(pair, new System.Drawing.Point(0, 0));
             var consumer = editor.CreateConsumerNode(pair, new System.Drawing.Point(0, 300));
             editor.CreateLink(supplier, consumer, pair);
-            var link = window.GraphCanvas.LinkElements.Single();
-            window.GraphCanvas.Viewer.SelectLink(link, additive: false);
+            return window.GraphCanvas.LinkElements.Single();
         }
 
-        [AvaloniaFact]
+                [AvaloniaFact]
         public void KdeLinkRoutingEnablesWhenALinkIsSelected() {
             MainWindow window = Open(UiChrome.Kde);
             Assert.False(Find(window.Menus.MenuBar!, MenuCommand.LinkRouting, LinkRoutingAction.Rounded).IsEnabled);
 
-            SelectALink(window);
+            LinkElement link = CreateALink(window);
+            int before = window.LinkRoutingRefreshes;
+            window.GraphCanvas.Viewer.SelectLink(link, additive: false);
 
+            Assert.Equal(1, window.LinkRoutingRefreshes - before);
             Assert.True(Find(window.Menus.MenuBar!, MenuCommand.LinkRouting, LinkRoutingAction.Rounded).IsEnabled);
             Assert.True(Find(window.Menus.MainMenu!, MenuCommand.LinkRouting, LinkRoutingAction.Orthogonal).IsEnabled);
         }
@@ -70,12 +73,11 @@ namespace Foreman.App.Tests.Platform {
         }
 
         [AvaloniaFact]
-        public void GnomeLinkRoutingStateAndLoadMenuRefresh() {
+        public void GnomeOpeningTheLoadMenuRebuildsTheRecentGraphs() {
             MainWindow window = Open(UiChrome.Gnome);
             library = new LibraryFixture();
             library.Store.Create("copper", "Factorio 2.0 Vanilla", "{}", 3, null, library.Clock.GetUtcNow().UtcDateTime);
             window.Library = library.Service;
-            SelectALink(window);
             Assert.Equal(1, MenuText.All(window.Menus.LoadMenu!).Count(i => i.Header == "Clear Recent Graphs"));
             Assert.DoesNotContain(MenuText.All(window.Menus.LoadMenu!), i => i.Header == "copper");
 
