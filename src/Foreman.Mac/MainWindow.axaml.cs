@@ -1898,6 +1898,11 @@ namespace Foreman.Mac {
         //call) matters here specifically: the serialized document's EnabledRecipes/etc. still name the OLD
         //cache's enabled set, which would otherwise zero out everything in the new cache that doesn't share a
         //name with it - the freshly booted cache's own default-enabled state is what should survive instead.
+        internal async Task ReloadCurrentPresetAsync(Preset preset) {
+            if (Settings is AppSettings settings)
+                await ReloadForPresetAsync(preset, settings).ConfigureAwait(true);
+        }
+
         private async Task<DataLoadOutcome> ReloadForPresetAsync(Preset preset, AppSettings settings) {
             if (DataCache is not Foreman.DataCaching.DataCache oldCache)
                 return DataLoadOutcome.Cancelled;

@@ -8,6 +8,7 @@ namespace Foreman.Mac.Views.Settings {
         private readonly ListBox modSelectionBox;
         private readonly ListBox presetListBox;
         private readonly MenuItem selectPresetMenuItem;
+        private readonly MenuItem updatePresetMenuItem;
         private readonly MenuItem deletePresetMenuItem;
         private readonly Button importPresetButton;
         private readonly Button comparePresetsButton;
@@ -25,6 +26,7 @@ namespace Foreman.Mac.Views.Settings {
             modSelectionBox = this.FindControl<ListBox>("ModSelectionBox")!;
             presetListBox = this.FindControl<ListBox>("PresetListBox")!;
             selectPresetMenuItem = this.FindControl<MenuItem>("SelectPresetMenuItem")!;
+            updatePresetMenuItem = this.FindControl<MenuItem>("UpdatePresetMenuItem")!;
             deletePresetMenuItem = this.FindControl<MenuItem>("DeletePresetMenuItem")!;
             importPresetButton = this.FindControl<Button>("ImportPresetButton")!;
             comparePresetsButton = this.FindControl<Button>("ComparePresetsButton")!;
@@ -48,6 +50,7 @@ namespace Foreman.Mac.Views.Settings {
         internal ListBox PresetListBoxControl => presetListBox;
         internal MenuItem SelectPresetMenuItemControl => selectPresetMenuItem;
         internal MenuItem DeletePresetMenuItemControl => deletePresetMenuItem;
+        internal MenuItem UpdatePresetMenuItemControl => updatePresetMenuItem;
         internal Button ImportPresetButtonControl => importPresetButton;
         internal Button ComparePresetsButtonControl => comparePresetsButton;
         internal FormGroup PresetsGroupControl => presetsGroup;

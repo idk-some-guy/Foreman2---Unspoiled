@@ -22,8 +22,8 @@ namespace Foreman.Mac {
 
         //Minimal UserMessages.Show(..., MessageBoxButtons.YesNo) substitution - WinForms' MessageBoxButtons
         //enum has no Avalonia equivalent, so this is its own small dialog rather than a MessageDialog flag.
-        public static async Task<bool> ShowConfirmAsync(Window owner, string title, string message, string? verb = null, SheetWidthClass width = SheetWidthClass.Alert) {
-            ConfirmChoice choice = await SheetHost.For(owner).ShowStackedAsync(new AlertSheet(title, message, AlertButtons.YesNo, verb, width)).ConfigureAwait(true);
+        public static async Task<bool> ShowConfirmAsync(Window owner, string title, string message, string? verb = null, SheetWidthClass width = SheetWidthClass.Alert, string? secondaryLabel = null) {
+            ConfirmChoice choice = await SheetHost.For(owner).ShowStackedAsync(new AlertSheet(title, message, AlertButtons.YesNo, verb, width, secondaryLabel)).ConfigureAwait(true);
             return choice == ConfirmChoice.Yes;
         }
 

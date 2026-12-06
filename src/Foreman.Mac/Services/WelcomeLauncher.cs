@@ -77,6 +77,7 @@ namespace Foreman.Mac.Services {
                 if (await MainWindow.PickExportPathAsync(owner, suggested).ConfigureAwait(true) is string path)
                     Utf8File.WriteAllText(path, GraphDataFor(context, row) ?? "");
             },
+            UpdatePreset = preset => welcome() is { } owner ? UpdatePresetAsync(context, owner, preset) : Task.FromResult(false),
             RatePresets = async row => {
                 GraphViewerSaveDocument? document = GraphDataFor(context, row) is { } data ? GraphSaveCodec.ReadViewer(data) : null;
                 if (document is null || context.PresetResolver is null)
@@ -87,6 +88,18 @@ namespace Foreman.Mac.Services {
             ClearOpenRecent = () => ShellHost.ClearOpenRecent(context),
             HasOpenGraph = () => context.Window is { IsVisible: true } && context.Library.OpenGraphId is not null,
         };
+
+        internal static async Task<bool> UpdatePresetAsync(ShellContext context, Window owner, Preset preset) {
+            if (!await PresetUpdateFlow.RunAsync(owner, preset).ConfigureAwait(true))
+                return false;
+            if (preset.Name != context.Settings.CurrentPresetName)
+                return true;
+            if (context.Window is { IsClosed: false } main)
+                await main.ReloadCurrentPresetAsync(preset).ConfigureAwait(true);
+            else if (Current is { } welcome)
+                await welcome.ViewModel.ReloadPresetAsync(preset).ConfigureAwait(true);
+            return true;
+        }
 
         private static Preset? RunningPick(ShellContext context) =>
             context.LoadTask is { IsCompleted: false } && context.LoadingPresetName is { } name
@@ -264,7 +277,7 @@ namespace Foreman.Mac.Services {
                     return;
                 context.PendingOutdatedAlert = null;
                 if (AlertOwnerFor(context) is { } owner)
-                    OutdatedPresetAlert.Present(owner, preset, cache, Warning);
+                    OutdatedPresetAlert.Present(owner, preset, cache, Warning, (window, updated) => UpdatePresetAsync(context, window, updated));
                 else if (PresetExportFormat.IsOutdated(cache))
                     context.PendingOutdatedAlert = (preset, cache);
             }, DispatcherPriority.Background);
@@ -278,7 +291,7 @@ namespace Foreman.Mac.Services {
             if (context.PendingOutdatedAlert is not var (preset, cache) || AlertOwnerFor(context) is not { } owner)
                 return;
             context.PendingOutdatedAlert = null;
-            OutdatedPresetAlert.Present(owner, preset, cache, Warning);
+            OutdatedPresetAlert.Present(owner, preset, cache, Warning, (window, updated) => UpdatePresetAsync(context, window, updated));
         }
 
         internal static MainWindow EnsureWindow(ShellContext context, bool deferShow = false) {

@@ -18,6 +18,7 @@ namespace Foreman.Mac.Services {
         public Func<Task<bool>> OpenFile { get; init; } = static () => Task.FromResult(false);
         public Func<GraphRow, Preset?, Task<bool>> OpenGraph { get; init; } = static (_, _) => Task.FromResult(false);
         public Func<GraphRow, Task> ExportGraph { get; init; } = static _ => Task.CompletedTask;
+        public Func<Preset, Task<bool>> UpdatePreset { get; init; } = static _ => Task.FromResult(false);
         public Func<GraphRow, Task<List<PresetErrorPackage>>> RatePresets { get; init; } = static _ => Task.FromResult(new List<PresetErrorPackage>());
         public Func<Action<Guid>, Action, NativeMenu> OpenRecentMenu { get; init; } = static (_, _) => [];
         public Action ClearOpenRecent { get; init; } = static () => { };

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -112,6 +113,11 @@ namespace Foreman.Mac.Views {
             }, supportsRecycling: false);
             presetList.SelectedItem = ViewModel.SelectedPreset;
             presetList.SelectionChanged += OnPresetSelectionChanged;
+            presetList.AddHandler(PointerPressedEvent, OnPresetPointerPressed, RoutingStrategies.Tunnel);
+            presetList.AddHandler(KeyDownEvent, OnPresetKeyDown, RoutingStrategies.Tunnel);
+            presetMenu.RequestClose += (_, _) => presetMenuPopup.IsOpen = false;
+            presetMenuPopup.Closed += OnPresetMenuClosed;
+            actionsGroup.Children.Add(presetMenuPopup);
 
             showAtLaunchCheckBox.IsChecked = host.Settings.ShowWelcomeAtLaunch;
             showAtLaunchCheckBox.IsCheckedChanged += (_, _) => {
@@ -236,7 +242,93 @@ namespace Foreman.Mac.Views {
             errorPanel.Buttons = SheetButtons.Row(tryAgain);
         }
 
+        private readonly MenuPanel presetMenu = new();
+        private readonly Popup presetMenuPopup = new() { IsLightDismissEnabled = true };
+        private ListBoxItem? presetMenuRow;
+        private bool presetUpdateRunning;
+
         private Button EmptyNewGraphButton { get; set; } = null!;
+
+        private void OnPresetPointerPressed(object? sender, PointerPressedEventArgs e) {
+            PointerPointProperties properties = e.GetCurrentPoint(presetList).Properties;
+            bool menuClick = properties.IsRightButtonPressed || properties.IsLeftButtonPressed && e.KeyModifiers.HasFlag(KeyModifiers.Control);
+            if (!menuClick)
+                return;
+
+            e.Handled = true;
+            if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: Preset preset } row)
+                OpenPresetMenu(preset, row, viaPointer: true);
+        }
+
+        private void OnPresetKeyDown(object? sender, KeyEventArgs e) {
+            if ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is not { DataContext: Preset preset } row)
+                return;
+
+            if (presetMenuPopup.IsOpen) {
+                switch (e.Key) {
+                    case Key.Down:
+                        presetMenu.MoveHighlight(1);
+                        break;
+                    case Key.Up:
+                        presetMenu.MoveHighlight(-1);
+                        break;
+                    case Key.Enter:
+                    case Key.Space:
+                        presetMenu.ActivateHighlighted();
+                        break;
+                    case Key.Escape:
+                        presetMenuPopup.IsOpen = false;
+                        break;
+                    default:
+                        return;
+                }
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Apps || e.Key == Key.F10 && e.KeyModifiers.HasFlag(KeyModifiers.Shift)) {
+                OpenPresetMenu(preset, row, viaPointer: false);
+                e.Handled = true;
+            }
+        }
+
+        private void OpenPresetMenu(Preset preset, ListBoxItem row, bool viaPointer) {
+            bool bundled = PresetResolver.BundledPresetNameMatching(preset.Name) is not null;
+            presetMenu.Items.Clear();
+            presetMenu.Items.Add(new MenuRow {
+                Text = "Update From Factorio…",
+                HasCheckSlot = false,
+                IsEnabled = !bundled,
+                HelpText = bundled ? "Built-in presets update with Foreman." : null,
+                Activate = () => Async.Fire(UpdatePresetAsync(preset), nameof(UpdatePresetAsync)),
+            });
+            presetMenu.HighlightedIndex = bundled ? -1 : 0;
+            presetMenuRow = row;
+            FocusRing.SetShowAlways(row, true);
+            presetMenuPopup.PlacementTarget = row;
+            presetMenuPopup.Placement = viaPointer ? PlacementMode.Pointer : PlacementMode.BottomEdgeAlignedLeft;
+            presetMenuPopup.IsOpen = true;
+        }
+
+        private void OnPresetMenuClosed(object? sender, EventArgs e) {
+            if (presetMenuRow is not { } row)
+                return;
+            presetMenuRow = null;
+            FocusRing.SetShowAlways(row, false);
+            row.Focus();
+        }
+
+        internal async Task UpdatePresetAsync(Preset preset) {
+            if (presetUpdateRunning)
+                return;
+            presetUpdateRunning = true;
+            try {
+                if (await host.UpdatePreset(preset).ConfigureAwait(true))
+                    PresetCaption.RefreshAll(presetList);
+            } finally {
+                presetUpdateRunning = false;
+            }
+        }
 
         private RecentRow BuildRecentRow(WelcomeRow row) {
             var recent = new RecentRow {
@@ -574,6 +666,8 @@ namespace Foreman.Mac.Views {
         internal Button OpenButton => openButton;
         internal TextBlock GroupTitle => groupTitle;
         internal ListBox PresetList => presetList;
+        internal MenuPanel PresetMenu => presetMenu;
+        internal Popup PresetMenuPopup => presetMenuPopup;
         internal CheckBox ShowAtLaunchCheckBox => showAtLaunchCheckBox;
         internal ListBox RecentList => recentList;
         internal SearchField FilterField => filterField;
