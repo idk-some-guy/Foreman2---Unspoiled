@@ -1,0 +1,38 @@
+New Graph|NewGraph
+Open…|Open
+Close|Close
+Save|Save
+Duplicate|Duplicate
+Sync Research…|SyncResearch
+Sync Research From Another Save…|SyncResearchFromAnotherSave
+Export Image…|ExportImage
+Undo|Undo
+Redo|Redo
+Select All|SelectAll
+Deselect All|DeselectAll
+Find Node…|FindNode
+Find Next|FindNext
+Find Previous|FindPrevious
+Zoom In|ZoomIn
+Zoom Out|ZoomOut
+Actual Size|ActualSize
+Fit to Graph|FitToGraph
+Show Gridlines|ShowGridlines
+Show Logistics|ShowLogistics
+Pause All Calculations|PauseAllCalculations
+Show Inspector|ShowInspector
+Pin Inspector|PinInspector
+Show Networks|ShowNetworks
+Show Toolbar|ShowToolbar
+Enter Full Screen|FullScreen
+Minimize|Minimize
+Welcome to Foreman|Welcome
+Research|Research
+Foreman 2 Help|Help
+Settings…|Settings
+New Graph|NewGraph
+Open…|Open
+Welcome to Foreman|Welcome
+Hide Foreman 2|Hide
+Hide Others|HideOthers
+Quit Foreman 2|Quit

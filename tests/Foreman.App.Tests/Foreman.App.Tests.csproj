@@ -20,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="Platform/MacMenu.golden.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Platform/MacMenuCommands.golden.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Foreman.App/Foreman.App.csproj" />

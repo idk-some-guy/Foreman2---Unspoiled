@@ -5,7 +5,9 @@ using Avalonia.Input;
 using Foreman.Graph;
 using Foreman.App.Canvas.Automation;
 using Foreman.App.Canvas.Elements;
+using Foreman.App.Menus;
 using Foreman.Kit.Composites;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -178,7 +180,20 @@ namespace Foreman.App.Canvas {
             KeyModifiers modifiers = e.KeyModifiers;
             bool shift = modifiers.HasFlag(KeyModifiers.Shift);
             bool alt = modifiers.HasFlag(KeyModifiers.Alt);
-            bool command = modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(KeyModifiers.Meta);
+            UiChrome chrome = Chrome.Current;
+            if (ReferenceEquals(e.Source, this) && NodeElements.Count > 0) {
+                if (LocalChords.StepLinkForward(chrome).Any(g => Matches(g, e))) {
+                    StepLink(forward: true);
+                    return true;
+                }
+                if (LocalChords.StepLinkBack(chrome).Any(g => Matches(g, e))) {
+                    StepLink(forward: false);
+                    return true;
+                }
+            }
+            if (chrome != UiChrome.Mac && ReferenceEquals(e.Source, this) && IsContextMenuKey(e) && OpenFocusedMenu())
+                return true;
+            bool command = modifiers.HasFlag(KeyModifiers.Control) || modifiers.HasFlag(PlatformModifiers.Primary);
             if (command)
                 return false;
 
@@ -190,10 +205,7 @@ namespace Foreman.App.Canvas {
                 return false;
 
             switch (e.Key) {
-                case Key.Tab when alt:
-                    StepLink(!shift);
-                    return true;
-                case Key.Tab:
+                case Key.Tab when !alt:
                     StepNode(!shift);
                     return true;
                 case Key.Left when alt: MoveSpatial(Direction.Left, shift); return true;
@@ -205,6 +217,22 @@ namespace Foreman.App.Canvas {
                 default:
                     return false;
             }
+        }
+
+        private static bool Matches(KeyGesture gesture, KeyEventArgs e) => gesture.Key == e.Key && gesture.KeyModifiers == e.KeyModifiers;
+
+        private static bool IsContextMenuKey(KeyEventArgs e) =>
+            (e.Key == Key.Apps && e.KeyModifiers == KeyModifiers.None) || (e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.Shift);
+
+        private bool OpenFocusedMenu() {
+            if (FocusedLink is LinkElement link) {
+                ShowContextMenuFor(link);
+                return true;
+            }
+            if (Anchor() is not BaseNodeElement node)
+                return false;
+            ShowContextMenuFor(node);
+            return true;
         }
 
         private BaseNodeElement? Anchor() =>

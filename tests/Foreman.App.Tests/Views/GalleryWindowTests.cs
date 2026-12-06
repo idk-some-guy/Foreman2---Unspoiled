@@ -137,7 +137,8 @@ namespace Foreman.App.Tests.Views {
                  "Zoom stepper (150%)", "Solve status — idle, solving, failed, popover", "Solve status (150%)",
                  "Toolbar row — full, labels dropped, overflowed", "Toolbar row (150%)",
                  "Palette panel — quick-add results", "Palette panel — no results", "Palette panel (150%)",
-                 "Recent row — selected, hovered, inactive, unavailable & focused", "Recent row (150%)"],
+                 "Recent row — selected, hovered, inactive, unavailable & focused", "Recent row (150%)",
+                 "Menu bar row — File, Edit & View"],
                 window.Registry.Tiles.Select(t => t.Name));
         }
 

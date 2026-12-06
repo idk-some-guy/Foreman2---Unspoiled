@@ -10,6 +10,7 @@ using Foreman.App.Canvas.KitSkia;
 using Foreman.Kit.Appearance;
 using Foreman.Kit.Platform;
 using Avalonia.Markup.Xaml.Styling;
+using Foreman.App.Menus;
 using Foreman.App.Services;
 using Foreman.App.Views;
 using System;
@@ -60,7 +61,8 @@ namespace Foreman.App {
             AvaloniaXamlLoader.Load(this);
             MergeChromeTokens(Chrome.Current);
             Hub.Refresh();
-            NativeMenu.SetMenu(this, MainWindow.BuildAppMenu());
+            if (Chrome.HostIsMac)
+                NativeMenu.SetMenu(this, MenuModel.BuildAppMenu());
         }
 
         internal ResourceInclude? MergeChromeTokens(UiChrome chrome) {

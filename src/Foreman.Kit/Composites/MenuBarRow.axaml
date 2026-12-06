@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="using:Foreman.Kit.Composites">
+
+  <ControlTheme x:Key="Kit.MenuBarRow" TargetType="kit:MenuBarRow">
+    <Setter Property="Height" Value="{DynamicResource Foreman.Size.MenuBar}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource Foreman.Color.TitlebarBackground}"
+                BorderBrush="{DynamicResource Foreman.Color.Border}"
+                BorderThickness="0,0,0,1">
+          <Menu x:Name="PART_Menu" VerticalAlignment="Center" Background="Transparent">
+            <Menu.Styles>
+              <Style Selector="Menu > MenuItem">
+                <Setter Property="Padding" Value="8,2" />
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="FontSize" Value="{DynamicResource Foreman.Type.Callout.FontSize}" />
+                <Setter Property="FontWeight" Value="{DynamicResource Foreman.Type.Callout.FontWeight}" />
+              </Style>
+              <Style Selector="Menu > MenuItem:open /template/ Border#PART_LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource Foreman.Color.Accent}" />
+              </Style>
+              <Style Selector="Menu > MenuItem:open /template/ ContentPresenter#PART_HeaderPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource Foreman.Color.TextOnAccent}" />
+              </Style>
+            </Menu.Styles>
+          </Menu>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

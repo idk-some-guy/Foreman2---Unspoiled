@@ -87,7 +87,7 @@ namespace Foreman.Kit.Tests.Tokens {
             new(@"x:Key\s*=\s*[""']([^""']+)[""']", RegexOptions.Compiled);
 
         private static readonly HashSet<string> PlatformKeyAllowlist =
-            [with(StringComparer.Ordinal)];
+            [with(StringComparer.Ordinal), "Foreman.Size.MenuBar"];
 
         private static IEnumerable<string> AxamlFilesUnder(string root) =>
             Directory.EnumerateFiles(Path.Combine(RepoRoot, root), "*.axaml", SearchOption.AllDirectories)

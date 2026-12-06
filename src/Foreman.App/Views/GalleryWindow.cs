@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -175,6 +176,7 @@ namespace Foreman.App.Views {
             registry.Register(new GalleryTile("Kit", "Palette panel (150%)", "150%", BuildPalettePanelScaledTile));
             registry.Register(new GalleryTile("Kit", "Recent row — selected, hovered, inactive, unavailable & focused", "Default", BuildRecentRowTile));
             registry.Register(new GalleryTile("Kit", "Recent row (150%)", "150%", BuildRecentRowScaledTile));
+            registry.Register(new GalleryTile("Kit", "Menu bar row — File, Edit & View", "Default", BuildMenuBarRowTile));
             return registry;
         }
 
@@ -2209,6 +2211,24 @@ namespace Foreman.App.Views {
 
             var list = new StackPanel { Spacing = 2, Children = { selected, hovered, inactiveSelected, unavailable, focused } };
             return live.Track(new StackPanel { Spacing = 8, Children = { KitText("Recent row", "caption", "tertiary"), list } });
+        }
+
+        private static StackPanel BuildMenuBarRowTile() {
+            var file = new NativeMenu {
+                Items = {
+                    new NativeMenuItem("_New Graph") { Gesture = new KeyGesture(Key.N, KeyModifiers.Control) },
+                    new NativeMenuItem("_Save") { Gesture = new KeyGesture(Key.S, KeyModifiers.Control) },
+                },
+            };
+            var edit = new NativeMenu { Items = { new NativeMenuItem("Select _All") { Gesture = new KeyGesture(Key.A, KeyModifiers.Control) } } };
+            var view = new NativeMenu { Items = { new NativeMenuItem("Zoom _In") { Gesture = new KeyGesture(Key.OemPlus, KeyModifiers.Control) } } };
+            var row = new MenuBarRow {
+                Theme = KitTheme("Kit.MenuBarRow"),
+                Width = 360,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Menu = new NativeMenu { Items = { new NativeMenuItem("_File") { Menu = file }, new NativeMenuItem("_Edit") { Menu = edit }, new NativeMenuItem("_View") { Menu = view } } },
+            };
+            return new StackPanel { Spacing = 8, Children = { KitText("Menu bar row", "caption", "tertiary"), row } };
         }
 
         private static readonly string[] RecentRowScaledSizeKeys = [

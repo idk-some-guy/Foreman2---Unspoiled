@@ -60,6 +60,7 @@
     <ResourceInclude Source="avares://Foreman.Kit/Composites/PaletteRow.axaml" />
     <ResourceInclude Source="avares://Foreman.Kit/Composites/PalettePanel.axaml" />
     <ResourceInclude Source="avares://Foreman.Kit/Composites/RecentRow.axaml" />
+    <ResourceInclude Source="avares://Foreman.Kit/Composites/MenuBarRow.axaml" />
   </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

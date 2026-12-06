@@ -62,23 +62,24 @@ namespace Foreman.App.Tests {
 
         [AvaloniaFact]
         public void OnLinux_MenuChordsUseControl_AndNoTwoItemsShareOne() {
-            using IDisposable platform = PlatformModifiers.UseIsMacOs(false);
+            using IDisposable platform = Chrome.UseOverride(UiChrome.Kde, false);
             var window = new MainWindow();
             NativeMenuItem[] items = [.. AllItems(NativeMenu.GetMenu(window)!)];
             KeyGesture? GestureOf(string header) => items.Single(i => i.Header == header).Gesture;
 
             Assert.DoesNotContain(items, i => i.Gesture is { } g && g.KeyModifiers.HasFlag(KeyModifiers.Meta));
-            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control), GestureOf("Save"));
-            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Control), GestureOf("Select All"));
-            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Deselect All"));
-            Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Control), GestureOf("Find Node…"));
-            Assert.Equal(new KeyGesture(Key.G, KeyModifiers.Control), GestureOf("Find Next"));
-            Assert.Equal(new KeyGesture(Key.G, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Find Previous"));
-            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Welcome to Foreman"));
-            Assert.Equal(new KeyGesture(Key.P, KeyModifiers.Control | KeyModifiers.Alt), GestureOf("Pause All Calculations"));
-            Assert.Equal(new KeyGesture(Key.T, KeyModifiers.Control | KeyModifiers.Alt), GestureOf("Show Toolbar"));
-            Assert.Equal(new KeyGesture(Key.OemQuestion, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Foreman 2 Help"));
-            Assert.Null(GestureOf("Enter Full Screen"));
+            Assert.DoesNotContain(items, i => i.Gesture is { } g && g.KeyModifiers.HasFlag(KeyModifiers.Control) && g.KeyModifiers.HasFlag(KeyModifiers.Alt));
+            Assert.Equal(new KeyGesture(Key.S, KeyModifiers.Control), GestureOf("_Save"));
+            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Control), GestureOf("Select _All"));
+            Assert.Equal(new KeyGesture(Key.A, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Dese_lect All"));
+            Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Control), GestureOf("_Find Node…"));
+            Assert.Equal(new KeyGesture(Key.F3), GestureOf("Find _Next"));
+            Assert.Equal(new KeyGesture(Key.F3, KeyModifiers.Shift), GestureOf("Find Pre_vious"));
+            Assert.Equal(new KeyGesture(Key.D1, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("_Welcome to Foreman"));
+            Assert.Equal(new KeyGesture(Key.P, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("_Pause All Calculations"));
+            Assert.Null(GestureOf("Show _Toolbar"));
+            Assert.Equal(new KeyGesture(Key.F1), GestureOf("Foreman 2 _Handbook"));
+            Assert.Equal(new KeyGesture(Key.F, KeyModifiers.Control | KeyModifiers.Shift), GestureOf("Full Screen Mo_de"));
             KeyGesture[] gestures = [.. items.Select(i => i.Gesture).OfType<KeyGesture>()];
             Assert.Equal(gestures.Length, gestures.Distinct().Count());
         }

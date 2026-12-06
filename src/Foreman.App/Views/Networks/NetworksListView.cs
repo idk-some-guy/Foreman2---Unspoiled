@@ -9,6 +9,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Foreman.Graph;
 using Foreman.App.Canvas;
+using Foreman.App.Menus;
+using Foreman.Kit.Platform;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
@@ -257,8 +259,12 @@ namespace Foreman.App.Views.Networks {
             if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None) {
                 BeginRename(network);
                 e.Handled = true;
-            } else if (e.Key == Key.Down && e.KeyModifiers == PlatformModifiers.Primary) {
+            } else if (LocalChords.OpenNetwork(Chrome.Current).Any(g => g.Key == e.Key && g.KeyModifiers == e.KeyModifiers)) {
                 OpenRequested?.Invoke(this, network);
+                e.Handled = true;
+            } else if (Chrome.Current != UiChrome.Mac && ((e.Key == Key.Apps && e.KeyModifiers == KeyModifiers.None) || (e.Key == Key.F10 && e.KeyModifiers == KeyModifiers.Shift))
+                && list.SelectedItem is ListBoxItem { ContextMenu: { } menu } row) {
+                menu.Open(row);
                 e.Handled = true;
             } else if (e.Key is Key.Delete or Key.Back && e.KeyModifiers == KeyModifiers.None) {
                 DeleteSelected();
