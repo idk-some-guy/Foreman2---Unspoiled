@@ -176,6 +176,9 @@ namespace Foreman.Mac.Kit.Controls {
                 };
                 AutomationProperties.SetName(row, item.AnnouncesCheckedState ? $"{item.Text}, {(item.IsChecked ? "checked" : "unchecked")}" : item.Text);
 
+                if (item.HelpText is not null)
+                    AutomationProperties.SetHelpText(row, item.HelpText);
+
                 MenuRow captured = item;
                 row.PointerEntered += (_, _) => { if (captured.IsEnabled) HighlightedIndex = rows.FindIndex(r => r.Model == captured); };
                 row.PointerPressed += (_, _) => {
