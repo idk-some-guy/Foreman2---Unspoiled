@@ -76,7 +76,7 @@ namespace Foreman.Mac.Services {
                     Utf8File.WriteAllText(path, row.Data);
             },
             RatePresets = async row => {
-                GraphViewerSaveDocument? document = GraphSaveCodec.ReadViewer(row.Data);
+                GraphViewerSaveDocument? document = context.Library.Find(row.Id) is { } full ? GraphSaveCodec.ReadViewer(full.Data) : null;
                 if (document is null || context.PresetResolver is null)
                     return [];
                 return await MainWindow.RatePresetsAsync(context.PresetResolver, context.Settings.CurrentPresetName, document).ConfigureAwait(true);
