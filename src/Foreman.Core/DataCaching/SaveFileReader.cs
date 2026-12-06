@@ -11,9 +11,9 @@ namespace Foreman.DataCaching {
     //Ports SaveFileLoadForm.LoadSaveFile's synchronous body (reference io-reference.md §5, upstream
     //SavefileLoadForm.cs:104-197) as a UI-independent pipeline: exe discovery from the save's own
     //factorio-current.log, the foremansavereader mod copy/enable, the benchmark run, and the P0 export
-    //parse. Kept out of Foreman.Mac so it can be driven against StubFactorioHarness under plain MSTest,
+    //parse. Kept out of Foreman.App so it can be driven against StubFactorioHarness under plain MSTest,
     //the same way FactorioBenchmarkRunner/FactorioInstallValidator already are (reference §4). SaveFileLoadWindow
-    //(Foreman.Mac) wraps this with the file picker and the dialogs it can't show from here.
+    //(Foreman.App) wraps this with the file picker and the dialogs it can't show from here.
     internal static class SaveFileReader {
         public sealed class Result {
             public required SaveFileLoadOutcome Outcome { get; init; }

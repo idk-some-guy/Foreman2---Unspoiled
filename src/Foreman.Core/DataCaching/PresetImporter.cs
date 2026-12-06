@@ -15,7 +15,7 @@ namespace Foreman.DataCaching {
     //PresetImportForm.cs:176-426) as a UI-independent pipeline: creates a throwaway Factorio save, runs the
     //bundled foremanexport mod against it, parses the marker-delimited output, and writes the new preset's
     //.pjson/.json/.dat. Lives in Foreman.Core so it's driven against StubFactorioHarness under plain MSTest,
-    //the same way SaveFileReader (§5) already is. PresetImportWindow (Foreman.Mac) wraps this with the form
+    //the same way SaveFileReader (§5) already is. PresetImportWindow (Foreman.App) wraps this with the form
     //fields, live validation, and the interactive icon-failure confirmation this pipeline can't show itself.
     internal static class PresetImporter {
         private const string ExportModFolderPrefix = "foremanexport_";

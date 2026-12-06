@@ -15,9 +15,9 @@ namespace Foreman.Kit.Tests.Tokens {
 
         private static readonly string[] ConsumerRoots = [
             Path.Combine("src", "Foreman.Kit"),
-            Path.Combine("src", "Foreman.Mac"),
+            Path.Combine("src", "Foreman.App"),
             Path.Combine("tests", "Foreman.Kit.Tests"),
-            Path.Combine("tests", "Foreman.Mac.UiTests"),
+            Path.Combine("tests", "Foreman.App.Tests"),
         ];
 
         private static IResourceDictionary LoadThemeFile(string fileName) {
