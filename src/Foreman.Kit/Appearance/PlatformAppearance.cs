@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Logging;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -58,14 +59,21 @@ namespace Foreman.Kit.Appearance {
         private void OnColorValuesChanged(object? sender, PlatformColorValues e) => Changed?.Invoke(this, EventArgs.Empty);
 
         private async Task StartLinuxFlagsAsync(Func<Task<IPortalSettings?>> portalSource) {
-            IPortalSettings? connected = await portalSource().ConfigureAwait(false);
-            LinuxAccessibilityFlags flags = await LinuxAccessibilityFlags.StartAsync(connected).ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() => AttachLinuxFlags(connected, flags));
+            IPortalSettings? connected = null;
+            try {
+                connected = await portalSource().ConfigureAwait(false);
+                LinuxAccessibilityFlags flags = await LinuxAccessibilityFlags.StartAsync(connected).ConfigureAwait(false);
+                Dispatcher.UIThread.Post(() => AttachLinuxFlags(connected, flags));
+            } catch (Exception ex) {
+                Logger.TryGet(LogEventLevel.Error, LogArea.Platform)?.Log(this, "Linux accessibility portal failed: {Exception}", ex);
+                DisposePortal(connected);
+            }
         }
 
         private void AttachLinuxFlags(IPortalSettings? connected, LinuxAccessibilityFlags flags) {
             if (disposed) {
                 flags.Dispose();
+                DisposePortal(connected);
                 return;
             }
 
@@ -110,9 +118,13 @@ namespace Foreman.Kit.Appearance {
                 linuxFlags.Changed -= OnLinuxFlagsChanged;
                 linuxFlags.Dispose();
             }
-            if (portal is IAsyncDisposable disposable)
-                disposable.DisposeAsync().AsTask().ContinueWith(static _ => { }, TaskScheduler.Default);
+            DisposePortal(portal);
             settings.ColorValuesChanged -= OnColorValuesChanged;
+        }
+
+        private static void DisposePortal(IPortalSettings? target) {
+            if (target is IAsyncDisposable disposable)
+                disposable.DisposeAsync().AsTask().ContinueWith(static _ => { }, TaskScheduler.Default);
         }
     }
 }

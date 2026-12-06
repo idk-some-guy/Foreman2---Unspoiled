@@ -67,6 +67,42 @@ namespace Foreman.Kit.Tests.Appearance {
             appearance.Dispose();
         }
 
+        private sealed class DisposablePortal : LinuxAccessibilityFlagsTests.FakePortal, System.IAsyncDisposable {
+            public int Disposed { get; private set; }
+
+            public ValueTask DisposeAsync() {
+                Disposed++;
+                return ValueTask.CompletedTask;
+            }
+        }
+
+        [AvaloniaFact]
+        public async Task NonMacHost_DisposedBeforePortalConnects_DisposesThePortal() {
+            using var scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+            var portal = new DisposablePortal();
+            var gate = new TaskCompletionSource<IPortalSettings?>();
+            var appearance = new PlatformAppearance(Settings(), () => gate.Task);
+
+            appearance.Dispose();
+            gate.SetResult(portal);
+            await appearance.Ready;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(1, portal.Disposed);
+        }
+
+        [AvaloniaFact]
+        public async Task NonMacHost_PortalSourceThrows_ReadyCompletesWithFlagsOff() {
+            using var scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+            var appearance = new PlatformAppearance(Settings(), () => throw new System.InvalidOperationException());
+
+            await appearance.Ready;
+
+            Assert.False(appearance.ReduceMotion);
+            Assert.Equal(ColorContrastPreference.NoPreference, appearance.ContrastPreference);
+            appearance.Dispose();
+        }
+
         [AvaloniaFact]
         public void MacHost_IncludingPreview_IgnoresThePortal() {
             using var scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: true);

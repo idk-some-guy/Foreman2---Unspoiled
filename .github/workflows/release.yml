@@ -68,7 +68,7 @@ jobs:
           if-no-files-found: error
 
   linux-build:
-    name: Build Linux tarball
+    name: Build Linux tarballs
     needs: version-check
     # build-linux.sh cross-compiles fine from macOS, but running it on an actual ubuntu-latest
     # runner is truer to what a Linux user gets: the RID's native runtime pack, not a
@@ -82,13 +82,18 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      - name: Install packaging validators
+        run: sudo apt-get update && sudo apt-get install -y desktop-file-utils libxml2-utils
+
       - name: Run packaging pipeline
         run: packaging/linux/build-linux.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: linux-tarball
-          path: packaging/out/Foreman2-*-linux-x64.tar.gz
+          path: |
+            packaging/out/Foreman2-*-linux-x64.tar.gz
+            packaging/out/Foreman2-*-linux-arm64.tar.gz
           if-no-files-found: error
 
   release:

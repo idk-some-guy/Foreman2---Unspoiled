@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Foreman.Kit.Tests.Platform {
     public class LinuxAccessibilityFlagsTests {
-        internal sealed class FakePortal : IPortalSettings {
+        internal class FakePortal : IPortalSettings {
             public Dictionary<(string, string), object?> Values { get; } = [];
             public List<(string, string)> Reads { get; } = [];
             public bool Throw { get; set; }
@@ -38,7 +38,15 @@ namespace Foreman.Kit.Tests.Platform {
             Assert.True(LinuxAccessibilityFlags.ParseFlag(VariantValue.Variant(VariantValue.UInt32(1u))));
             Assert.False(LinuxAccessibilityFlags.ParseFlag(VariantValue.Variant(VariantValue.UInt32(0u))));
             Assert.False(LinuxAccessibilityFlags.ParseFlag("1"));
-            Assert.False(LinuxAccessibilityFlags.ParseFlag(true));
+        }
+
+        [Fact]
+        public void ParseFlag_AcceptsBools_PlainAndWrapped() {
+            Assert.True(LinuxAccessibilityFlags.ParseFlag(true));
+            Assert.False(LinuxAccessibilityFlags.ParseFlag(false));
+            Assert.True(LinuxAccessibilityFlags.ParseFlag(VariantValue.Bool(true)));
+            Assert.False(LinuxAccessibilityFlags.ParseFlag(VariantValue.Variant(VariantValue.Bool(false))));
+            Assert.True(LinuxAccessibilityFlags.ParseFlag(VariantValue.Variant(VariantValue.Bool(true))));
         }
 
         [Fact]

@@ -21,9 +21,11 @@ namespace Foreman.Kit.Platform.Linux {
             uint number => number == 1,
             int number => number == 1,
             byte number => number == 1,
+            bool flag => flag,
             VariantValue { Type: VariantValueType.Variant } wrapped => ParseFlag(wrapped.GetVariantValue()),
             VariantValue { Type: VariantValueType.UInt32 } number => number.GetUInt32() == 1,
             VariantValue { Type: VariantValueType.Int32 } number => number.GetInt32() == 1,
+            VariantValue { Type: VariantValueType.Bool } flag => flag.GetBool(),
             _ => false,
         };
 
