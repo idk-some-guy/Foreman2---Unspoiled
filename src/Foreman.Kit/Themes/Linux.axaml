@@ -1,0 +1,25 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:kit="using:Foreman.Kit.Composites">
+
+  <Style Selector="Window.platform-linux kit|SheetFrame /template/ Border#PART_Panel">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+  </Style>
+
+  <Style Selector="Window.platform-linux kit|AlertFrame /template/ Path#PART_Glyph.warning">
+    <Setter Property="Stroke" Value="{DynamicResource Foreman.Color.Warning}" />
+  </Style>
+  <Style Selector="Window.platform-linux kit|AlertFrame /template/ Path#PART_Glyph.error">
+    <Setter Property="Stroke" Value="{DynamicResource Foreman.Color.Error}" />
+  </Style>
+
+  <Style Selector="Window.chrome-gnome kit|AlertFrame /template/ StackPanel#PART_Text">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Window.chrome-gnome kit|AlertFrame /template/ TextBlock">
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+</Styles>

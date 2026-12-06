@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,50 @@ namespace Foreman.Kit.Composites {
         private readonly List<IDisposable> tokenSubs = [];
 
         private bool IsCentered => (TemplatedParent as ButtonRow)?.IsCentered ?? false;
+
+        public static IReadOnlyList<int> Sequence(IReadOnlyList<ButtonRowRole> roles, ButtonRowOrder order) {
+            int? helper = null;
+            var others = new List<int>();
+            var byRole = new Dictionary<ButtonRowRole, int>();
+            for (int i = 0; i < roles.Count; i++) {
+                if (roles[i] == ButtonRowRole.Helper)
+                    helper = i;
+                else if (roles[i] == ButtonRowRole.Other)
+                    others.Add(i);
+                else
+                    byRole[roles[i]] = i;
+            }
+            IEnumerable<int> Of(params ButtonRowRole[] wanted) => wanted.Where(byRole.ContainsKey).Select(r => byRole[r]);
+            IEnumerable<int> cluster = order switch {
+                ButtonRowOrder.AffirmativeFirst => [.. Of(ButtonRowRole.Default, ButtonRowRole.Destructive), .. others, .. Of(ButtonRowRole.Cancel)],
+                ButtonRowOrder.CancelFirst => [.. others, .. Of(ButtonRowRole.Cancel, ButtonRowRole.Destructive, ButtonRowRole.Default)],
+                _ => [.. others, .. Of(ButtonRowRole.Destructive, ButtonRowRole.Cancel, ButtonRowRole.Default)],
+            };
+            return [.. helper is { } leading ? [leading] : Array.Empty<int>(), .. cluster];
+        }
+
+        public static (int? Default, int? Cancel, int? InitialFocus) Keys(IReadOnlyList<ButtonRowRole> roles, ButtonRowOrder order) {
+            int? Find(ButtonRowRole role) {
+                for (int i = 0; i < roles.Count; i++)
+                    if (roles[i] == role)
+                        return i;
+                return null;
+            }
+            int? defaultRole = Find(ButtonRowRole.Default);
+            int? destructive = Find(ButtonRowRole.Destructive);
+            int? cancel = Find(ButtonRowRole.Cancel);
+            int? effective = defaultRole;
+            int? focus = null;
+            if (defaultRole is null && destructive is not null && cancel is not null) {
+                if (order == ButtonRowOrder.CancelFirst)
+                    focus = cancel;
+                else
+                    effective = cancel;
+            } else if (defaultRole is null && roles.Count == 1) {
+                effective = 0;
+            }
+            return (effective, cancel ?? effective, focus);
+        }
 
         private static ButtonRowRole RoleOf(Control c) => c is Button b ? ButtonRow.GetRole(b) : ButtonRowRole.Other;
 
@@ -38,22 +83,19 @@ namespace Foreman.Kit.Composites {
             tokenSubs.Clear();
         }
 
+        private bool IsFilled => (TemplatedParent as ButtonRow)?.IsFilled ?? false;
+
+        private List<Control> Sequenced() {
+            ButtonRowOrder order = Chrome.Current.ButtonOrder();
+            Control[] children = order == ButtonRowOrder.Mac ? [.. Children] : [.. Children.Where(c => c.IsVisible)];
+            return [.. Sequence([.. children.Select(RoleOf)], order).Select(i => children[i])];
+        }
+
         private (Control? Helper, List<Control> Cluster) Groups() {
-            Control? helper = null;
-            var others = new List<Control>();
-            var byRole = new Dictionary<ButtonRowRole, Control>();
-            foreach (Control child in Children) {
-                ButtonRowRole role = RoleOf(child);
-                if (role == ButtonRowRole.Helper)
-                    helper = child;
-                else if (role == ButtonRowRole.Other)
-                    others.Add(child);
-                else
-                    byRole[role] = child;
-            }
-            ButtonRowRole[] order = [ButtonRowRole.Destructive, ButtonRowRole.Cancel, ButtonRowRole.Default];
-            List<Control> cluster = [.. others, .. order.Where(byRole.ContainsKey).Select(r => byRole[r])];
-            return (helper, cluster);
+            List<Control> sequence = Sequenced();
+            if (sequence.Count > 0 && RoleOf(sequence[0]) == ButtonRowRole.Helper)
+                return (sequence[0], sequence[1..]);
+            return (null, sequence);
         }
 
         protected override Size MeasureOverride(Size availableSize) {
@@ -65,6 +107,13 @@ namespace Foreman.Kit.Composites {
 
             double avail = availableSize.Width;
             double rowHeight = Children.Count == 0 ? 0 : Children.Max(c => c.DesiredSize.Height);
+
+            if (IsFilled) {
+                List<Control> filled = Sequenced();
+                bool sideBySide = FitsSideBySide(filled, avail);
+                double filledHeight = sideBySide || filled.Count == 0 ? rowHeight : (filled.Count * rowHeight) + ((filled.Count - 1) * gap);
+                return new Size(double.IsInfinity(avail) ? FilledWidth(filled) * filled.Count + (gap * Math.Max(0, filled.Count - 1)) : avail, filledHeight);
+            }
 
             (Control? helper, List<Control> cluster) = Groups();
             double clusterWidth = LineWidth(cluster, gap);
@@ -81,6 +130,8 @@ namespace Foreman.Kit.Composites {
 
         protected override Size ArrangeOverride(Size finalSize) {
             double rowHeight = Children.Count == 0 ? 0 : Children.Max(c => c.DesiredSize.Height);
+            if (IsFilled)
+                return ArrangeFilled(finalSize, rowHeight);
             bool centered = IsCentered;
 
             (Control? h, List<Control> clu) = Groups();
@@ -115,6 +166,26 @@ namespace Foreman.Kit.Composites {
                 else
                     ArrangeTrailing(line, finalSize.Width, top, rowHeight, gap);
                 top += rowHeight + gap;
+            }
+            return finalSize;
+        }
+
+        private static double FilledWidth(List<Control> line) => line.Count == 0 ? 0 : line.Max(c => c.DesiredSize.Width);
+
+        private bool FitsSideBySide(List<Control> line, double avail) =>
+            double.IsInfinity(avail) || line.Count == 0 || (minButtonWidth * line.Count) + (gap * (line.Count - 1)) <= avail;
+
+        private Size ArrangeFilled(Size finalSize, double rowHeight) {
+            List<Control> line = Sequenced();
+            if (line.Count == 0)
+                return finalSize;
+            if (FitsSideBySide(line, finalSize.Width)) {
+                double each = (finalSize.Width - (gap * (line.Count - 1))) / line.Count;
+                for (int i = 0; i < line.Count; i++)
+                    line[i].Arrange(new Rect(i * (each + gap), 0, each, rowHeight));
+            } else {
+                for (int i = 0; i < line.Count; i++)
+                    line[line.Count - 1 - i].Arrange(new Rect(0, i * (rowHeight + gap), finalSize.Width, rowHeight));
             }
             return finalSize;
         }

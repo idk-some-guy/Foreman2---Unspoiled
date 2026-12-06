@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -112,7 +113,7 @@ namespace Foreman.Kit.Composites {
             ApplyTitleSpacing();
             ApplyFooterSpacing();
             closedInPlace = Motion.ReduceMotion;
-            SnapPanel(IsOpen || closedInPlace ? 0 : -slide);
+            SnapPanel(IsOpen || closedInPlace ? OpenTransform() : ClosedTransform());
             PseudoClasses.Set(":open", IsOpen);
             IsHitTestVisible = IsOpen;
         }
@@ -147,19 +148,28 @@ namespace Foreman.Kit.Composites {
             tokenSubs.Add(this.GetResourceObservable("Foreman.Metrics.SheetSlide").Subscribe(new ResourceSinks.DoubleSink(v => {
                 slide = v;
                 if (!IsOpen && !closedInPlace)
-                    SnapPanel(-slide);
+                    SnapPanel(ClosedTransform());
             }, slide)));
         }
 
         private static TransformOperations TranslateY(double y) =>
             TransformOperations.Parse($"translateY({y.ToString(CultureInfo.InvariantCulture)}px)");
 
-        private void SnapPanel(double y) {
+        private static TransformOperations Scale(double factor) =>
+            TransformOperations.Parse($"scale({factor.ToString(CultureInfo.InvariantCulture)})");
+
+        private static bool ScalesIn => Chrome.Current != UiChrome.Mac;
+
+        private static TransformOperations OpenTransform() => ScalesIn ? Scale(1) : TranslateY(0);
+
+        private TransformOperations ClosedTransform() => ScalesIn ? Scale(Motion.PopoverOpenScale) : TranslateY(-slide);
+
+        private void SnapPanel(TransformOperations transform) {
             if (panel is null)
                 return;
             var transitions = panel.Transitions;
             panel.Transitions = null;
-            panel.RenderTransform = TranslateY(y);
+            panel.RenderTransform = transform;
             panel.Transitions = transitions;
         }
 
@@ -274,9 +284,9 @@ namespace Foreman.Kit.Composites {
             bool reduce = Motion.ReduceMotion;
             if (panel is not null) {
                 if (open && !reduce)
-                    SnapPanel(-slide);
-                panel.Transitions = Motion.Transition(TransitionKind.SlideFade, duration, easing);
-                panel.RenderTransform = TranslateY(open || reduce ? 0 : -slide);
+                    SnapPanel(ClosedTransform());
+                panel.Transitions = Motion.Transition(ScalesIn ? TransitionKind.Scale : TransitionKind.SlideFade, duration, easing);
+                panel.RenderTransform = open || reduce ? OpenTransform() : ClosedTransform();
             }
             closedInPlace = !open && reduce;
             if (scrim is not null)
@@ -294,6 +304,10 @@ namespace Foreman.Kit.Composites {
         }
 
         private void FocusFirst() {
+            if (buttonRow?.ResolveInitialFocusButton() is { IsEffectivelyEnabled: true } initial) {
+                initial.Focus(NavigationMethod.Tab);
+                return;
+            }
             if (contentHost is null)
                 return;
             InputElement? target = contentHost.GetVisualDescendants().OfType<InputElement>()
@@ -311,9 +325,14 @@ namespace Foreman.Kit.Composites {
                 }
                 return;
             }
+            if (Chrome.Current.ConfirmDestructiveChord() is { } confirm && confirm.Matches(e)) {
+                if (buttonRow?.TryInvokeDestructive() == true)
+                    e.Handled = true;
+                return;
+            }
             switch (e.Key) {
                 case Key.Enter:
-                    if (e.Source is TextBox { AcceptsReturn: true } && !e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+                    if (e.Source is TextBox { AcceptsReturn: true } && !e.KeyModifiers.HasFlag(Chrome.Current.PrimaryModifier()))
                         return;
                     if (buttonRow?.TryInvokeDefault() == true)
                         e.Handled = true;
@@ -323,14 +342,10 @@ namespace Foreman.Kit.Composites {
                     if (buttonRow?.TryInvokeCancel() != true)
                         Cancelled?.Invoke(this, EventArgs.Empty);
                     break;
-                case Key.OemPeriod when e.KeyModifiers == KeyModifiers.Meta:
+                case Key.OemPeriod when e.KeyModifiers == Chrome.Current.PrimaryModifier():
                     e.Handled = true;
                     if (buttonRow?.TryInvokeCancel() != true)
                         Cancelled?.Invoke(this, EventArgs.Empty);
-                    break;
-                case Key.Back when e.KeyModifiers == KeyModifiers.Meta:
-                    if (buttonRow?.TryInvokeDestructive() == true)
-                        e.Handled = true;
                     break;
                 case Key.Tab:
                     TrapTab(e);

@@ -2,11 +2,15 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 
 namespace Foreman.Kit.Composites {
+    public enum AlertKind { Information, Warning, Error }
+
     public class AlertFrame : TemplatedControl {
         protected override Type StyleKeyOverride => typeof(AlertFrame);
 
@@ -31,6 +35,10 @@ namespace Foreman.Kit.Composites {
         public static readonly StyledProperty<SheetWidthClass> WidthClassProperty =
             AvaloniaProperty.Register<AlertFrame, SheetWidthClass>(nameof(WidthClass), SheetWidthClass.Alert);
 
+        public static readonly StyledProperty<AlertKind> KindProperty =
+            AvaloniaProperty.Register<AlertFrame, AlertKind>(nameof(Kind));
+
+        public AlertKind Kind { get => GetValue(KindProperty); set => SetValue(KindProperty, value); }
         public IImage? Icon { get => GetValue(IconProperty); set => SetValue(IconProperty, value); }
         public string? Headline { get => GetValue(HeadlineProperty); set => SetValue(HeadlineProperty, value); }
         public string? InformativeText { get => GetValue(InformativeTextProperty); set => SetValue(InformativeTextProperty, value); }
@@ -45,6 +53,8 @@ namespace Foreman.Kit.Composites {
         private SheetFrame? sheet;
         private TextBlock? informativeText;
         private Grid? body;
+        private Image? icon;
+        private Path? glyph;
         private readonly List<IDisposable> tokenSubs = [];
 
         private double bodyGapSpace3 = 12;
@@ -53,6 +63,8 @@ namespace Foreman.Kit.Composites {
         static AlertFrame() {
             InformativeTextProperty.Changed.AddClassHandler<AlertFrame>((f, _) => f.ApplyInformative());
             HeadlineProperty.Changed.AddClassHandler<AlertFrame>((f, _) => f.ApplyAccessibility());
+            KindProperty.Changed.AddClassHandler<AlertFrame>((f, _) => f.ApplyChrome());
+            ButtonsProperty.Changed.AddClassHandler<AlertFrame>((f, _) => f.ApplyChrome());
         }
 
         protected override void OnApplyTemplate(TemplateAppliedEventArgs e) {
@@ -64,17 +76,20 @@ namespace Foreman.Kit.Composites {
             sheet = e.NameScope.Find<SheetFrame>("PART_Sheet");
             informativeText = e.NameScope.Find<TextBlock>("PART_Informative");
             body = e.NameScope.Find<Grid>("PART_Body");
+            icon = e.NameScope.Find<Image>("PART_Icon");
+            glyph = e.NameScope.Find<Path>("PART_Glyph");
             if (sheet is not null) {
                 sheet.Closed += OnSheetClosed;
                 sheet.Cancelled += OnSheetCancelled;
             }
             ApplyInformative();
             ApplyAccessibility();
-            ApplyBodyColumns();
+            ApplyChrome();
         }
 
         protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
             base.OnAttachedToVisualTree(e);
+            ApplyChrome();
             Unsubscribe();
             tokenSubs.Add(this.GetResourceObservable("Foreman.Space.Space3").Subscribe(new ResourceSinks.DoubleSink(v => {
                 bodyGapSpace3 = v;
@@ -107,11 +122,30 @@ namespace Foreman.Kit.Composites {
 
         private void ApplyAccessibility() => AutomationProperties.SetName(this, Headline);
 
+        private bool leading = true;
+
+        private void ApplyChrome() {
+            UiChrome chrome = Chrome.Current;
+            bool mac = chrome == UiChrome.Mac;
+            bool showGlyph = chrome == UiChrome.Kde && Kind != AlertKind.Information;
+            if (icon is not null)
+                icon.IsVisible = mac;
+            if (glyph is not null) {
+                glyph.IsVisible = showGlyph;
+                glyph.Classes.Set("warning", Kind == AlertKind.Warning);
+                glyph.Classes.Set("error", Kind == AlertKind.Error);
+            }
+            if (Buttons is { } row)
+                row.IsFilled = chrome == UiChrome.Gnome;
+            leading = mac || showGlyph;
+            ApplyBodyColumns();
+        }
+
         private void ApplyBodyColumns() {
             if (body is null || body.ColumnDefinitions.Count <= 1)
                 return;
-            body.ColumnDefinitions[0].Width = new GridLength(iconSize);
-            body.ColumnDefinitions[1].Width = new GridLength(bodyGapSpace3);
+            body.ColumnDefinitions[0].Width = new GridLength(leading ? iconSize : 0);
+            body.ColumnDefinitions[1].Width = new GridLength(leading ? bodyGapSpace3 : 0);
         }
     }
 }

@@ -50,6 +50,7 @@ namespace Foreman.Kit.Tests.Controls {
         public void Content_UnderTheMacIsNeverAnAccessKey() {
             using var fixture = new KitFixture();
             using var chrome = Foreman.Kit.Platform.Chrome.UseOverride(Foreman.Kit.Platform.UiChrome.Mac, hostIsMac: true);
+            Foreman.Kit.Platform.ChromeClasses.Apply(fixture.Window);
 
             TextBlock text = Label(fixture, "a_b");
 

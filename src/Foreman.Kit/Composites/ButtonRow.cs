@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Specialized;
 using System.Linq;
@@ -27,12 +28,21 @@ namespace Foreman.Kit.Composites {
             set => SetValue(IsCenteredProperty, value);
         }
 
+        public static readonly StyledProperty<bool> IsFilledProperty =
+            AvaloniaProperty.Register<ButtonRow, bool>(nameof(IsFilled));
+
+        public bool IsFilled {
+            get => GetValue(IsFilledProperty);
+            set => SetValue(IsFilledProperty, value);
+        }
+
         public event EventHandler<ButtonRowRole>? DefaultInvoked;
         public event EventHandler? CancelInvoked;
         public event EventHandler? DestructiveInvoked;
 
         static ButtonRow() {
             IsCenteredProperty.Changed.AddClassHandler<ButtonRow>((r, _) => r.PseudoClasses.Set(":centered", r.IsCentered));
+            IsFilledProperty.Changed.AddClassHandler<ButtonRow>((r, _) => r.ApplyRoles());
         }
 
         public ButtonRow() {
@@ -51,27 +61,28 @@ namespace Foreman.Kit.Composites {
         private void ApplyRoles() {
             Button[] buttons = [.. Items.OfType<Button>()];
             foreach (Button b in buttons) {
-                b.HorizontalAlignment = HorizontalAlignment.Left;
+                b.HorizontalAlignment = IsFilled ? HorizontalAlignment.Stretch : HorizontalAlignment.Left;
                 b.Classes.Set("primary", false);
                 b.Classes.Set("destructive", GetRole(b) == ButtonRowRole.Destructive);
                 b.Classes.Set("plain", GetRole(b) == ButtonRowRole.Helper);
             }
 
-            Button? def = Find(buttons, ButtonRowRole.Default);
-            Button? destructive = Find(buttons, ButtonRowRole.Destructive);
-            Button? cancel = Find(buttons, ButtonRowRole.Cancel);
-            if (def is not null)
-                def.Classes.Set("primary", true);
-            else if (destructive is not null && cancel is not null)
-                cancel.Classes.Set("primary", true);
-
             Button? effective = EffectiveDefault();
+            if (effective is not null && (buttons.Length > 1 || GetRole(effective) == ButtonRowRole.Default))
+                effective.Classes.Set("primary", true);
             foreach (Button b in buttons)
                 b.IsDefault = ReferenceEquals(b, effective);
         }
 
         private static Button? Find(Button[] buttons, ButtonRowRole role) =>
             buttons.FirstOrDefault(b => GetRole(b) == role);
+
+        private ((int? Default, int? Cancel, int? InitialFocus) Keys, Button[] Buttons) Resolve() {
+            Button[] buttons = [.. Items.OfType<Button>()];
+            return (ButtonRowPanel.Keys([.. buttons.Select(GetRole)], Chrome.Current.ButtonOrder()), buttons);
+        }
+
+        private static Button? At(Button[] buttons, int? index) => index is { } i ? buttons[i] : null;
 
         public bool TryInvokeDefault() {
             Button? button = EffectiveDefault();
@@ -98,22 +109,19 @@ namespace Foreman.Kit.Composites {
 
         public Button? ResolveDefaultButton() => EffectiveDefault();
 
+        public Button? ResolveInitialFocusButton() {
+            var (keys, buttons) = Resolve();
+            return At(buttons, keys.InitialFocus);
+        }
+
         private Button? EffectiveDefault() {
-            Button[] buttons = [.. Items.OfType<Button>()];
-            Button? def = Find(buttons, ButtonRowRole.Default);
-            if (def is not null)
-                return def;
-            Button? destructive = Find(buttons, ButtonRowRole.Destructive);
-            Button? cancel = Find(buttons, ButtonRowRole.Cancel);
-            if (destructive is not null && cancel is not null)
-                return cancel;
-            return buttons.Length == 1 ? buttons[0] : null;
+            var (keys, buttons) = Resolve();
+            return At(buttons, keys.Default);
         }
 
         private Button? EffectiveCancel() {
-            Button[] buttons = [.. Items.OfType<Button>()];
-            Button? cancel = Find(buttons, ButtonRowRole.Cancel);
-            return cancel ?? EffectiveDefault();
+            var (keys, buttons) = Resolve();
+            return At(buttons, keys.Cancel);
         }
 
         private static bool Click(Button? button) {
@@ -127,6 +135,11 @@ namespace Foreman.Kit.Composites {
         }
 
         private void OnKeyDown(object? sender, KeyEventArgs e) {
+            if (Chrome.Current.ConfirmDestructiveChord() is { } confirm && confirm.Matches(e)) {
+                if (TryInvokeDestructive())
+                    e.Handled = true;
+                return;
+            }
             switch (e.Key) {
                 case Key.Enter:
                     if (TryInvokeDefault())
@@ -136,12 +149,8 @@ namespace Foreman.Kit.Composites {
                     if (TryInvokeCancel())
                         e.Handled = true;
                     break;
-                case Key.OemPeriod when e.KeyModifiers == KeyModifiers.Meta:
+                case Key.OemPeriod when e.KeyModifiers == Chrome.Current.PrimaryModifier():
                     if (TryInvokeCancel())
-                        e.Handled = true;
-                    break;
-                case Key.Back when e.KeyModifiers == KeyModifiers.Meta:
-                    if (TryInvokeDestructive())
                         e.Handled = true;
                     break;
             }
