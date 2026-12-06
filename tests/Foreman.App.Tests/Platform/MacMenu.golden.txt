@@ -1,0 +1,125 @@
+File|-|enabled|None
+  New Graph|Meta+N|enabled|None
+  Open…|Meta+O|enabled|None
+  Open Recent|-|disabled|None
+  ---
+  Close|Meta+W|enabled|None
+  Save|Meta+S|enabled|None
+  Duplicate|Shift+Meta+S|enabled|None
+  Rename…|-|enabled|None
+  Revert To|-|enabled|None
+    Last Saved Version|-|disabled|None
+    ---
+    Browse Versions…|-|enabled|None
+  ---
+  Sync Research…|Meta+R|enabled|None
+  Sync Research From Another Save…|Shift+Meta+R|enabled|None
+  ---
+  Import Graph…|-|enabled|None
+  Export as .fjson…|-|enabled|None
+  Export Image…|Shift+Meta+E|enabled|None
+Edit|-|enabled|None
+  Undo|Meta+Z|disabled|None
+  Redo|Shift+Meta+Z|disabled|None
+  ---
+  Cut|-|enabled|None
+  Copy|-|enabled|None
+  Paste|-|enabled|None
+  ---
+  Delete|-|enabled|None
+  Select All|Meta+A|enabled|None
+  Deselect All|Shift+Meta+A|enabled|None
+  ---
+  Find|-|enabled|None
+    Find Node…|Meta+F|enabled|None
+    Find Next|Meta+G|enabled|None
+    Find Previous|Shift+Meta+G|enabled|None
+    ---
+    Select Next Node|-|disabled|None
+    Select Previous Node|-|disabled|None
+View|-|enabled|None
+  Zoom In|Meta+OemPlus|enabled|None
+  Zoom Out|Meta+OemMinus|enabled|None
+  Actual Size|Meta+D0|enabled|None
+  Fit to Graph|Shift+Meta+D0|enabled|None
+  ---
+  Show Gridlines|Alt+Meta+G|enabled|CheckBox
+  Minor Gridlines|-|enabled|None
+    None|-|enabled|Radio
+    1|-|enabled|Radio
+    2|-|enabled|Radio
+    4|-|enabled|Radio
+    8|-|enabled|Radio
+    16|-|enabled|Radio
+    32|-|enabled|Radio
+    64|-|enabled|Radio
+    128|-|enabled|Radio
+    256|-|enabled|Radio
+    512|-|enabled|Radio
+    1024|-|enabled|Radio
+  Major Gridlines|-|enabled|None
+    None|-|enabled|Radio
+    1|-|enabled|Radio
+    2|-|enabled|Radio
+    4|-|enabled|Radio
+    8|-|enabled|Radio
+    16|-|enabled|Radio
+    32|-|enabled|Radio
+    64|-|enabled|Radio
+    128|-|enabled|Radio
+    256|-|enabled|Radio
+    512|-|enabled|Radio
+    1024|-|enabled|Radio
+  Rate Unit|-|enabled|None
+    1 sec|-|enabled|Radio
+    1 min|-|enabled|Radio
+    5 min|-|enabled|Radio
+    10 min|-|enabled|Radio
+    30 min|-|enabled|Radio
+    1 hour|-|enabled|Radio
+  Link Routing|-|enabled|None
+    Rounded|-|disabled|Radio
+    Orthogonal|-|disabled|Radio
+    ---
+    Clear Waypoints|-|disabled|None
+  Icon View|-|enabled|CheckBox
+  Show Logistics|Alt+Meta+L|enabled|CheckBox
+  Pause All Calculations|Alt+Meta+P|enabled|CheckBox
+  Show Solve Error|-|disabled|None
+  ---
+  Show Inspector|Alt+Meta+I|enabled|CheckBox
+  Pin Inspector|Alt+Shift+Meta+I|enabled|CheckBox
+  Show Networks|Alt+Meta+N|enabled|None
+  ---
+  Show Toolbar|Alt+Meta+T|enabled|CheckBox
+  Customize Toolbar…|-|disabled|None
+  Enter Full Screen|Ctrl+Meta+F|enabled|None
+Window|-|enabled|None
+  Minimize|Meta+M|enabled|None
+  Zoom|-|enabled|None
+  ---
+  Welcome to Foreman|Shift+Meta+D1|enabled|None
+  Preset Comparator|-|disabled|None
+  Research|Alt+Meta+R|enabled|None
+  ---
+  Bring All to Front|-|enabled|None
+Help|-|enabled|None
+  Foreman 2 Help|Shift+Meta+OemQuestion|enabled|None
+  Keyboard Shortcuts|-|enabled|None
+  ---
+  Foreman 2 on GitHub|-|enabled|None
+  Report an Issue…|-|enabled|None
+About Foreman 2|-|enabled|None
+---
+Settings…|Meta+OemComma|enabled|None
+---
+New Graph|Meta+N|enabled|None
+Open…|Meta+O|enabled|None
+Open Recent|-|enabled|None
+Welcome to Foreman|Shift+Meta+D1|enabled|None
+---
+Hide Foreman 2|Meta+H|enabled|None
+Hide Others|Alt+Meta+H|disabled|None
+Show All|-|disabled|None
+---
+Quit Foreman 2|Meta+Q|enabled|None
