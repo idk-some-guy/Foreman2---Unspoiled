@@ -120,5 +120,21 @@ namespace Foreman.App.Tests.QuickAdd {
             Assert.NotEmpty(mac);
             Assert.Equal(mac, linux);
         }
+            [AvaloniaTheory]
+        [InlineData(UiChrome.Mac, true)]
+        [InlineData(UiChrome.Kde, false)]
+        [InlineData(UiChrome.Gnome, false)]
+        public void TheNetworkRowsReadTheSameLiteralValuesOnEveryChrome(UiChrome chrome, bool hostIsMac) {
+            using var scope = ChromeScope.Open(chrome, hostIsMac);
+
+            (string? Label, string? Kind, bool Selected)[] rows = RowSnapshot("network");
+
+            Assert.Equal([
+                ("Air", "Bot network · 1 node", true),
+                ("Main", "Train network · 1 node", false),
+                ("New Bot Network", "Bot network", false),
+                ("New Train Network", "Train network", false),
+            ], rows);
+        }
     }
 }

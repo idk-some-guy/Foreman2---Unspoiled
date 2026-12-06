@@ -155,6 +155,7 @@ namespace Foreman.App.Views {
             ViewModel.PropertyChanged += OnViewModelChanged;
             ViewModel.Rows.CollectionChanged += (_, _) => ApplyState();
             AddHandler(KeyDownEvent, OnWindowKeyDown, RoutingStrategies.Tunnel);
+            FileDropOverlay.Attach(this, paths => Async.Fire(ShellHost.DropOpener(paths), nameof(ShellHost.DropOpener)));
             minSizeScale = new WindowMinSizeScale(this);
             ApplySize();
             ApplyState();
@@ -521,7 +522,7 @@ namespace Foreman.App.Views {
                     if (QuitStub is { } quit)
                         quit();
                     else
-                        (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown();
+                        ShellHost.Quit();
                 }),
                 _ => null,
             };

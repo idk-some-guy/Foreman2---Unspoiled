@@ -14,6 +14,7 @@ using Foreman.App.Menus;
 using Foreman.App.Services;
 using Foreman.App.Views;
 using System;
+using System.IO;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Avalonia.Platform.Storage;
@@ -74,8 +75,11 @@ namespace Foreman.App {
         }
 
         public override void OnFrameworkInitializationCompleted() {
-            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+                if (!GalleryMode && !Chrome.HostIsMac)
+                    ShellHost.InstallQuitFlush(handler => desktop.ShutdownRequested += handler, flush => AppDomain.CurrentDomain.ProcessExit += (_, _) => flush());
                 BootAndShow(desktop);
+            }
             if (!GalleryMode && this.TryGetFeature<IActivatableLifetime>() is { } activatable)
                 activatable.Activated += (_, e) => {
                     if (e.Kind == ActivationKind.Reopen)
@@ -138,6 +142,8 @@ namespace Foreman.App {
                 var window = await bootShell(settingsService, settings).ConfigureAwait(true);
                 if (window is not null)
                     desktop.MainWindow = window;
+                if (!Chrome.HostIsMac && desktop.Args is { Length: > 0 } args)
+                    Async.Fire(ShellHost.OpenFilesAsync(args.Select(Path.GetFullPath)), nameof(ShellHost.OpenFilesAsync));
             } catch (Exception ex) {
                 ErrorLogging.LogException(ex, "Unhandled exception during startup boot");
                 fatalExit();

@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless.XUnit;
 using Foreman.DataCaching;
 using Foreman.App.Services;
+using Foreman.Kit.Platform;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -65,6 +66,21 @@ namespace Foreman.App.Tests {
             Assert.False(fatalExitCalled);
             Assert.Same(window, desktop.MainWindow);
             Assert.Equal(ShutdownMode.OnExplicitShutdown, desktop.ShutdownMode);
+        }
+            [AvaloniaTheory]
+        [InlineData(false, true)]
+        [InlineData(true, false)]
+        public async Task BootAndShowAsync_QueuesTheLaunchFilesOnALinuxHostOnly(bool hostIsMac, bool queued) {
+            var app = (App)Application.Current!;
+            var desktop = new ClassicDesktopStyleApplicationLifetime { Args = ["relative.fjson", "notes.txt"] };
+            ShellHost.ResetQueue();
+            using IDisposable chrome = Chrome.UseOverride(UiChrome.Kde, hostIsMac);
+
+            await app.BootAndShowAsync(desktop, new SettingsService(NewTempHome()), (_, _) => Task.FromResult<MainWindow?>(null), () => { });
+
+            Assert.Equal(queued ? [Path.GetFullPath("relative.fjson")] : [], ShellHost.PendingFiles);
+            Assert.Equal(ShutdownMode.OnExplicitShutdown, desktop.ShutdownMode);
+            ShellHost.ResetQueue();
         }
     }
 }

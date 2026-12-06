@@ -306,6 +306,9 @@ namespace Foreman.App {
                 activatable.Deactivated += flushOnResign;
                 Closed += (_, _) => activatable.Deactivated -= flushOnResign;
             }
+            if (!Chrome.HostIsMac)
+                Deactivated += (_, _) => OnAppDeactivated();
+            FileDropOverlay.Attach(this, paths => Async.Fire(ShellHost.DropOpener(paths), nameof(ShellHost.DropOpener)));
             Views.Sheets.SheetHost.For(this, this.FindControl<Grid>("TitleBarRow"));
             minSizeScale = new WindowMinSizeScale(this, (1150, 720));
 
@@ -1027,12 +1030,7 @@ namespace Foreman.App {
                 return null;
 
             Directory.CreateDirectory(AppPaths.SavedGraphsDirectory);
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions {
-                Title = "Open Graph",
-                AllowMultiple = false,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(AppPaths.SavedGraphsDirectory)).ConfigureAwait(true),
-                FileTypeFilter = [new FilePickerFileType("Foreman files") { Patterns = ["*.fjson"] }],
-            }).ConfigureAwait(true);
+            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(await FilePickerOptions.OpenGraphAsync(storage.TryGetFolderFromPathAsync).ConfigureAwait(true)).ConfigureAwait(true);
             if (files.Count == 0)
                 return null;
 
@@ -1371,12 +1369,7 @@ namespace Foreman.App {
                 return;
 
             Directory.CreateDirectory(AppPaths.SavedGraphsDirectory);
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions {
-                Title = "Import Graph",
-                AllowMultiple = false,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(AppPaths.SavedGraphsDirectory)).ConfigureAwait(true),
-                FileTypeFilter = [new FilePickerFileType("Foreman files") { Patterns = ["*.fjson"] }],
-            }).ConfigureAwait(true);
+            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(await FilePickerOptions.ImportGraphAsync(storage.TryGetFolderFromPathAsync).ConfigureAwait(true)).ConfigureAwait(true);
             if (files.Count == 0)
                 return;
 
@@ -1559,17 +1552,7 @@ namespace Foreman.App {
                 return null;
 
             Directory.CreateDirectory(AppPaths.SavedGraphsDirectory);
-            IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions {
-                Title = "Export Graph",
-                SuggestedFileName = suggestedName,
-                DefaultExtension = ".fjson",
-                ShowOverwritePrompt = true,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(AppPaths.SavedGraphsDirectory)).ConfigureAwait(true),
-                FileTypeChoices = [
-                    new FilePickerFileType("Foreman files") { Patterns = ["*.fjson"] },
-                    new FilePickerFileType("All files") { Patterns = ["*.*"] }
-                ],
-            }).ConfigureAwait(true);
+            IStorageFile? file = await storage.SaveFilePickerAsync(await FilePickerOptions.ExportGraphAsync(storage.TryGetFolderFromPathAsync, suggestedName).ConfigureAwait(true)).ConfigureAwait(true);
             return file?.Path.LocalPath;
         }
 
@@ -1619,6 +1602,7 @@ namespace Foreman.App {
             ShellHost.Sync();
             if (!abandoned && Settings is { ShowWelcomeAtLaunch: true })
                 WelcomeLauncher.Show(context);
+            ShellHost.WindowClosed();
         }
 
         private ShellContext? shellContext;

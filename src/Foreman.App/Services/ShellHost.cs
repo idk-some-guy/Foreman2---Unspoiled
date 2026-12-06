@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.App.Views;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -86,6 +87,8 @@ namespace Foreman.App.Services {
 
         private static readonly List<string> pendingFiles = [];
 
+        internal static IReadOnlyList<string> PendingFiles => pendingFiles;
+
         private static int busyDepth;
         private static int busyGeneration;
 
@@ -112,15 +115,19 @@ namespace Foreman.App.Services {
                 if (generation != busyGeneration)
                     return;
                 busyDepth--;
-                if (busyDepth == 0 && pendingFiles.Count > 0)
+                if (busyDepth != 0)
+                    return;
+                if (pendingFiles.Count > 0)
                     Dispatcher.UIThread.Post(() => Async.Fire(OpenPendingFilesAsync(), nameof(OpenPendingFilesAsync)));
+                else
+                    WindowClosed();
             }
         }
 
         private static bool ShellReady => Context is { CacheLoaded: true } && !Busy && (WelcomeLauncher.Current?.CanOpenFiles ?? true);
 
         internal static async Task OpenFilesAsync(IEnumerable<string> paths) {
-            pendingFiles.AddRange(paths.Where(path => string.Equals(Path.GetExtension(path), ".fjson", StringComparison.OrdinalIgnoreCase)));
+            pendingFiles.AddRange(paths.Where(IsGraphFile));
             if (!ShellReady)
                 return;
             using IDisposable busy = HoldBusy();
@@ -154,6 +161,45 @@ namespace Foreman.App.Services {
         internal static Action HideApplication { get; set; } = () => Lifetime?.TryEnterBackground();
 
         internal static void HideForeman() => HideApplication();
+
+        private static IClassicDesktopStyleApplicationLifetime? Desktop => Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+
+        internal static Func<IReadOnlyList<string>, Task> DropOpener { get; set; } = OpenFilesAsync;
+
+        internal static Action QuitApplication { get; set; } = () => Desktop?.Shutdown();
+
+        internal static void Quit() {
+            if (Chrome.HostIsMac) {
+                Desktop?.TryShutdown();
+                return;
+            }
+            FlushForQuit();
+            QuitApplication();
+        }
+
+        internal static void FlushForQuit() => Context?.Library.FlushAndWait();
+
+        internal static void InstallQuitFlush(Action<EventHandler<ShutdownRequestedEventArgs>> onShutdownRequested, Action<Action> onProcessExit) {
+            onShutdownRequested((_, _) => FlushForQuit());
+            onProcessExit(FlushForQuit);
+        }
+
+        internal static void WindowClosed() {
+            if (!Chrome.HostIsMac)
+                Dispatcher.UIThread.Post(QuitIfNoWindows, DispatcherPriority.Background);
+        }
+
+        private static void QuitIfNoWindows() {
+            if (Context is { WarningPending: false } && !Busy && !HasLiveMainWindow && WelcomeLauncher.Current is null)
+                QuitApplication();
+        }
+
+        internal static Task HandOffAsync(IReadOnlyList<string> paths) {
+            List<string> files = [.. paths.Where(IsGraphFile)];
+            return files.Count > 0 ? OpenFilesAsync(files) : ReopenAsync();
+        }
+
+        private static bool IsGraphFile(string path) => string.Equals(Path.GetExtension(path), ".fjson", StringComparison.OrdinalIgnoreCase);
 
         internal static async Task ReopenAsync() {
             if (Context?.Window is { IsClosed: false, ShowDeferred: false } live) {

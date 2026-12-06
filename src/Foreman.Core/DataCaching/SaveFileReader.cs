@@ -123,16 +123,16 @@ namespace Foreman.DataCaching {
         //candidate path to its "saves" folder, then one level further to the actual user-data directory,
         //trusting it only if that directory still has a factorio-current.log next to it - a stale/moved
         //install falls back to auto-detecting the first installed Factorio's saves folder instead.
-        public static string ResolveDefaultSaveFileLocation(string? lastSaveFileLocation, string? factorioHomeOverride = null) {
+        public static string ResolveDefaultSaveFileLocation(string? lastSaveFileLocation, string? factorioHomeOverride = null, bool? isMacOsOverride = null) {
             string location = lastSaveFileLocation ?? "";
             string? userDataPath = FindUserDataDirectory(location);
             if (!File.Exists(Path.Combine(userDataPath ?? "", "factorio-current.log")))
                 location = "";
 
             if (string.IsNullOrEmpty(location)) {
-                List<string> installs = FactorioPathsProcessor.GetFactorioInstallLocations(factorioHomeOverride);
+                List<string> installs = FactorioPathsProcessor.GetFactorioInstallLocations(factorioHomeOverride, isMacOsOverride);
                 if (installs.Count > 0) {
-                    string userPath = FactorioPathsProcessor.GetFactorioUserPath(installs[0], false, factorioHomeOverride);
+                    string userPath = FactorioPathsProcessor.GetFactorioUserPath(installs[0], false, factorioHomeOverride, isMacOsOverride);
                     if (!string.IsNullOrEmpty(userPath))
                         location = Path.Combine(userPath, "saves");
                 }

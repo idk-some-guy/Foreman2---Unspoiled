@@ -73,15 +73,8 @@ namespace Foreman.App.Views.Research {
             if (owner?.StorageProvider is not IStorageProvider storage)
                 return null;
 
-            string folder = startFolder ?? SaveFileReader.ResolveDefaultSaveFileLocation(settings()?.LastSaveFileLocation);
-            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions {
-                Title = "Choose a Factorio Save",
-                AllowMultiple = false,
-                SuggestedStartLocation = string.IsNullOrEmpty(folder)
-                    ? null
-                    : await storage.TryGetFolderFromPathAsync(new Uri(folder)).ConfigureAwait(true),
-                FileTypeFilter = [new FilePickerFileType("factorio saves") { Patterns = ["*.zip"] }],
-            }).ConfigureAwait(true);
+            string folder = startFolder ?? FilePickerOptions.FactorioSavesFolder(settings()?.LastSaveFileLocation);
+            IReadOnlyList<IStorageFile> files = await storage.OpenFilePickerAsync(await FilePickerOptions.ChooseFactorioSaveAsync(storage.TryGetFolderFromPathAsync, folder).ConfigureAwait(true)).ConfigureAwait(true);
             return files.Count > 0 ? files[0].Path.LocalPath : null;
         }
     }

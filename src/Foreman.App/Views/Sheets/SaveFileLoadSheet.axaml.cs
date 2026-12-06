@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
+using Foreman.App.Services;
 using Foreman.DataCaching;
 using Foreman.DataCaching.DataTypes;
 using Foreman.Kit.Composites;
@@ -50,7 +51,7 @@ namespace Foreman.App.Views.Sheets {
             loadButton = SheetButtons.Make("_Load", ButtonRowRole.Default);
             Buttons = SheetButtons.Row(showLogButton, cancelButton, loadButton);
             DefaultButton = loadButton;
-            defaultSaveFileLocation = SaveFileReader.ResolveDefaultSaveFileLocation(lastSaveFileLocation);
+            defaultSaveFileLocation = FilePickerOptions.FactorioSavesFolder(lastSaveFileLocation);
 
             cancelButton.Click += (_, _) => Cancel();
             loadButton.Click += (_, _) => {

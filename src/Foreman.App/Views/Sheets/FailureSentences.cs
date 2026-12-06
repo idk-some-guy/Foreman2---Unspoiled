@@ -1,11 +1,11 @@
 using Foreman.DataCaching;
-using System;
+using Foreman.Kit.Platform;
 
 namespace Foreman.App.Views.Sheets {
     internal static class FailureSentences {
         public const string SeeTheLog = "The details are in Foreman’s log.";
 
-        public static string NotAFactorioFolder => OperatingSystem.IsMacOS()
+        public static string NotAFactorioFolder => Chrome.HostIsMac
             ? "This folder doesn’t contain Factorio. Choose the folder that holds factorio.app."
             : "This folder doesn’t contain Factorio. Choose the folder that holds bin/x64/factorio.";
 

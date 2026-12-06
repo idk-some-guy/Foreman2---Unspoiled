@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Platform.Storage;
+using Foreman.App.Services;
 using Foreman.DataCaching;
 using Foreman.App.Canvas;
 using Foreman.Kit.Composites;
@@ -117,14 +118,7 @@ namespace Foreman.App.Views.Sheets {
                 return null;
 
             Directory.CreateDirectory(AppPaths.ExportedGraphsDirectory);
-            IStorageFile? file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions {
-                Title = SavePanelTitle,
-                SuggestedFileName = "Foreman Production Flowchart.png",
-                DefaultExtension = "png",
-                ShowOverwritePrompt = true,
-                SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(new Uri(AppPaths.ExportedGraphsDirectory)).ConfigureAwait(true),
-                FileTypeChoices = [new FilePickerFileType("PNG files") { Patterns = ["*.png"] }],
-            }).ConfigureAwait(true);
+            IStorageFile? file = await storage.SaveFilePickerAsync(await FilePickerOptions.ExportImageAsync(storage.TryGetFolderFromPathAsync).ConfigureAwait(true)).ConfigureAwait(true);
             return file?.Path.LocalPath;
         }
 

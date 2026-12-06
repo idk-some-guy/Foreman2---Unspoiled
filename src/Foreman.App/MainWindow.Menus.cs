@@ -68,7 +68,7 @@ namespace Foreman.App {
                 MenuCommand.ExportImage => Commands.ExportImageCommand,
                 MenuCommand.Welcome => Act(ShowWelcome),
                 MenuCommand.Close => Act(Close),
-                MenuCommand.Quit => Act(() => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.TryShutdown()),
+                MenuCommand.Quit => Act(ShellHost.Quit),
                 MenuCommand.Cut => Act(MenuCut),
                 MenuCommand.Copy => Act(MenuCopy),
                 MenuCommand.Paste => Act(MenuPaste),

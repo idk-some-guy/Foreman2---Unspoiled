@@ -49,6 +49,7 @@ namespace Foreman.App.Services {
                 if (ReferenceEquals(Current, window))
                     Current = null;
                 ShellHost.Sync();
+                ShellHost.WindowClosed();
             };
             window.Show();
             Async.Fire(ShellHost.OpenPendingFilesAsync(), nameof(ShellHost.OpenPendingFilesAsync));
