@@ -96,8 +96,8 @@ namespace Foreman.Mac.UiTests.Views.Logistics {
 
         [Fact]
         public void NoDataTooltip_NamesThePresetAndTheThingNotCounted() {
-            Assert.Equal("“Space Age” was made by an older version of Foreman. Import it again from Factorio to count trains.", NetworkText.NoDataTooltip("Space Age", NetworkKind.Train));
-            Assert.Equal("“Space Age” was made by an older version of Foreman. Import it again from Factorio to count robots.", NetworkText.NoDataTooltip("Space Age", NetworkKind.Bots));
+            Assert.Equal("“Space Age” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count trains.", NetworkText.NoDataTooltip("Space Age", NetworkKind.Train));
+            Assert.Equal("“Space Age” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count robots.", NetworkText.NoDataTooltip("Space Age", NetworkKind.Bots));
         }
 
         [Fact]

@@ -306,7 +306,7 @@ namespace Foreman.Mac.UiTests.Inspector {
 
             Assert.True(rig.Body.NoDataPanel.IsVisible);
             Assert.Equal("No train data in this preset", rig.Body.NoDataPanel.Headline);
-            Assert.Equal($"“{rig.Cache.PresetName}” was made by an older version of Foreman. Import it again from Factorio to count trains.", rig.Body.NoDataPanel.Sentence);
+            Assert.Equal($"“{rig.Cache.PresetName}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count trains.", rig.Body.NoDataPanel.Sentence);
             Button open = Assert.Single(rig.Body.NoDataPanel.Buttons!.Items.OfType<Button>());
             Assert.Equal("Open Presets…", open.Content);
             Assert.False(rig.Body.NeedsRow.IsEffectivelyVisible);

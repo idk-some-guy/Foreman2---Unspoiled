@@ -409,7 +409,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             rig.Select();
             SiloGroups silo = rig.Silo;
             string preset = rig.Cache.PresetName!;
-            string sentence = $"“{preset}” was made by an older version of Foreman. Import it again from Factorio to count silos.";
+            string sentence = $"“{preset}” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count silos.";
 
             Assert.True(silo.LaunchNoData.IsEffectivelyVisible);
             Assert.True(silo.SilosNoData.IsEffectivelyVisible);

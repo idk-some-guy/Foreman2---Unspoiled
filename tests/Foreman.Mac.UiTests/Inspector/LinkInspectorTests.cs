@@ -554,7 +554,7 @@ namespace Foreman.Mac.UiTests.Inspector {
                 name.SetValue(cache, "Vanilla Old");
                 rig.Recompute();
                 Assert.True(view.NoDataPanel.IsVisible);
-                Assert.Equal("No belt data in this preset|“Vanilla Old” was made by an older version of Foreman. Import it again from Factorio to count belts.", Text(view.NoDataPanel));
+                Assert.Equal("No belt data in this preset|“Vanilla Old” was made by an older version of Foreman. Update it from Factorio in Settings > Presets to count belts.", Text(view.NoDataPanel));
                 Assert.Equal("Open Presets…", Assert.IsType<Button>(Assert.Single(view.NoDataPanel.Buttons!.Items)).Content);
                 Assert.False(view.EntityRow.IsVisible);
                 Assert.False(view.OptionsRow.IsVisible);
