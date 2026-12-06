@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.6] - 2026-12-06
+
+A small release for what 2.1.5 users hit first: the preset picker, inserter counts for a
+part-time machine, two clipped controls, and a way to update a preset from Factorio without
+importing it again.
+
 ### Added
 
 - Update a preset from Factorio from its right-click menu in the Welcome window and in Settings > Presets. The outdated-preset alert offers Update… directly.
@@ -283,7 +289,8 @@ Three defects present in upstream, fixed in this port rather than carried forwar
 - The "graph has unsaved changes" prompt's Yes button silently discarded the graph instead of
   saving it first. Yes now saves, then continues, as its label promises.
 
-[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.1.5...HEAD
+[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.1.6...HEAD
+[2.1.6]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.6
 [2.1.5]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.5
 [2.1.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.0
 [2.0.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.0.0
