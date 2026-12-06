@@ -4,6 +4,7 @@ using System.IO;
 namespace Foreman {
     public static class AppPaths {
         private static bool? isMacOsOverride;
+        private static string? documentsRootOverride;
 
         public static string ExecutableDirectory => AppContext.BaseDirectory;
 
@@ -13,12 +14,16 @@ namespace Foreman {
         //this box only ever runs the tests on macOS, so the Linux branch needs its own way in).
         internal static void SetIsMacOsOverride(bool? isMacOs) => isMacOsOverride = isMacOs;
 
+        internal static void SetDocumentsRoot(string? path) => documentsRootOverride = path;
+
         private static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
         //File-location policy (docs/upstream-divergences.md): saved graphs live under the user's Documents
         //folder rather than next to the executable - a signed .app bundle's own directory isn't writable.
         //Linux honors XDG_DOCUMENTS_DIR (xdg-user-dirs) when set, falling back to ~/Documents otherwise.
-        private static string DocumentsRoot => IsMacOs
+        private static string DocumentsRoot => documentsRootOverride ?? DefaultDocumentsRoot;
+
+        private static string DefaultDocumentsRoot => IsMacOs
             ? Path.Combine(Home, "Documents")
             : Environment.GetEnvironmentVariable("XDG_DOCUMENTS_DIR") is { Length: > 0 } xdgDocuments
                 ? xdgDocuments

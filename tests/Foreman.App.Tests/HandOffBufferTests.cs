@@ -1,6 +1,7 @@
 using Foreman.App.Platform.Linux;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Xunit;
 
 namespace Foreman.App.Tests {
@@ -42,6 +43,34 @@ namespace Foreman.App.Tests {
             buffer.MarkReady();
 
             Assert.Equal([0, 1], batches.ToArray().AsEnumerable());
+        }
+
+        [Fact]
+        public void PathsReceivedWhileDraining_AreDeliveredAfterTheQueuedOnes() {
+            var order = new List<string>();
+            using var draining = new ManualResetEventSlim();
+            using var resume = new ManualResetEventSlim();
+            var buffer = new HandOffBuffer(paths => {
+                order.Add(paths[0]);
+                if (paths[0] == "first") {
+                    draining.Set();
+                    resume.Wait();
+                }
+            });
+            buffer.Receive(["first"]);
+            buffer.Receive(["second"]);
+
+            var drain = new Thread(buffer.MarkReady);
+            drain.Start();
+            draining.Wait(TestContext.Current.CancellationToken);
+            var late = new Thread(() => buffer.Receive(["late"]));
+            late.Start();
+            Thread.Sleep(50);
+            resume.Set();
+            drain.Join();
+            late.Join();
+
+            Assert.Equal(["first", "second", "late"], order);
         }
     }
 }

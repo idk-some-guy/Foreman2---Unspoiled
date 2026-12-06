@@ -13,6 +13,7 @@ namespace Foreman.Core.Tests {
         [TestCleanup]
         public void ClearOverrides() {
             AppPaths.SetIsMacOsOverride(null);
+            AppPaths.SetDocumentsRoot(null);
             Environment.SetEnvironmentVariable("XDG_DOCUMENTS_DIR", null);
             Environment.SetEnvironmentVariable("XDG_DATA_HOME", null);
         }
@@ -59,6 +60,29 @@ namespace Foreman.Core.Tests {
             Assert.AreEqual(Path.Combine(xdgDataHome, "Foreman"), AppPaths.UserDataDirectory);
             Assert.AreEqual(Path.Combine(xdgDataHome, "Foreman", "Presets"), AppPaths.UserPresetsDirectory);
             Assert.AreEqual(Path.Combine(xdgDataHome, "Foreman", "Scratch"), AppPaths.ScratchDirectory);
+        }
+
+        [TestMethod]
+        public void DocumentsRootOverride_MovesSavedAndExportedGraphs_LeavesUserDataAlone() {
+            AppPaths.SetIsMacOsOverride(false);
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", "/data-home");
+            string root = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            AppPaths.SetDocumentsRoot(root);
+
+            Assert.AreEqual(Path.Combine(root, "Foreman", "Saved Graphs"), AppPaths.SavedGraphsDirectory);
+            Assert.AreEqual(Path.Combine(root, "Foreman", "Exported Graphs"), AppPaths.ExportedGraphsDirectory);
+            Assert.AreEqual(Path.Combine("/data-home", "Foreman"), AppPaths.UserDataDirectory);
+            Assert.AreEqual(Path.Combine("/data-home", "Foreman", "Presets"), AppPaths.UserPresetsDirectory);
+            Assert.AreEqual(Path.Combine("/data-home", "Foreman", "Scratch"), AppPaths.ScratchDirectory);
+        }
+
+        [TestMethod]
+        public void ClearingTheDocumentsRoot_RestoresTheDefault() {
+            AppPaths.SetIsMacOsOverride(true);
+            AppPaths.SetDocumentsRoot("/elsewhere");
+            AppPaths.SetDocumentsRoot(null);
+
+            Assert.AreEqual(Path.Combine(Home, "Documents", "Foreman", "Saved Graphs"), AppPaths.SavedGraphsDirectory);
         }
     }
 }

@@ -8,24 +8,22 @@ namespace Foreman.App.Platform.Linux {
 
         internal void Receive(IReadOnlyList<string> paths) {
             lock (gate) {
-                if (pending is not null) {
+                if (pending is not null)
                     pending.Add(paths);
-                    return;
-                }
+                else
+                    deliver(paths);
             }
-            deliver(paths);
         }
 
         internal void MarkReady() {
-            List<IReadOnlyList<string>> queued;
             lock (gate) {
                 if (pending is null)
                     return;
-                queued = pending;
+                List<IReadOnlyList<string>> queued = pending;
                 pending = null;
+                foreach (IReadOnlyList<string> paths in queued)
+                    deliver(paths);
             }
-            foreach (IReadOnlyList<string> paths in queued)
-                deliver(paths);
         }
     }
 }

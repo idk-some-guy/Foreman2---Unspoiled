@@ -187,36 +187,53 @@ namespace Foreman.App.Tests {
                 Assert.Null(instance);
             }
         }
-            [Fact]
+        [Fact]
         public void Prepare_HandsOffBeforeTouchingTheLog() {
             using var inbox = new Inbox();
             using SingleInstance? running = SingleInstance.Listen(Socket, inbox.Post);
             var steps = new List<string>();
             UiChrome before = Chrome.Current;
             using IDisposable scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
+            try {
+                bool handedOff = Program.Prepare(["/tmp/a.fjson"], Env, false, () => steps.Add("paths"), () => steps.Add("clear"), steps.Add, _ => { }, out _, out SingleInstance? instance);
 
-            bool handedOff = Program.Prepare(["/tmp/a.fjson"], Env, false, () => steps.Add("clear"), steps.Add, _ => { }, out _, out SingleInstance? instance);
-
-            Assert.True(handedOff);
-            Assert.Null(instance);
-            Assert.Empty(steps);
-            Assert.Equal(["/tmp/a.fjson"], inbox.Await());
-            Chrome.SetCurrent(before);
+                Assert.True(handedOff);
+                Assert.Null(instance);
+                Assert.Equal(["paths"], steps);
+                Assert.Equal(["/tmp/a.fjson"], inbox.Await());
+            } finally {
+                Chrome.SetCurrent(before);
+            }
         }
 
         [Fact]
-        public void Prepare_WithNoRunningInstance_ClearsTheLogThenWritesTheIgnoredLines() {
+        public void Prepare_WithNoRunningInstance_SetsPathsThenClearsTheLogThenWritesTheIgnoredLines() {
             var steps = new List<string>();
             UiChrome before = Chrome.Current;
             using IDisposable scope = Chrome.UseOverride(UiChrome.Kde, hostIsMac: false);
             try {
-                bool handedOff = Program.Prepare(["--chrome=nonsense", "/tmp/a.fjson"], Env, false, () => steps.Add("clear"), steps.Add, _ => { }, out ProgramArgs parsed, out SingleInstance? instance);
+                bool handedOff = Program.Prepare(["--chrome=nonsense", "/tmp/a.fjson"], Env, false, () => steps.Add("paths"), () => steps.Add("clear"), steps.Add, _ => { }, out ProgramArgs parsed, out SingleInstance? instance);
                 using SingleInstance? listening = instance;
 
                 Assert.False(handedOff);
                 Assert.NotNull(listening);
                 Assert.Equal(["/tmp/a.fjson"], parsed.Files);
-                Assert.Equal(["clear", "Ignoring chrome override 'nonsense'."], steps);
+                Assert.Equal(["paths", "clear", "Ignoring chrome override 'nonsense'."], steps);
+            } finally {
+                Chrome.SetCurrent(before);
+            }
+        }
+
+        [Fact]
+        public void Prepare_OnAMacHost_LeavesThePathsAlone() {
+            var steps = new List<string>();
+            UiChrome before = Chrome.Current;
+            using IDisposable scope = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);
+            try {
+                bool handedOff = Program.Prepare([], Env, true, () => steps.Add("paths"), () => steps.Add("clear"), steps.Add, _ => { }, out _, out _);
+
+                Assert.False(handedOff);
+                Assert.Equal(["clear"], steps);
             } finally {
                 Chrome.SetCurrent(before);
             }
