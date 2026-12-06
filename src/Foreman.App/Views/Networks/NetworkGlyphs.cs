@@ -4,7 +4,6 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Foreman.App.Services;
-using Foreman.Kit.Platform;
 using System;
 
 namespace Foreman.App.Views.Networks {
@@ -40,10 +39,6 @@ namespace Foreman.App.Views.Networks {
             var pen = new Pen(stroke, 1.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
             return new DrawingImage(new GeometryDrawing { Geometry = data, Pen = pen });
         }
-
-        public static double StepperWidth(double builtWidth) => Chrome.Current == UiChrome.Gnome ? builtWidth + 28 : builtWidth;
-
-        public static double FixedStepperWidth => Chrome.Current == UiChrome.Gnome ? 100 : double.NaN;
 
         public static string KindKey(bool trains, int size) => $"{(trains ? "Kit.Glyph.Train" : "Kit.Glyph.Bots")}.{size}";
 

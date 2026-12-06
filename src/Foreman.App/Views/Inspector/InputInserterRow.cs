@@ -13,9 +13,9 @@ using Foreman.Kit;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
+using Foreman.App.Views;
 using Foreman.App.ViewModels;
 using Foreman.App.Menus;
-using Foreman.App.Views.Networks;
 using Foreman.Kit.Platform;
 using System;
 using System.Linq;
@@ -65,7 +65,7 @@ namespace Foreman.App.Views.Inspector {
             };
 
             mode = new Segmented { Theme = KitTheme("Kit.Segmented"), Classes = { "mini" }, Items = { "Auto", "Fixed" } };
-            stepper = new Stepper { Theme = KitTheme("Kit.Stepper"), Width = NetworkGlyphs.FixedStepperWidth, Minimum = 1, Maximum = InputInserterViewModel.CountMaximum, Decimals = 0, IsVisible = false };
+            stepper = new Stepper { Theme = KitTheme("Kit.Stepper"), Width = StepperWidths.Fixed, Minimum = 1, Maximum = InputInserterViewModel.CountMaximum, Decimals = 0, IsVisible = false };
             modeRow = new FormRow {
                 Theme = KitTheme("Kit.FormRow"), Label = "Per machine", LabelColumn = FormRowLabelColumn.Inspector,
                 Content = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 7, LineSpacing = 4, Children = { mode, stepper } },

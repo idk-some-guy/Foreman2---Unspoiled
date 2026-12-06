@@ -20,6 +20,7 @@ using Foreman.Models.Networks;
 using Foreman.App.Views.Research;
 using Foreman.App.Menus;
 using Foreman.Kit.Platform;
+using Foreman.App.Views;
 using System;
 using System.Linq;
 using KitPickGrid = Foreman.Kit.Composites.PickGrid;
@@ -137,7 +138,7 @@ namespace Foreman.App.Views.Inspector {
             modeSegmented = this.FindControl<Segmented>("ModeSegmented")!;
             countRow = this.FindControl<FormRow>("CountRow")!;
             countStepper = this.FindControl<Stepper>("CountStepper")!;
-            countStepper.Width = NetworkGlyphs.FixedStepperWidth;
+            countStepper.Width = StepperWidths.Fixed;
             needsRow = this.FindControl<FormRow>("NeedsRow")!;
             needsValue = this.FindControl<TextBlock>("NeedsValue")!;
             showLinkButton = ResearchSourceBar.NewMiniButton("Show Link");

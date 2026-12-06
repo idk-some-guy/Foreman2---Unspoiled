@@ -12,6 +12,7 @@ using Foreman.Kit.Controls;
 using Foreman.Kit.Platform;
 using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
+using System;
 using System.Linq;
 using Xunit;
 
@@ -21,6 +22,8 @@ namespace Foreman.App.Tests.Inspector {
             target.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
             Dispatcher.UIThread.RunJobs();
         }
+
+        private static TextBox ValueBox(Stepper stepper) => stepper.GetVisualDescendants().OfType<TextBox>().Single(t => t.Name == "PART_ValueBox");
 
         [AvaloniaTheory]
         [InlineData(UiChrome.Kde, 88, 56)]
@@ -60,16 +63,31 @@ namespace Foreman.App.Tests.Inspector {
             Assert.Equal(width, rig.NodeBody.PumpsPerWagonStepper.Bounds.Width, 0.5);
         }
 
+        private static double HostedWidth(Control control) {
+            if (control.Parent is Panel parent)
+                parent.Children.Remove(control);
+            var window = new Window { Width = 400, Height = 300, Content = new StackPanel { Children = { control } } };
+            ChromeClasses.Apply(window);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            double width = control.Bounds.Width;
+            window.Close();
+            return width;
+        }
+
         [AvaloniaTheory]
         [InlineData(UiChrome.Kde, 56, 88, 72)]
         [InlineData(UiChrome.Gnome, 84, 116, 100)]
         public void TheSiloAndStationRowsFollowTheChromeWidths(UiChrome chrome, double count, double launch, double rate) {
             using var scope = ChromeScope.Open(chrome);
+            var cargo = new SiloCargoBlock();
+            cargo.RateStepper.IsVisible = true;
 
-            Assert.Equal(count, new SiloGroups().SilosStepper.Width);
-            Assert.Equal(count, new StationCountRow("Per wagon", "Per wagon", 12).Stepper.Width);
-            Assert.Equal(launch, new SiloLaunchRow().Stepper.Width);
-            Assert.Equal(rate, new SiloCargoBlock().RateStepper.Width);
+            Assert.Equal(count, HostedWidth(new SiloGroups().SilosStepper), 0.5);
+            Assert.Equal(count, HostedWidth(new StationCountRow("Per wagon", "Per wagon", 12).Stepper), 0.5);
+            Assert.Equal(launch, HostedWidth(new SiloLaunchRow().Stepper), 0.5);
+            Assert.Equal(rate, HostedWidth(cargo.RateStepper), 0.5);
         }
 
         [AvaloniaTheory]
@@ -85,12 +103,17 @@ namespace Foreman.App.Tests.Inspector {
             Assert.True(rig.Vm.HasNetwork);
 
             foreach ((Key key, KeyModifiers modifiers) in new[] { (Key.Up, KeyModifiers.Control), (Key.Left, KeyModifiers.Alt), (Key.Escape, KeyModifiers.None) }) {
-                rig.Show(network);
-                Press(rig.Body.LocomotivesStepper, key, modifiers);
-                rig.Pump();
-                Assert.False(rig.Vm.HasNetwork, $"{modifiers}+{key}");
-                Assert.True(rig.List.IsEffectivelyVisible);
-                Assert.Same(network, rig.List.SelectedNetwork);
+                foreach (Func<NetworkInspectorRig, Control> target in new Func<NetworkInspectorRig, Control>[] { r => r.Body.NameBox, r => ValueBox(r.Body.LocomotivesStepper), r => ValueBox(r.Body.FigureStepper) }) {
+                    rig.Show(network);
+                    double locomotives = rig.Body.LocomotivesStepper.Value;
+                    double figure = rig.Body.FigureStepper.Value;
+                    Press(key == Key.Escape ? rig.Body.LocomotivesStepper : target(rig), key, modifiers);
+                    rig.Pump();
+                    Assert.False(rig.Vm.HasNetwork, $"{modifiers}+{key}");
+                    Assert.True(rig.List.IsEffectivelyVisible);
+                    Assert.Same(network, rig.List.SelectedNetwork);
+                    Assert.Equal((locomotives, figure), (rig.Body.LocomotivesStepper.Value, rig.Body.FigureStepper.Value));
+                }
             }
         }
 

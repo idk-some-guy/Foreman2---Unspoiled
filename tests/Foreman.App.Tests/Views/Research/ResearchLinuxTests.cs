@@ -225,9 +225,10 @@ namespace Foreman.App.Tests.Views.Research {
                 Assert.Equal(1.5, rig.Graph.Research.MiningProductivity);
             }
 
-            mining.Revert.Focus(NavigationMethod.Tab);
-            mining.Revert.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Dispatcher.UIThread.RunJobs();
+            ValueBox(mining.Stepper).Focus();
+            CanvasKeys.KeyDownOn(ValueBox(mining.Stepper), Key.Tab);
+            Assert.True(mining.Revert.IsKeyboardFocusWithin);
+            WindowKeys.Press(window, Key.Space);
             Assert.Equal(1.2, rig.Graph.Research.MiningProductivity);
         }
 

@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -242,6 +243,8 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
         private void OnValueBoxLostFocus(object? sender, RoutedEventArgs e) => CommitText();
 
         private void OnValueBoxKeyDown(object? sender, KeyEventArgs e) {
+            if (e.Key is Key.Up or Key.Down && Chrome.Current != UiChrome.Mac && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+                return;
             switch (e.Key) {
                 case Key.Up:
                     Step(StepAmount(e.KeyModifiers));

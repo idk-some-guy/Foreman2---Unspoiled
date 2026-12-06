@@ -9,6 +9,7 @@ using Foreman.Kit;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
+using Foreman.App.Views;
 using Foreman.App.Views.Networks;
 using Foreman.App.Menus;
 using Foreman.Kit.Platform;
@@ -21,7 +22,7 @@ namespace Foreman.App.Views.Inspector {
 
         public SiloLaunchRow() {
             Stepper = new Stepper {
-                Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(88), Minimum = 1, Maximum = 600, Decimals = 1, Unit = "s", SpokenUnit = "seconds",
+                Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = StepperWidths.Total(88), Minimum = 1, Maximum = 600, Decimals = 1, Unit = "s", SpokenUnit = "seconds",
             };
             AutomationProperties.SetName(Stepper, "Launch time");
             Revert = new RevertButton { Theme = NetworkGlyphs.KitTheme("Kit.RevertButton"), IsReserved = true, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Transitions = Motion.SplitGripTransitions };

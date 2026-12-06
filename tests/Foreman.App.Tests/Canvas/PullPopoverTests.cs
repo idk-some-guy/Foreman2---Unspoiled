@@ -13,6 +13,7 @@ using Foreman.App.Canvas.Automation;
 using Foreman.App.Canvas.Elements;
 using Foreman.App.Tests.support;
 using Foreman.App.Views.Networks;
+using Foreman.Kit.Platform;
 using Foreman.Models;
 using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
@@ -55,6 +56,23 @@ namespace Foreman.App.Tests.Canvas {
                 Assert.Equal(0, popover.Grid.FocusedIndex);
                 Assert.Equal("Copper plate · 10/s on the network", popover.Caption.Text);
                 Assert.True(popover.Scroll.MaxHeight > 0 && double.IsFinite(popover.Scroll.MaxHeight));
+            }
+        }
+
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Mac, true)]
+        [InlineData(UiChrome.Kde, false)]
+        [InlineData(UiChrome.Gnome, false)]
+        public void PullPopover_IsTheSameWidthWithItsPickGridUnderEveryChrome(UiChrome chrome, bool hostIsMac) {
+            using var scope = ChromeScope.Open(chrome, hostIsMac);
+            (NetworkRig rig, _, NetworkNodeElement puller) = PullRig("iron-plate");
+            using (rig) {
+                PullPopover popover = Open(rig, puller);
+
+                Assert.Equal(236, popover.Frame.PanelWidth);
+                Assert.Equal(236, popover.Frame.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Panel").Bounds.Width);
+                Assert.Equal(6, popover.Grid.Columns);
+                Assert.Equal(["Copper plate", "Water"], popover.Grid.Slots.Select(s => s.Name));
             }
         }
 

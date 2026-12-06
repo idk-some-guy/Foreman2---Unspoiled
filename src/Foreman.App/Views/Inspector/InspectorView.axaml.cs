@@ -146,6 +146,7 @@ namespace Foreman.App.Views.Inspector {
             networksList.OpenRequested += (_, network) => OpenNetworkBody(network);
             networksList.SelectNodesRequested += (_, ids) => SelectNodesRequested?.Invoke(this, ids);
             AddHandler(KeyDownEvent, OnInspectorKeyDown);
+            AddHandler(KeyDownEvent, OnInspectorChordTunnel, Avalonia.Interactivity.RoutingStrategies.Tunnel);
             var scope = new NameScope();
             scope.Register("IdentityRow", identityRow);
             scope.Register("IdentityIcon", identityIcon);
@@ -332,6 +333,11 @@ namespace Foreman.App.Views.Inspector {
             UpdateLayout();
             networksList.Select(network);
             networksList.FocusList();
+        }
+
+        private void OnInspectorChordTunnel(object? sender, KeyEventArgs e) {
+            if (Chrome.Current != UiChrome.Mac && e.Key != Key.Escape)
+                OnInspectorKeyDown(sender, e);
         }
 
         private void OnInspectorKeyDown(object? sender, KeyEventArgs e) {

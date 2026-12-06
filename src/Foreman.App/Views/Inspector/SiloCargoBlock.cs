@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
+using Foreman.App.Views;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Networks;
 using Foreman.Models;
@@ -37,7 +38,7 @@ namespace Foreman.App.Views.Inspector {
             RateMode.Classes.Add("mini");
             RateMode.Items.Add("Auto");
             RateMode.Items.Add("Manual");
-            RateStepper = new Stepper { Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = NetworkGlyphs.StepperWidth(RateWidth), Minimum = 0, Maximum = 1_000_000, Decimals = 4, IsVisible = false };
+            RateStepper = new Stepper { Theme = NetworkGlyphs.KitTheme("Kit.Stepper"), Width = StepperWidths.Total(RateWidth), Minimum = 0, Maximum = 1_000_000, Decimals = 4, IsVisible = false };
             RateRow = new FormRow {
                 Theme = NetworkGlyphs.KitTheme("Kit.FormRow"), Label = "Rate", LabelColumn = FormRowLabelColumn.Inspector,
                 Content = new WrapPanel { Orientation = Orientation.Horizontal, ItemSpacing = 7, LineSpacing = 6, Children = { RateMode, RateStepper } },
