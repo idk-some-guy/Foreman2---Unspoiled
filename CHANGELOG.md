@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.5] - 2026-12-06
+
+Foreman now plans the logistics beyond the factory floor. Train and bot networks gather an item from
+several nodes and count the wagon loads, stations, trains, robots and roboports they need, and a
+rocket silo node launches cargo and counts its silos.
+
 ### Added
 
 - Global nodes: train and bot networks gather items from several nodes and count the wagon loads, stations, trains, robots and roboports they need, and a rocket silo node launches cargo and counts its silos. Fix a train, robot or silo count to make the solver respect it. Re-import custom presets from Factorio to count them.
@@ -267,7 +273,8 @@ Three defects present in upstream, fixed in this port rather than carried forwar
 - The "graph has unsaved changes" prompt's Yes button silently discarded the graph instead of
   saving it first. Yes now saves, then continues, as its label promises.
 
-[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/idk-some-guy/Foreman2---Unspoiled/compare/v2.1.5...HEAD
+[2.1.5]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.5
 [2.1.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.1.0
 [2.0.0]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v2.0.0
 [1.0.2]: https://github.com/idk-some-guy/Foreman2---Unspoiled/releases/tag/v1.0.2
