@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The "Select a preset" sheet listed no presets when changing the preset of a graph opened from the Welcome window, and Export from a Welcome row wrote an empty file.
 - Inserter counts on a node with less than one machine were sized for a machine at full speed instead of its real load.
-- The toolbar's zoom stepper could be pushed past the window's right edge, the radial menu cut the Passthrough label, and the Quick Add footer hints overflowed the palette.
+- The radial menu cut the Passthrough label, and the Quick Add footer hints overflowed the palette.
 
 ## [2.1.5] - 2026-12-06
 
