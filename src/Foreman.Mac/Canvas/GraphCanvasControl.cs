@@ -22,9 +22,13 @@ using Foreman.Mac.Kit.Controls;
 using Foreman.Mac.Services;
 using Foreman.Mac.ViewModels;
 using Foreman.Mac.Views;
+using Foreman.Mac.Views.Logistics;
+using Foreman.Mac.Views.Networks;
 using Foreman.Mac.Views.QuickAdd;
 using Foreman.Mac.Views.Sheets;
 using Foreman.Models;
+using Foreman.Models.Networks;
+using Foreman.Models.Nodes;
 using Foreman.Serialization;
 using SkiaSharp;
 using System;
@@ -148,7 +152,11 @@ namespace Foreman.Mac.Canvas {
             Viewer.Context.GetClipboardTextAsync = GetClipboardTextAsync;
             Viewer.Context.StartLinkDrag = StartLinkDrag;
             Viewer.Context.EditNode = EditNode;
+            Viewer.Context.PullItemRequested = domain => ShowPullPopover(domain);
+            Viewer.Context.ShowNetworkRequested = network => NetworkRequested?.Invoke(this, network);
             Viewer.Context.LabelValuesChanged = StartLabelFade;
+            Viewer.Context.MotionClock = () => MotionClock();
+            Viewer.Context.MotionRequested = RequestMotionRedraw;
             Viewer.ShowAnnotationPropertiesDialog = ShowAnnotationProperties;
             ClipToBounds = true;
             Focusable = true;
@@ -608,6 +616,10 @@ namespace Foreman.Mac.Canvas {
             TrackHoverTarget(null);
             if (Viewer.SetHoveredLink(null))
                 RequestRedraw();
+            if (Viewer.Context.HoveredNode is not null) {
+                Viewer.Context.HoveredNode = null;
+                RequestRedraw();
+            }
             if (Viewer.Context.HoveredTab is null)
                 return;
             Viewer.Context.HoveredTab = null;
@@ -749,6 +761,10 @@ namespace Foreman.Mac.Canvas {
             DrawingPoint graphPoint = Viewport.ScreenToGraph(screenPoint);
             BaseNodeElement? hoveredNode = GetNodeAtPoint(graphPoint);
             Viewer.Context.HoveredTab = hoveredNode?.SubElements.OfType<ItemTabElement>().FirstOrDefault(tab => tab.ContainsPoint(graphPoint));
+            if (!ReferenceEquals(Viewer.Context.HoveredNode, hoveredNode)) {
+                Viewer.Context.HoveredNode = hoveredNode;
+                RequestRedraw();
+            }
             TrackHoverTarget(hoveredNode?.HoverTargetAt(graphPoint) ?? AnnotationLoader.GetAnnotationAtPoint(Annotations, graphPoint));
             UpdateLinkHover(graphPoint, hoveredNode);
             PointerPointProperties properties = e.GetCurrentPoint(this).Properties;
@@ -1073,7 +1089,7 @@ namespace Foreman.Mac.Canvas {
         internal AddRequest? ActiveAddRequest { get; private set; }
         internal QuickAddPalette? OpenPalette => paletteFrame.IsOpen ? paletteFrame.Content as QuickAddPalette : null;
         internal PopoverFrame PaletteFrame => paletteFrame;
-        internal bool IsPanelOpen => FloatingPanelHost.IsOpen || OpenPalette is not null || openRadial is not null;
+        internal bool IsPanelOpen => FloatingPanelHost.IsOpen || OpenPalette is not null || openRadial is not null || OpenPullPopover is not null;
         private readonly Dictionary<SKBitmap, Bitmap> addIconCache = [];
         private readonly PopoverHost paletteHost = new();
         private readonly PopoverFrame paletteFrame;
@@ -1086,8 +1102,86 @@ namespace Foreman.Mac.Canvas {
         internal void ClosePanels() {
             FloatingPanelHost.Close();
             ClosePalette();
+            ClosePullPopover();
             CloseRadial();
             radialFallbackPopup.IsOpen = false;
+        }
+
+        internal PullPopover? OpenPullPopover => pullPopover is { Frame.IsOpen: true } ? pullPopover : null;
+        private PullPopover? pullPopover;
+        private readonly Border pullAnchor = new() { IsHitTestVisible = false, Background = Brushes.Transparent };
+
+        private void ClosePullPopover() {
+            if (pullPopover is { Frame.IsOpen: true } open)
+                open.Frame.IsOpen = false;
+        }
+
+        internal void ShowPullPopover(NetworkNode domain, Control? anchor = null) {
+            if (domain.Network is not { } network || Viewer.NodeElementDictionary.Values.OfType<NetworkNodeElement>().FirstOrDefault(e => e.ViewModel.Id.Value == domain.NodeID) is not { } element)
+                return;
+            ResetPointerDragState();
+            FloatingPanelHost.Close();
+            ClosePalette();
+            CloseRadial();
+            ClosePullPopover();
+
+            var popover = new PullPopover(network.Name, PullChoicesFor(domain, network));
+            popover.ItemChosen += (_, item) => ShowPullRadial(element, item);
+            popover.Frame.Closed += (_, _) => {
+                if (anchor is null)
+                    Focus();
+                else
+                    anchor.Focus(NavigationMethod.Tab);
+            };
+            if (pullPopover is not null)
+                paletteHost.Surface.Children.Remove(pullPopover.Frame);
+            pullPopover = popover;
+            paletteHost.Surface.Children.Add(popover.Frame);
+            if (!paletteHost.Surface.Children.Contains(pullAnchor))
+                paletteHost.Surface.Children.Add(pullAnchor);
+
+            if (anchor is null) {
+                (AvaloniaPoint centre, double size) = PullTabScreen(element);
+                pullAnchor.Width = pullAnchor.Height = size;
+                AvaloniaCanvas.SetLeft(pullAnchor, centre.X - (size / 2));
+                AvaloniaCanvas.SetTop(pullAnchor, centre.Y - (size / 2));
+            }
+            paletteHost.UpdateLayout();
+            popover.Open(anchor ?? pullAnchor);
+            paletteHost.UpdateLayout();
+        }
+
+        private List<PullChoice> PullChoicesFor(NetworkNode domain, Network network) {
+            ProductionGraph.RateUnit unit = Viewer.Context.RateUnit;
+            double multiplier = ProductionGraph.RateMultiplierFor(unit);
+            return [.. Viewer.Graph.ItemsOn(network)
+                .Where(item => !domain.Outputs.Contains(item) && (network.Kind == NetworkKind.Train || item.Item is not IFluid))
+                .Select(item => (item, perSec: Viewer.Graph.MembersOf(network).SelectMany(m => m.InputLinks).Where(l => l.Item == item).Sum(l => l.ThroughputPerSec)))
+                .OrderByDescending(entry => entry.perSec)
+                .ThenBy(entry => entry.item.FriendlyName, StringComparer.CurrentCultureIgnoreCase)
+                .Select(entry => new PullChoice(entry.item, entry.item.FriendlyName ?? "", LogisticsText.Rate(entry.perSec, unit),
+                    $"{NodeCardPainter.Number(entry.perSec * multiplier)} per {NodeCardPainter.UnitWord(unit)} on the network",
+                    entry.item.Item?.Icon is { } icon ? IconBaker.GetOrBake(addIconCache, icon, 18) : null))];
+        }
+
+        private (AvaloniaPoint Centre, double Size) PullTabScreen(NetworkNodeElement element) {
+            DrawingPoint graph = PullTabGraphPoint(element);
+            return (Viewport.GraphToScreen(graph), 22 * Viewport.ViewScale);
+        }
+
+        private static DrawingPoint PullTabGraphPoint(NetworkNodeElement element) {
+            if (element.PullTab is { } tab)
+                return tab.LocalToGraph(new DrawingPoint(0, 0));
+            int edge = (element.Height / 2) * (element.ViewModel.NodeDirection == NodeDirection.Up ? -1 : 1);
+            return new DrawingPoint(element.Location.X, element.Location.Y + edge);
+        }
+
+        private void ShowPullRadial(NetworkNodeElement element, ItemQualityPair item) {
+            DrawingPoint graph = PullTabGraphPoint(element);
+            var request = new NewNodeLinkDragRequest(NewNodeType.Consumer, item, Viewport.GraphToScreen(graph), graph, element, element.ViewModel.NodeDirection);
+            LastNewNodeLinkDragRequest = request;
+            ShowRadialMenu(request);
+            RequestRedraw();
         }
 
         private void ClosePalette() {
@@ -1118,7 +1212,7 @@ namespace Foreman.Mac.Canvas {
 
             AddRequest current = request;
             ActiveAddRequest = current;
-            var vm = new QuickAddViewModel(new AddCatalog(cache, ChooserSettings), request, Viewer.Graph.DefaultAssemblerQuality, bmp => IconBaker.GetOrBake(addIconCache, bmp, 22));
+            var vm = new QuickAddViewModel(new AddCatalog(cache, ChooserSettings), request, Viewer.Graph.DefaultAssemblerQuality, bmp => IconBaker.GetOrBake(addIconCache, bmp, 22), Viewer.Graph);
             var palette = new QuickAddPalette { DataContext = vm };
             palette.PickCommitted += (_, c) => {
                 current = PlaceCandidate(c, current with { Link = vm.Link });
@@ -1165,10 +1259,15 @@ namespace Foreman.Mac.Canvas {
             NewNodeType outer = request.Link?.NodeType ?? NewNodeType.Disconnected;
 
             NodeId placed;
-            if (candidate.Kind == AddKind.Recipe) {
+            if (candidate.Kind is AddKind.Recipe or AddKind.RocketSilo) {
                 var baseItem = request.Link?.Item ?? default;
                 var ctx = new NewNodeContext(baseItem, request.Location, outer, request.Link?.OriginElement, direction, request.Link is not null);
-                placed = ProcessNodeRequest(ctx, NodeType.Recipe, new RecipeQualityPair(candidate.Recipe!, RecipeQualityLock.PlacementQuality(candidate.Recipe!, q, cache)), direction);
+                NodeType recipeRole = candidate.Kind == AddKind.RocketSilo ? NodeType.RocketSilo : NodeType.Recipe;
+                placed = ProcessNodeRequest(ctx, recipeRole, new RecipeQualityPair(candidate.Recipe!, RecipeQualityLock.PlacementQuality(candidate.Recipe!, q, cache)), direction);
+            } else if (candidate.Kind is AddKind.Network or AddKind.NewNetwork) {
+                var baseItem = request.Link?.Item ?? default;
+                var ctx = new NewNodeContext(baseItem, request.Location, outer, request.Link?.OriginElement, direction, request.Link is not null, Network: candidate.Network, NewNetworkKind: candidate.NewNetworkKind);
+                placed = ProcessNodeRequest(ctx, NodeType.Network, default, direction);
             } else {
                 var item = new ItemQualityPair(candidate.Item!, q);
                 var ctx = new NewNodeContext(item, request.Location, outer, request.Link?.OriginElement, direction, request.Link is not null);
@@ -1252,6 +1351,11 @@ namespace Foreman.Mac.Canvas {
             alignMoves = moves;
             alignTween = new ProgressTween(MotionClock, KitMotion.AlignTweenDuration, KitMotion.EntranceEasing);
             QueueMotionFrame();
+        }
+
+        private void RequestMotionRedraw() {
+            if (TopLevel.GetTopLevel(this) is { } top)
+                top.RequestAnimationFrame(_ => RequestRedraw());
         }
 
         private void QueueMotionFrame() {
@@ -1372,7 +1476,7 @@ namespace Foreman.Mac.Canvas {
         private Services.AppSettings? fallbackChooserSettings;
         private Services.AppSettings ChooserSettings => AnnotationSettings ?? (fallbackChooserSettings ??= new Services.AppSettings());
 
-        private readonly record struct NewNodeContext(ItemQualityPair BaseItem, DrawingPoint NewLocation, NewNodeType OuterNodeType, BaseNodeElement? OriginElement, NodeDirection NewNodeDirection, bool OffsetLocationToItemTabLevel, bool LinkToOrigin = true);
+        private readonly record struct NewNodeContext(ItemQualityPair BaseItem, DrawingPoint NewLocation, NewNodeType OuterNodeType, BaseNodeElement? OriginElement, NodeDirection NewNodeDirection, bool OffsetLocationToItemTabLevel, bool LinkToOrigin = true, Network? Network = null, NetworkKind? NewNetworkKind = null);
 
         private NodeId ProcessNodeRequest(NewNodeContext ctx, NodeType nodeType, RecipeQualityPair recipe, NodeDirection direction, IItem? explicitOrigin = null) {
             if (Viewer.Context.DCache is not DataCache cache)
@@ -1409,8 +1513,19 @@ namespace Foreman.Mac.Canvas {
                         newNodeId = Viewer.Session.Editor.CreatePlantNode(plantDown, defaultPlantQuality, ctx.NewLocation);
                     break;
                 case NodeType.Recipe when recipe:
-                    newNodeId = Viewer.Session.Editor.CreateRecipeNode(recipe, ctx.NewLocation);
+                    newNodeId = cache.SiloFor(recipe.Recipe!) is null
+                        ? Viewer.Session.Editor.CreateRecipeNode(recipe, ctx.NewLocation)
+                        : Viewer.Session.Editor.CreateRocketSiloNode(recipe, ctx.NewLocation);
                     ApplyAssemblerFuelAutoSelection(ctx, newNodeId, recipe.Recipe!, itemNN);
+                    break;
+                case NodeType.RocketSilo when recipe:
+                    newNodeId = Viewer.Session.Editor.CreateRocketSiloNode(recipe, ctx.NewLocation);
+                    break;
+                case NodeType.Network when ctx.Network is { } network && Viewer.Graph.Networks.Contains(network):
+                    newNodeId = Viewer.Session.Editor.CreateNetworkNode(network.Id, ctx.NewLocation);
+                    break;
+                case NodeType.Network when ctx.Network is null && ctx.NewNetworkKind is { } kind:
+                    newNodeId = Viewer.Session.Editor.CreateNetworkNode(Viewer.Session.Editor.CreateNetwork(kind).Id, ctx.NewLocation);
                     break;
             }
 
@@ -1493,10 +1608,10 @@ namespace Foreman.Mac.Canvas {
                     ClearOfOrigin(newNodeId, ctx.OriginElement!);
             }
 
-            if (ctx.OuterNodeType == NewNodeType.Consumer && originStillExists && ctx.LinkToOrigin && NodeCarries(newNodeId, LinkType.Input, ctx.BaseItem))
-                Viewer.Session.Editor.CreateLink(ctx.OriginElement!.ViewModel.Id, newNodeId, ctx.BaseItem);
-            else if (ctx.OuterNodeType == NewNodeType.Supplier && originStillExists && ctx.LinkToOrigin && NodeCarries(newNodeId, LinkType.Output, ctx.BaseItem))
-                Viewer.Session.Editor.CreateLink(newNodeId, ctx.OriginElement!.ViewModel.Id, ctx.BaseItem);
+            if (ctx.OuterNodeType == NewNodeType.Consumer && originStillExists && ctx.LinkToOrigin && CanLink(ctx.OriginElement!.ViewModel.Id, newNodeId, ctx.BaseItem))
+                CreateLinkConfirmingCargo(ctx.OriginElement.ViewModel.Id, newNodeId, ctx.BaseItem);
+            else if (ctx.OuterNodeType == NewNodeType.Supplier && originStillExists && ctx.LinkToOrigin && CanLink(newNodeId, ctx.OriginElement!.ViewModel.Id, ctx.BaseItem))
+                CreateLinkConfirmingCargo(newNodeId, ctx.OriginElement.ViewModel.Id, ctx.BaseItem);
 
             Viewer.Graph.UpdateNodeValues();
             Viewer.Graph.UpdateNodeStates(false);
@@ -1505,8 +1620,10 @@ namespace Foreman.Mac.Canvas {
             RequestRedraw();
         }
 
-        private bool NodeCarries(NodeId nodeId, LinkType side, ItemQualityPair item) =>
-            Viewer.Session.View.TryGetNode(nodeId, out INodeViewModel? node) && node is not null && (side == LinkType.Input ? node.Inputs : node.Outputs).Contains(item);
+        private bool CanLink(NodeId supplier, NodeId consumer, ItemQualityPair item) =>
+            Viewer.Session.View.TryGetNode(supplier, out INodeViewModel? supplierNode) && supplierNode is not null
+            && Viewer.Session.View.TryGetNode(consumer, out INodeViewModel? consumerNode) && consumerNode is not null
+            && LinkChecker.IsPossibleConnection(item, supplierNode, consumerNode, Viewer.Session);
 
         private void OnNodeReplaced(object? sender, NodeViewModelReplacedEventArgs e) {
             if (!Viewer.Session.View.TryGetNode(e.New, out INodeViewModel? node) || node is not IRecipeNodeViewModel copy)

@@ -329,7 +329,7 @@ namespace Foreman.Mac.UiTests.Sheets {
         public async Task SyncSheet_FirstSync_ReadCounts() {
             using var rig = new Rig();
             SaveFileInfo info = Info(
-                ResearchFields.All.ToDictionary(field => field, _ => 0.5),
+                ResearchFields.All.Where(field => field != ResearchField.RocketPartProductivity).ToDictionary(field => field, _ => 0.5),
                 new() { ["a"] = 0.1, ["b"] = 0.2, ["c"] = 0.3 }, technologies: 214);
             ResearchSyncSheet sheet = rig.Sheet((_, _) => Ok(info));
 

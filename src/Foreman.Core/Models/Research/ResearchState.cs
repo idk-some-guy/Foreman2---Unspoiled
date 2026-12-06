@@ -38,6 +38,7 @@ namespace Foreman.Models.Research {
         public double? RobotCargo => Get(ResearchField.RobotCargo);
         public double? RobotBattery => Get(ResearchField.RobotBattery);
         public double? TrainBrakingForce => Get(ResearchField.TrainBrakingForce);
+        public double? RocketPartProductivity => Get(ResearchField.RocketPartProductivity);
 
         public bool IsHandEdited(ResearchField field) => Get(field) != GetSynced(field);
 

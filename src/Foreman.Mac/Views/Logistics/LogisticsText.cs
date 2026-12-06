@@ -1,4 +1,5 @@
 using Foreman.Mac.Canvas.Elements;
+using Foreman.Mac.Views.Networks;
 using Foreman.Mac.Views.Research;
 using Foreman.Models;
 using Foreman.Models.Logistics;
@@ -75,24 +76,22 @@ namespace Foreman.Mac.Views.Logistics {
                     return $"{item}: pipeline\nThis link carries {Rate(count.RatePerSec, unit)}. A pipeline moves up to {Rate(LogisticsMath.PipelineLimitPerSec, unit)}, so use pumps or split the line.";
                 case TransportKind.Pipeline:
                     return $"{item}: pipeline";
-                case TransportKind.Train:
-                    return $"{item}: train";
-                case TransportKind.Bots:
-                    return $"{item}: bots";
+                case TransportKind.Train or TransportKind.Bots:
+                    return NetworkText.OrdinaryLinkTooltip(item, count.Kind);
             }
             return item;
         }
 
-        public static string SpokenLink(LinkCount count, string supplier, string consumer) {
+        public static string SpokenLink(LinkCount count, string supplier, string consumer, bool withKind = true) {
             var parts = new List<string> { $"{count.Link.Item.FriendlyName} link from {supplier} to {consumer}" };
             if (!count.NeverSolved)
-                parts.AddRange(SpokenCount(count));
+                parts.AddRange(SpokenCount(count, withKind));
             if (count.Stale && !count.NeverSolved)
                 parts.Add("counts out of date");
             return string.Join(", ", parts);
         }
 
-        private static IEnumerable<string> SpokenCount(LinkCount count) {
+        private static IEnumerable<string> SpokenCount(LinkCount count, bool withKind) {
             if (IsOver(count)) {
                 yield return "over by " + (count.Kind == TransportKind.Pumped ? Pumps(count.OverrunUnits) : Belts(count.OverrunUnits));
                 yield break;
@@ -108,10 +107,10 @@ namespace Foreman.Mac.Views.Logistics {
                 case TransportKind.Pipeline:
                     yield return "pipeline";
                     break;
-                case TransportKind.Train:
+                case TransportKind.Train when withKind:
                     yield return "train";
                     break;
-                case TransportKind.Bots:
+                case TransportKind.Bots when withKind:
                     yield return "bots";
                     break;
             }

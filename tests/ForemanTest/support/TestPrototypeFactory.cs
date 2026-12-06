@@ -45,6 +45,29 @@ namespace ForemanTest.support {
 
         public static IPump Pump(string name, double unitsPerSecond) => new PumpPrototype(new DataCache(false), name, name, unitsPerSecond);
 
+        public static IRocketSilo Silo(string name, string fixedRecipe, int parts = 50, int? storageCap = null, double? launchSeconds = null) =>
+            new RocketSiloPrototype(new DataCache(false), name, name) {
+                PartsPerRocket = parts,
+                PartsStorageCap = storageCap,
+                FixedRecipe = fixedRecipe,
+                DerivedLaunchSeconds = launchSeconds,
+            };
+
+        public static IRobot Robot(string name, double tilesPerSecond, int payload = 1, double maxEnergy = 1.5e6, double energyPerTile = 5000, double idleWatts = 3000) =>
+            new RobotPrototype(new DataCache(false), name, name, tilesPerSecond) {
+                Payload = payload,
+                MaxEnergy = maxEnergy,
+                EnergyPerTile = energyPerTile,
+                IdleWatts = idleWatts,
+            };
+
+        public static IRoboport Roboport(string name, double chargingWatts, int stations = 4) =>
+            new RoboportPrototype(new DataCache(false), name, name, chargingWatts) { ChargingStations = stations };
+
+        public static ICargoWagon CargoWagon(int slots = 40) => new CargoWagonPrototype(new DataCache(false), "cargo-wagon", "cargo-wagon", slots);
+
+        public static IFluidWagon FluidWagon(double capacity = 50000) => new FluidWagonPrototype(new DataCache(false), "fluid-wagon", "fluid-wagon", capacity);
+
         public static ModulePrototype CreateTestModule(DataCache cache, ModuleEffects effects) => CreateTestModule(cache, "§§test:module", "Test Module", effects);
 
         public static ModulePrototype CreateTestModule(DataCache cache, string name, string friendlyName, ModuleEffects effects) {

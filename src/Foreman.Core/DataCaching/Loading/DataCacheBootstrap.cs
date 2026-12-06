@@ -131,6 +131,12 @@ namespace Foreman.DataCaching.Loading {
             store.Belts.Clear();
             store.Inserters.Clear();
             store.Pumps.Clear();
+            store.RocketSilos.Clear();
+            store.Robots.Clear();
+            store.Roboports.Clear();
+            store.CargoWagons.Clear();
+            store.FluidWagons.Clear();
+            store.RocketLiftWeight = null;
             store.SciencePacks.Clear();
             store.SciencePackPrerequisites.Clear();
 

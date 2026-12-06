@@ -1,5 +1,6 @@
 ﻿using Foreman.DataCaching.DataTypes;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using System;
 using System.Linq;
 
@@ -24,7 +25,10 @@ namespace Foreman.Models.Nodes {
         public int? FixedPumps { get; internal set; }
         public double OverrunPerSec { get; internal set; }
 
-        public TransportKind EffectiveTransport => Transport ?? (Item.Item is IFluid ? MyGraph.DefaultFluidTransport : TransportKind.Belt);
+        public NetworkNode? NetworkEnd => ConsumerNode as NetworkNode ?? SupplierNode as NetworkNode;
+        public TransportKind EffectiveTransport => NetworkEnd?.Network is { } network
+            ? (network.Kind == NetworkKind.Train ? TransportKind.Train : TransportKind.Bots)
+            : Transport ?? (Item.Item is IFluid ? MyGraph.DefaultFluidTransport : TransportKind.Belt);
         public IBelt? EffectiveBelt => Belt ?? MyGraph.DefaultBelt;
         public IPump? EffectivePump => Pump ?? MyGraph.DefaultPump;
         internal bool HasFixed => EffectiveTransport switch {
@@ -45,7 +49,7 @@ namespace Foreman.Models.Nodes {
 
             controller = new NodeLinkController(this);
 
-            IsValid = LinkChecker.IsPossibleConnection(Item, SupplierNode, ConsumerNode); //only need to check once -> item & recipe temperatures cant change.
+            IsValid = LinkChecker.IsPossibleConnection(Item, SupplierNode, ConsumerNode) || LinkChecker.IsRestorablePull(Item, SupplierNode, ConsumerNode); //only need to check once -> item & recipe temperatures cant change.
         }
 
         public override string ToString() => string.Format(CultureInfo.InvariantCulture, "NodeLink for {0} ({1}) connecting {1} -> {2}", Item.Item?.Name, Item.Quality?.Name, SupplierNode.NodeID, ConsumerNode.NodeID);

@@ -28,7 +28,25 @@ using System.Threading.Tasks;
 using Xunit;
 
 namespace Foreman.Mac.UiTests {
-    public class NativeMenuTests {
+    public class NativeMenuTests : IDisposable {
+        private static readonly List<MainWindow> OpenedWindows = [];
+
+        private static MainWindow OpenWindow() {
+            var window = new MainWindow();
+            OpenedWindows.Add(window);
+            return window;
+        }
+
+        public void Dispose() {
+            foreach (MainWindow window in OpenedWindows.Append(MainWindow.MostRecentlyOpened).OfType<MainWindow>().Where(w => !w.IsClosed).Distinct().ToList())
+                window.CloseAbandoned();
+            OpenedWindows.Clear();
+            WelcomeLauncher.Current?.Close();
+            ShellHost.Context = null;
+            ShellHost.ResetQueue();
+            GC.SuppressFinalize(this);
+        }
+
         private const string VanillaPresetName = "Factorio 2.0 Vanilla";
         private const string SpaceAgePresetName = "Factorio 2.0 Space Age";
 
@@ -79,7 +97,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void AppMenu_And_WindowMenu_MatchTheContractShapeExactly() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             var appHeaders = AppMenu().Items.OfType<NativeMenuItem>().Select(i => i.Header).ToList();
             var windowHeaders = TopMenu(window).Items.OfType<NativeMenuItem>().Select(i => i.Header).ToList();
@@ -92,7 +110,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void AppMenu_AboutIsEnabledWithNoGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem about = ItemNamed(AppMenu(), "About Foreman 2");
 
@@ -110,7 +128,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void AppMenu_Hide_HasCmdHGestureAndHidesTheApp() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             NativeMenuItem hide = ItemNamed(AppMenu(), "Hide Foreman 2");
 
@@ -134,7 +152,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void AppMenu_HideOthersAndShowAll_AreDisabledPlaceholders() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu appMenu = AppMenu();
 
             NativeMenuItem hideOthers = ItemNamed(appMenu, "Hide Others");
@@ -148,7 +166,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void AppMenu_QuitHasCmdQGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem quit = ItemNamed(AppMenu(), "Quit Foreman 2");
 
@@ -158,7 +176,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void FileMenu_HeadersInRuledOrder_NoSaveAs_DuplicateIsShiftPrimaryS() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu file = SubMenu(TopMenu(window), "File");
 
             var headers = file.Items.OfType<NativeMenuItem>().Select(i => i is NativeMenuItemSeparator ? "-" : i.Header).ToList();
@@ -171,7 +189,7 @@ namespace Foreman.Mac.UiTests {
         }
 
         private static MainWindow NewLibraryWindow(LibraryFixture library) {
-            var window = library.Track(new MainWindow());
+            var window = library.Track(OpenWindow());
             window.Show();
             window.DataCache = new DataCache(filterRecipes: true);
             window.Settings = new AppSettings { CurrentPresetName = "Current" };
@@ -296,7 +314,7 @@ namespace Foreman.Mac.UiTests {
         }
 
         private static async Task<MainWindow> NewRealLibraryWindowAsync(LibraryFixture library) {
-            var window = library.Track(new MainWindow());
+            var window = library.Track(OpenWindow());
             window.Show();
             window.GraphCanvas.Viewport.SetSize(800, 800);
             window.DataCache = await GetCacheAsync();
@@ -339,7 +357,7 @@ namespace Foreman.Mac.UiTests {
             string home = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(home);
             try {
-                var window = new MainWindow();
+                var window = OpenWindow();
                 window.Show();
                 window.Settings = new AppSettings();
                 window.SettingsService = new SettingsService(home);
@@ -357,7 +375,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void FileMenu_Close_HasCmdWGestureAndIsEnabled() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem close = ItemNamed(SubMenu(TopMenu(window), "File"), "Close");
 
@@ -368,7 +386,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void EditMenu_UndoRedo_AreDisabledPlaceholdersWithGestures() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu editMenu = SubMenu(TopMenu(window), "Edit");
 
             NativeMenuItem undo = ItemNamed(editMenu, "Undo");
@@ -385,7 +403,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void EditMenu_CutCopyPaste_AreEnabledWithNoGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu editMenu = SubMenu(TopMenu(window), "Edit");
 
             foreach (string header in new[] { "Cut", "Copy", "Paste" }) {
@@ -398,7 +416,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void EditMenu_Delete_IsEnabledWithNoGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem delete = ItemNamed(SubMenu(TopMenu(window), "Edit"), "Delete");
 
@@ -410,7 +428,7 @@ namespace Foreman.Mac.UiTests {
         [AvaloniaFact]
         public async Task EditMenu_Copy_WritesSelectionToClipboard() {
             DataCache cache = await GetCacheAsync();
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.DataCache = cache;
             window.Settings = new AppSettings();
             window.ApplyLoadedSettings();
@@ -429,7 +447,7 @@ namespace Foreman.Mac.UiTests {
         [AvaloniaFact]
         public async Task EditMenu_Delete_DeletesSelectedNodes() {
             DataCache cache = await GetCacheAsync();
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.DataCache = cache;
             window.Settings = new AppSettings();
             window.ApplyLoadedSettings();
@@ -445,7 +463,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ZoomItems_HaveContractGestures() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu viewMenu = SubMenu(TopMenu(window), "View");
 
             AssertGesture(ItemNamed(viewMenu, "Zoom In"), Key.OemPlus, KeyModifiers.Meta);
@@ -462,7 +480,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ZoomIn_IncreasesViewScale() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             float before = window.GraphCanvas.Viewport.ViewScale;
 
@@ -474,7 +492,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ActualSize_SetsViewScaleToOne() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             window.GraphCanvas.Viewport.ZoomAt(new Avalonia.Point(400, 300), zoomIn: true);
             window.GraphCanvas.Viewport.ZoomAt(new Avalonia.Point(400, 300), zoomIn: true);
@@ -487,7 +505,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ShowGridlines_IsACheckboxWithOptCmdGGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem showGridlines = ItemNamed(SubMenu(TopMenu(window), "View"), "Show Gridlines");
 
@@ -498,7 +516,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ShowGridlines_ClickTogglesGridAndPopoverCheckbox() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             OpenViewOptions(window);
             var checkbox = window.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "GridlinesCheckbox");
@@ -515,7 +533,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_MinorAndMajorGridlines_AreTwelveItemRadioSubmenusMirroringTheDropdowns() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu viewMenu = SubMenu(TopMenu(window), "View");
             string[] expectedLabels = ["None", "1", "2", "4", "8", "16", "32", "64", "128", "256", "512", "1024"];
 
@@ -529,7 +547,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_MinorGridlines_ClickSetsTheDropdownSelection() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             OpenViewOptions(window);
             var dropdown = window.GetVisualDescendants().OfType<PopUp>().Single(c => c.Name == "MinorGridlinesDropDown");
@@ -545,7 +563,7 @@ namespace Foreman.Mac.UiTests {
         //NativeMenuItem only recomputes IsEnabled when its Command is (re)assigned, so Command must be set after CommandParameter.
         [AvaloniaFact]
         public void RadioItems_AllReportEnabledAfterBuildNativeMenu() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu viewMenu = SubMenu(TopMenu(window), "View");
 
             var minor = SubMenu(viewMenu, "Minor Gridlines").Items.OfType<NativeMenuItem>().ToList();
@@ -562,7 +580,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_IconView_IsACheckboxWithNoGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem iconView = ItemNamed(SubMenu(TopMenu(window), "View"), "Icon View");
 
@@ -572,7 +590,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void PauseAllCalculations_IsBoundToOptCmdP() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem pause = ItemNamed(SubMenu(TopMenu(window), "View"), "Pause All Calculations");
 
@@ -583,7 +601,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_IconView_ClickTogglesTheIconsOnlyCheckbox() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             OpenViewOptions(window);
             var checkbox = window.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "IconViewCheckBox");
@@ -597,7 +615,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_RateUnit_IsASixItemRadioSubmenuMirroringTheDropdown() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenu rateUnitSubmenu = SubMenu(SubMenu(TopMenu(window), "View"), "Rate Unit");
 
@@ -684,7 +702,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ChecksResyncAfterApplyLoadedSettings() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Settings = new AppSettings { MinorGridlines = 4, MajorGridlines = 7, AltGridlines = true, DefaultRateUnit = ProductionGraph.RateUnit.Per1Hour, InspectorPinned = true };
 
             window.ApplyLoadedSettings();
@@ -703,7 +721,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ShowInspector_IsCheckboxToggleThatOverridesVisibility() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             NativeMenuItem showInspector = ItemNamed(SubMenu(TopMenu(window), "View"), "Show Inspector");
 
@@ -725,7 +743,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_PinInspector_TogglesPinAndPersists() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             window.Settings = new AppSettings();
             NativeMenuItem pinInspector = ItemNamed(SubMenu(TopMenu(window), "View"), "Pin Inspector");
@@ -745,13 +763,13 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_ItemsAreInContractOrder_WithShowToolbarAndADisabledCustomizeToolbar() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu view = SubMenu(TopMenu(window), "View");
 
             Assert.Equal(
                 ["Zoom In", "Zoom Out", "Actual Size", "Fit to Graph", "-",
                     "Show Gridlines", "Minor Gridlines", "Major Gridlines", "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Solve Error", "-",
-                    "Show Inspector", "Pin Inspector", "-",
+                    "Show Inspector", "Pin Inspector", "Show Networks", "-",
                     "Show Toolbar", "Customize Toolbar\u2026", "Enter Full Screen"],
                 view.Items.OfType<NativeMenuItem>().Select(i => i.Header));
             NativeMenuItem showToolbar = ItemNamed(view, "Show Toolbar");
@@ -766,7 +784,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void WindowMenu_ItemsAreInContractOrder() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             var headers = RealItems(SubMenu(TopMenu(window), "Window")).Select(i => i.Header).ToList();
 
@@ -775,7 +793,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void WindowMenu_Minimize_HasCmdMGestureAndMinimizesTheWindow() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             NativeMenuItem minimize = ItemNamed(SubMenu(TopMenu(window), "Window"), "Minimize");
 
@@ -790,7 +808,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void WindowMenu_Zoom_TogglesMaximizedState() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             Assert.Equal(WindowState.Maximized, window.WindowState);
             NativeMenuItem zoom = ItemNamed(SubMenu(TopMenu(window), "Window"), "Zoom");
@@ -807,7 +825,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void WindowMenu_BringAllToFront_IsEnabledWithNoGesture() {
-            var window = new MainWindow();
+            var window = OpenWindow();
 
             NativeMenuItem bringToFront = ItemNamed(SubMenu(TopMenu(window), "Window"), "Bring All to Front");
 
@@ -952,7 +970,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void LinkRouting_DisabledWithNoLink_CheckedWhenAllSelectedAgree_UncheckedWhenMixed_ClearWaypointsNeedsWaypoints() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             using LinkFixture fx = LinkFixture.Over(window.GraphCanvas);
             NativeMenu linkRouting = SubMenu(SubMenu(TopMenu(window), "View"), "Link Routing");
             NativeMenuItem rounded = ItemNamed(linkRouting, "Rounded");
@@ -995,7 +1013,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void ViewMenu_EnterFullScreen_HasCtrlCmdF_AndTogglesBackToThePriorState() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             NativeMenuItem fullScreen = ItemNamed(SubMenu(TopMenu(window), "View"), "Enter Full Screen");
 
@@ -1012,7 +1030,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void WindowMenu_PresetComparator_NeedsTwoPresets_AndOpensTheComparatorOnTheResolvedPresets() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             var settings = new AppSettings { CurrentPresetName = PresetResolver.DefaultPresetName };
             var presetResolver = new PresetResolver(NewTempDir(), NewTempDir());
@@ -1057,7 +1075,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public async Task HelpMenu_FourItemsOpenTheirPagesInTheBrowser_AndAFailedOpenOffersCopyLink() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             window.IsDocumentOpen = false;
             var launcher = new RecordingLauncher(result: true);
@@ -1477,13 +1495,13 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void NoDocument_DisablesTheRuledItems_AndLeavesWindowWelcomeLive() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             NativeMenu file = SubMenu(TopMenu(window), "File");
             NativeMenu edit = SubMenu(TopMenu(window), "Edit");
             NativeMenu view = SubMenu(TopMenu(window), "View");
             NativeMenu windowMenu = SubMenu(TopMenu(window), "Window");
             string[] canvasHalf = ["Zoom In", "Zoom Out", "Actual Size", "Fit to Graph", "Show Gridlines", "Minor Gridlines", "Major Gridlines",
-                "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Inspector", "Pin Inspector"];
+                "Rate Unit", "Link Routing", "Icon View", "Show Logistics", "Pause All Calculations", "Show Inspector", "Pin Inspector", "Show Networks"];
             Assert.True(ItemNamed(windowMenu, "Welcome to Foreman").IsEnabled);
             bool comparatorBefore = ItemNamed(windowMenu, "Preset Comparator").IsEnabled;
 
@@ -1516,7 +1534,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public void MenuCommand_ExecuteDefersTheWrappedActionToTheDispatcher() {
-            var window = new MainWindow();
+            var window = OpenWindow();
             window.Show();
             bool shown = false;
             window.AboutDialogStub = () => shown = true;

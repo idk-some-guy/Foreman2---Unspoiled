@@ -25,16 +25,16 @@ namespace ForemanTest {
         }
 
         [TestMethod]
-        public void CopyToModsFolder_ExportMod_LandsAllThreeFilesInOutputDir() {
+        public void CopyToModsFolder_ExportMod_LandsAllFourFilesInOutputDir() {
             string modsPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             Directory.CreateDirectory(modsPath);
 
             FactorioBundledModHelper.CopyToModsFolder("foremanexport_2.0.0", modsPath,
-                "info.json", "instrument-after-data.lua", "instrument-control.lua");
+                "info.json", "data-final-fixes.lua", "instrument-after-data.lua", "instrument-control.lua");
 
             string destDir = Path.Combine(modsPath, "foremanexport_2.0.0");
             string sourceDir = Path.Combine(AppPaths.ExecutableDirectory, "Mods", "foremanexport_2.0.0");
-            foreach (string file in new[] { "info.json", "instrument-after-data.lua", "instrument-control.lua" }) {
+            foreach (string file in new[] { "info.json", "data-final-fixes.lua", "instrument-after-data.lua", "instrument-control.lua" }) {
                 Assert.IsTrue(File.Exists(Path.Combine(destDir, file)));
                 Assert.AreEqual(File.ReadAllText(Path.Combine(sourceDir, file)), File.ReadAllText(Path.Combine(destDir, file)));
             }
@@ -46,11 +46,11 @@ namespace ForemanTest {
             Directory.CreateDirectory(modsPath);
 
             FactorioBundledModHelper.CopyToModsFolder("foremanexport_2.1.0", modsPath,
-                "info.json", "instrument-after-data.lua", "instrument-control.lua");
+                "info.json", "data-final-fixes.lua", "instrument-after-data.lua", "instrument-control.lua");
 
             string destDir = Path.Combine(modsPath, "foremanexport_2.1.0");
             string sourceDir = Path.Combine(AppPaths.ExecutableDirectory, "Mods", "foremanexport_2.1.0");
-            foreach (string file in new[] { "info.json", "instrument-after-data.lua", "instrument-control.lua" }) {
+            foreach (string file in new[] { "info.json", "data-final-fixes.lua", "instrument-after-data.lua", "instrument-control.lua" }) {
                 Assert.IsTrue(File.Exists(Path.Combine(destDir, file)));
                 Assert.AreEqual(File.ReadAllText(Path.Combine(sourceDir, file)), File.ReadAllText(Path.Combine(destDir, file)));
             }

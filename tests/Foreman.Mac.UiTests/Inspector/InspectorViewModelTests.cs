@@ -30,11 +30,11 @@ namespace Foreman.Mac.UiTests.Inspector {
             Assert.False(vm.HasNode);
             Assert.Equal(InspectorSegment.Link, vm.Segment);
             Assert.True(vm.IsVisible);
-            Assert.False(vm.ShowsEmpty);
+            Assert.False(vm.ShowsNetworksList);
             Assert.False(vm.ShowsSeveralLinks);
             vm.SetLinkSelection([]);
             Assert.False(vm.IsVisible);
-            Assert.True(vm.ShowsEmpty);
+            Assert.True(vm.ShowsNetworksList);
         }
 
         [Fact]
@@ -44,7 +44,7 @@ namespace Foreman.Mac.UiTests.Inspector {
             Assert.Null(vm.Link);
             Assert.True(vm.ShowsSeveralLinks);
             Assert.Equal("3 links selected", vm.SeveralLinksText);
-            Assert.False(vm.ShowsEmpty);
+            Assert.False(vm.ShowsNetworksList);
             Assert.True(vm.IsVisible);
         }
 

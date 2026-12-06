@@ -6,6 +6,7 @@
   <Color x:Key="Foreman.Color.NodeSupplier">#8E4A90</Color>
   <Color x:Key="Foreman.Color.NodeConsumer">#9A7318</Color>
   <Color x:Key="Foreman.Color.NodePassthrough">#77777C</Color>
+  <Color x:Key="Foreman.Color.NodeNetwork">#5E4FD6</Color>
   <Color x:Key="Foreman.Color.NodeTabBorder">#73000000</Color>
   <Color x:Key="Foreman.Color.NodeTabBorderContrast">#99000000</Color>
   <Color x:Key="Foreman.Color.WindowBackground">#ECECEF</Color>

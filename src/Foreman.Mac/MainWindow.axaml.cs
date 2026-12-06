@@ -231,9 +231,11 @@ namespace Foreman.Mac {
                 canExecuteAlignSelection: () => GraphCanvas.Viewer.SelectedNodes.Count > 0,
                 canExecuteSyncResearch: () => isDocumentOpen && !ResearchSync.IsRunning,
                 canExecuteResearchWindow: () => isDocumentOpen);
-            Inspector.AddRecipeCommand = Commands.AddRecipeCommand;
             Inspector.OpenPresetsRequested += (_, _) => ShowSettings(selectPresetsPane: true);
             Inspector.ShowLinkRequested += (_, partner) => GraphCanvas.ShowLink(partner);
+            Inspector.ShowNodeRequested += (_, id) => GraphCanvas.ShowNode(id);
+            Inspector.PullItemRequested += (_, request) => GraphCanvas.ShowPullPopover(request.Node, request.Anchor);
+            Inspector.SelectNodesRequested += (_, ids) => GraphCanvas.SelectNodes(ids);
             Inspector.PickAnotherRecipeRequested += (_, node) =>
                 OpenBrowser(new AddRequest(node.Location, AddScope.Recipes, SeedText: node.BaseRecipe.FriendlyName ?? ""));
             Inspector.RateUnitChanged += (_, unit) => SetRateUnit(unit);
@@ -247,6 +249,10 @@ namespace Foreman.Mac {
             GraphCanvas.Viewer.SelectionChanged += (_, _) => {
                 ViewModel.Inspector.SetSelection([.. GraphCanvas.Viewer.SelectedNodes.Select(n => n.ViewModel)]);
                 ViewModel.Inspector.SetLinkSelection([.. GraphCanvas.Viewer.SelectedLinks.Select(l => l.ViewModel)]);
+            };
+            GraphCanvas.NetworkRequested += (_, network) => {
+                ViewModel.Inspector.OpenNetwork(network, fromList: false);
+                ResyncNativeMenuCheckedStates();
             };
             Inspector.IsVisible = ViewModel.IsInspectorVisible;
             Inspector.WidthCommitted += (_, value) => {
@@ -515,7 +521,8 @@ namespace Foreman.Mac {
 
         private void FocusInspector() {
             Inspector.UpdateLayout();
-            Inspector.FocusFirstControl();
+            if (!Inspector.FocusNetworkNode() && !Inspector.FocusSilo())
+                Inspector.FocusFirstControl();
         }
 
         private void FocusSearchField() {
@@ -1963,6 +1970,7 @@ namespace Foreman.Mac {
         private NativeMenuItem pauseCalculationsMenuItem = null!;
         private NativeMenuItem showInspectorMenuItem = null!;
         private NativeMenuItem pinInspectorMenuItem = null!;
+        private NativeMenuItem showNetworksMenuItem = null!;
         private NativeMenuItem[] minorGridlinesMenuItems = [];
         private NativeMenuItem[] majorGridlinesMenuItems = [];
         private NativeMenuItem[] rateUnitMenuItems = [];
@@ -2093,6 +2101,15 @@ namespace Foreman.Mac {
         private void MenuToggleShowInspector() {
             ViewModel.Inspector.ShowOverride = !ViewModel.Inspector.ShowOverride;
             ResyncNativeMenuCheckedStates();
+        }
+
+        private void MenuShowNetworks() {
+            GraphCanvas.Viewer.ClearSelection();
+            ViewModel.Inspector.BackToList();
+            ViewModel.Inspector.ShowOverride = true;
+            ResyncNativeMenuCheckedStates();
+            Inspector.UpdateLayout();
+            Inspector.FocusNetworksList();
         }
 
         private void MenuTogglePinInspector() {
@@ -2379,6 +2396,11 @@ namespace Foreman.Mac {
                 Command = new DeferredMenuCommand(new RelayCommand(MenuTogglePinInspector)),
             };
 
+            showNetworksMenuItem = new NativeMenuItem("Show Networks") {
+                Gesture = new KeyGesture(Key.N, PlatformModifiers.Primary | KeyModifiers.Alt),
+                Command = new DeferredMenuCommand(new RelayCommand(MenuShowNetworks)),
+            };
+
             showToolbarMenuItem = new NativeMenuItem("Show Toolbar") {
                 ToggleType = MenuItemToggleType.CheckBox,
                 IsChecked = showToolbar,
@@ -2418,6 +2440,7 @@ namespace Foreman.Mac {
                 new NativeMenuItemSeparator(),
                 showInspectorMenuItem,
                 pinInspectorMenuItem,
+                showNetworksMenuItem,
             ];
             var viewMenu = new NativeMenu();
             viewMenu.Opening += (_, _) => UpdateLinkRoutingMenu();

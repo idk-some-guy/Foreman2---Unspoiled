@@ -8,7 +8,7 @@ namespace Foreman.Mac.Canvas.Elements {
     public readonly record struct NodeCardGeometry(SKRect Rect, float Radius, SKColor Fill, float StrokeWidth, SKColor Stroke, bool HasShadow);
     public readonly record struct TabGeometry(SKRect Rect, float Radius, float StrokeWidth, SKColor Stroke, SKColor Fill, float OverhangOutside, float[]? Dash = null);
 
-    internal enum NodeTextRole { KeyTitle, Name, Count, Detail, Chip, ExtraProductivity, TabRate, Badge }
+    internal enum NodeTextRole { KeyTitle, Name, Count, Detail, Chip, ExtraProductivity, TabRate, Badge, Rockets }
     internal readonly record struct NodeText(NodeTextRole Role, string Text, SKRect Rect, float Size, int Weight, SKColor Color, bool Italic = false);
 
     internal enum StatusItemKind { Beacon, Pip, ExtraProductivity }

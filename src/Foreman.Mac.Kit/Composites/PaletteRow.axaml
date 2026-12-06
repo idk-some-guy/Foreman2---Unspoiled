@@ -34,7 +34,19 @@
                       Background="{TemplateBinding Icon}"
                       BorderBrush="{DynamicResource Foreman.Color.BorderStrong}"
                       BorderThickness="1"
-                      Margin="0,0,8,0" />
+                      Margin="0,0,8,0">
+                <Path x:Name="PART_Glyph"
+                      Width="14"
+                      Height="14"
+                      Stretch="None"
+                      StrokeThickness="1.5"
+                      StrokeLineCap="Round"
+                      StrokeJoin="Round"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      IsVisible="False"
+                      IsHitTestVisible="False" />
+              </Border>
               <TextBlock x:Name="PART_Label"
                          Grid.Column="1"
                          Text="{TemplateBinding Label}"

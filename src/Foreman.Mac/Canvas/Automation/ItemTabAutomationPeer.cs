@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 
 namespace Foreman.Mac.Canvas.Automation {
-    internal sealed class ItemTabAutomationPeer(CanvasAutomationPeer canvasPeer, NodeAutomationPeer nodePeer, ItemTabElement tab) : AutomationPeer {
+    internal class ItemTabAutomationPeer(CanvasAutomationPeer canvasPeer, NodeAutomationPeer nodePeer, ItemTabElement tab) : AutomationPeer {
         internal ItemTabElement Tab => tab;
 
         private Rectangle GraphBounds {
@@ -15,11 +15,14 @@ namespace Foreman.Mac.Canvas.Automation {
             }
         }
 
-        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+        protected override AutomationControlType GetAutomationControlTypeCore() => tab.IsPull ? AutomationControlType.Button : AutomationControlType.Text;
         protected override string? GetNameCore() => tab.AutomationName;
         protected override string? GetHelpTextCore() => null;
         protected override string GetClassNameCore() => "GraphNodeTab";
-        protected override string? GetAutomationIdCore() => $"node-{nodePeer.Node.ViewModel.Id.Value}-tab-{(tab.LinkType == LinkType.Output ? "output" : "input")}-{tab.Item.Item?.Name}";
+        protected override string? GetAutomationIdCore() => tab.IsPull
+            ? $"node-{nodePeer.Node.ViewModel.Id.Value}-pull"
+            : tab.IsLaunchCap ? $"node-{nodePeer.Node.ViewModel.Id.Value}-launch-cap"
+            : $"node-{nodePeer.Node.ViewModel.Id.Value}-tab-{(tab.LinkType == LinkType.Output ? "output" : "input")}-{tab.Item.Item?.Name}";
         protected override string? GetAcceleratorKeyCore() => null;
         protected override string? GetAccessKeyCore() => null;
         protected override AutomationPeer? GetLabeledByCore() => null;

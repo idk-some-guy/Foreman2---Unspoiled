@@ -1240,6 +1240,7 @@ namespace Foreman.Mac.UiTests {
 
         [AvaloniaFact]
         public async Task LiveWindowAsync_WithoutALoadedCache_LoadsThePresetFirst() {
+            CloseWelcome();
             var settingsService = new SettingsService(NewTempHome());
             DataCache cache = await LoadedVanillaCacheAsync();
             try {

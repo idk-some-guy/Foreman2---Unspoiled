@@ -16,8 +16,8 @@ namespace Foreman.Mac.UiTests.QuickAdd {
             AddBrowserViewModel vm = shell.BrowserVm;
             vm.ShowUnavailable = true;
 
-            BrowserSection? fluidRecipes = vm.Sections.FirstOrDefault(s => s.Cells.Any(c => c.Candidate.Entry.Name == "sulfuric-acid"));
-            BrowserSection? rawMaterial = vm.Sections.FirstOrDefault(s => s.Cells.Any(c => c.Candidate.Entry.Name == "carbon"));
+            BrowserSection? fluidRecipes = vm.Sections.FirstOrDefault(s => s.Cells.Any(c => c.Candidate.Entry!.Name == "sulfuric-acid"));
+            BrowserSection? rawMaterial = vm.Sections.FirstOrDefault(s => s.Cells.Any(c => c.Candidate.Entry!.Name == "carbon"));
 
             Assert.NotNull(fluidRecipes);
             Assert.NotNull(rawMaterial);

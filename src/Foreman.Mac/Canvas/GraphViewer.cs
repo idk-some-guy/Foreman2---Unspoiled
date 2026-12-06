@@ -124,6 +124,9 @@ namespace Foreman.Mac.Canvas {
                 AutoconnectSelectionInputs = AutoconnectSelectionInputs,
                 AutoconnectSelectionOutputs = AutoconnectSelectionOutputs,
                 LogisticsLookup = () => Graph.Logistics,
+                NetworksLookup = () => Graph.NetworkCounts,
+                PullItemRequested = static _ => { },
+                ShowNetworkRequested = static _ => { },
                 DomainLinkLookup = id => Session.TryGetDomainLink(id, out NodeLink? domain) ? domain : null,
                 DomainNodeLookup = id => Session.TryGetDomainNode(id, out BaseNode? domain) ? domain : null,
                 PartnerLookup = PartnerOf,
@@ -137,11 +140,18 @@ namespace Foreman.Mac.Canvas {
             Session.LinkViewModelAdded += OnLinkViewModelAdded;
             Session.LinkViewModelRemoved += OnLinkViewModelRemoved;
             Session.NodeValuesUpdated += (_, _) => UpdateNodeVisuals();
-            Graph.LogisticsUpdated += (_, _) => LogisticsChanged?.Invoke(this, EventArgs.Empty);
+            Graph.LogisticsUpdated += (_, _) => RefreshNetworkNodes();
+            Session.NetworksChanged += (_, _) => RefreshNetworkNodes();
             Session.GraphCleared += OnGraphCleared;
             Session.Attach();
 
             KitSkia.TokenBridge.Changed += OnTokenBridgeChanged;
+        }
+
+        private void RefreshNetworkNodes() {
+            foreach (NetworkNodeElement node in NodeElements.OfType<NetworkNodeElement>())
+                node.RequestStateUpdate();
+            LogisticsChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void OnTokenBridgeChanged(object? sender, EventArgs e) {
@@ -719,9 +729,11 @@ namespace Foreman.Mac.Canvas {
             ISupplierNodeViewModel supplier => new SupplierNodeElement(Context, supplier),
             IConsumerNodeViewModel consumer => new ConsumerNodeElement(Context, consumer),
             IPassthroughNodeViewModel passthrough => new PassthroughNodeElement(Context, passthrough),
+            IRocketSiloNodeViewModel silo => new RocketSiloNodeElement(Context, silo),
             IRecipeNodeViewModel recipe => new RecipeNodeElement(Context, recipe),
             ISpoilNodeViewModel spoil => new SpoilNodeElement(Context, spoil),
             IPlantNodeViewModel plant => new PlantNodeElement(Context, plant),
+            INetworkNodeViewModel network => new NetworkNodeElement(Context, network),
             _ => null,
         };
     }

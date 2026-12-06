@@ -47,6 +47,28 @@ namespace Foreman.Mac.UiTests.Canvas {
         }
 
         [AvaloniaFact]
+        public void PlusMaster_IsTheKitPlusTwelveScaledIntoTheTwentyBox() {
+            Assert.True(Application.Current!.TryGetResource("Kit.Glyph.Plus.12", null, out object? value));
+            var kit = Assert.IsAssignableFrom<Avalonia.Media.Geometry>(value).Bounds;
+            SKRect master = GlyphPaths.Get("Kit.Glyph.Plus").Bounds;
+            const double scale = 20.0 / 12.0;
+
+            Assert.Equal(kit.Left * scale, master.Left, 0.01);
+            Assert.Equal(kit.Top * scale, master.Top, 0.01);
+            Assert.Equal(kit.Right * scale, master.Right, 0.01);
+            Assert.Equal(kit.Bottom * scale, master.Bottom, 0.01);
+        }
+
+        [AvaloniaFact]
+        public void Tokens_NodeNetworkBridged() {
+            InBothThemes(tokens => {
+                var variant = Application.Current!.ActualThemeVariant;
+                Assert.Equal(TokenBridge.ColorIn("Foreman.Color.NodeNetwork", variant), tokens.NodeNetwork);
+                Assert.Equal(variant == Avalonia.Styling.ThemeVariant.Dark ? new SKColor(0x9D, 0x8C, 0xFF) : new SKColor(0x5E, 0x4F, 0xD6), tokens.NodeNetwork);
+            });
+        }
+
+        [AvaloniaFact]
         public void AnnotationChrome_ReadsTokens_InBothAppearances() {
             InBothThemes(tokens => {
                 using SKSurface surface = SKSurface.Create(new SKImageInfo(2 * Half, 2 * Half));

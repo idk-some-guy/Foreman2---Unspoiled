@@ -559,6 +559,50 @@ namespace Foreman.Mac.Kit.Tests.Controls {
             popup.IsOpen = true;
             Assert.Equal(0, popup.Menu.HighlightedIndex);
         }
+
+        [AvaloniaFact]
+        public void ActionItems_FollowASeparator_AndRunTheCommandWithoutChangingTheSelection() {
+            using var fixture = new KitFixture();
+            PopUp popup = Themed("Alpha", "Beta");
+            popup.ActionItems.Add("New Network");
+            var command = new TestCommand();
+            popup.Command = command;
+            fixture.Window.Content = popup;
+            Dispatcher.UIThread.RunJobs();
+            popup.IsOpen = true;
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(["Alpha", "Beta", "", "New Network"], popup.Menu.Items.Select(i => i.Text));
+            Assert.True(popup.Menu.Items[2].IsSeparator);
+            Assert.False(popup.Menu.Items[3].IsChecked);
+
+            popup.Menu.Items[3].Activate!();
+
+            Assert.Equal("New Network", command.Parameter);
+            Assert.Equal("Alpha", popup.SelectedItem);
+        }
+
+        [AvaloniaFact]
+        public void ActionItems_AreSkippedByTheClosedArrowKeys_AndKeepAnActionOnlyPopUpEnabled() {
+            using var fixture = new KitFixture();
+            PopUp popup = Themed("Alpha", "Beta");
+            popup.ActionItems.Add("New Network");
+            var command = new TestCommand();
+            popup.Command = command;
+            fixture.Window.Content = popup;
+            Dispatcher.UIThread.RunJobs();
+            popup.SelectedItem = "Beta";
+
+            popup.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+
+            Assert.False(command.Invoked);
+            Assert.Equal("Beta", popup.SelectedItem);
+
+            var actionOnly = new PopUp { Theme = KitPopUpTheme() };
+            actionOnly.ActionItems.Add("New Network");
+            Assert.True(actionOnly.IsEnabled);
+            Assert.Equal(["New Network"], actionOnly.Menu.Items.Select(i => i.Text));
+        }
     }
 
     [Collection(KitScaleGroup.Name)]

@@ -7,7 +7,7 @@
              xmlns:m="using:Foreman.Mac.Kit"
              x:Class="Foreman.Mac.Views.Inspector.RecipeSegmentView"
              x:DataType="vm:RecipeSegmentViewModel">
-  <StackPanel Spacing="0">
+  <StackPanel Name="Sections" Spacing="0">
     <kit:InspectorGroup Header="Recipe" Theme="{StaticResource Kit.InspectorGroup}">
       <StackPanel Spacing="{DynamicResource Foreman.Space.Space2}">
         <Grid>
@@ -44,7 +44,7 @@
 
     <Border Classes="inspector-group-rule" Height="1" Background="{DynamicResource Foreman.Color.Border}" />
 
-    <kit:InspectorGroup Header="Rate" Theme="{StaticResource Kit.InspectorGroup}">
+    <kit:InspectorGroup Name="RateGroup" Header="Rate" Theme="{StaticResource Kit.InspectorGroup}">
       <kit:FormGroup Theme="{StaticResource Kit.FormGroup}">
         <kit:FormRow Theme="{StaticResource Kit.FormRow}" Label="Rate unit" LabelColumn="Inspector">
           <ctrl:PopUp Name="RateUnitPopUp" Theme="{StaticResource Kit.PopUp}" />
@@ -52,7 +52,7 @@
         <kit:FormRow Theme="{StaticResource Kit.FormRow}" Label="Mode" LabelColumn="Inspector">
           <ctrl:Segmented Name="RateMode" Theme="{StaticResource Kit.Segmented}" Classes="mini" />
         </kit:FormRow>
-        <kit:FormRow Theme="{StaticResource Kit.FormRow}" Label="Buildings" LabelColumn="Inspector">
+        <kit:FormRow Name="BuildingsRow" Theme="{StaticResource Kit.FormRow}" Label="Buildings" LabelColumn="Inspector">
           <ctrl:Stepper Name="AssemblerCountValue" Theme="{StaticResource Kit.Stepper}" Minimum="0" Decimals="2"
                         IsEnabled="{Binding IsFixedRate}" Value="{Binding AssemblerCount, Mode=TwoWay}" />
         </kit:FormRow>
@@ -70,7 +70,7 @@
       </kit:FormGroup>
     </kit:InspectorGroup>
 
-    <Border Classes="inspector-group-rule" Height="1" Background="{DynamicResource Foreman.Color.Border}" />
+    <Border Name="RateRule" Classes="inspector-group-rule" Height="1" Background="{DynamicResource Foreman.Color.Border}" />
 
     <kit:InspectorGroup Header="Assembler" Theme="{StaticResource Kit.InspectorGroup}">
       <StackPanel Spacing="0">

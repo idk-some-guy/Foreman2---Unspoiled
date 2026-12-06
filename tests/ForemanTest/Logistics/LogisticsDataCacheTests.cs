@@ -109,9 +109,9 @@ namespace ForemanTest.Logistics {
         }
 
         [TestMethod]
-        public async Task CurrentVersion_Is2() {
+        public async Task CurrentVersion_Is3() {
             int current = PresetExportFormat.CurrentVersion;
-            Assert.AreEqual(2, current);
+            Assert.AreEqual(3, current);
             DataCache dc = await PresetDataCacheFixture.GetLoadedAsync(PresetDataCacheFixture.Vanilla21);
             Assert.IsFalse(PresetExportFormat.IsOutdated(dc));
         }

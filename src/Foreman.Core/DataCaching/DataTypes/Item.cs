@@ -14,6 +14,8 @@ namespace Foreman.DataCaching.DataTypes {
         int StackSize { get; }
 
         double Weight { get; }
+        string? SendToOrbitMode { get; }
+        bool IsLaunchable { get; }
         double IngredientToWeightCoefficient { get; }
         double FuelValue { get; }
         double PollutionMultiplier { get; }
@@ -50,6 +52,8 @@ namespace Foreman.DataCaching.DataTypes {
         public int StackSize { get; set; }
 
         public double Weight { get; set; }
+        public string? SendToOrbitMode { get; internal set; }
+        public bool IsLaunchable => SendToOrbitMode is not null and not "not-sendable" && Weight > 0;
         public double IngredientToWeightCoefficient { get; set; }
         public double FuelValue { get; internal set; }
         public double PollutionMultiplier { get; internal set; }

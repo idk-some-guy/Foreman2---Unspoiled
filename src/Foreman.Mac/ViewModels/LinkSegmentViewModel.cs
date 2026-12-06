@@ -11,7 +11,9 @@ using Foreman.Mac.Views.Logistics;
 using Foreman.Mac.Views.Research;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
+using Foreman.Mac.Views.Networks;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -44,6 +46,10 @@ namespace Foreman.Mac.ViewModels {
             RevertKindCommand = new RelayCommand(() => Editor.SetLinkTransport(Id, null));
             RevertBeltCommand = new RelayCommand(() => Editor.SetLinkBelt(Id, null));
             RevertPumpCommand = new RelayCommand(() => Editor.SetLinkPump(Id, null));
+            ShowNetworkCommand = new RelayCommand(() => {
+                if (LinkedNetwork is { } network)
+                    NetworkRequested?.Invoke(this, network);
+            });
             session.Graph.LogisticsUpdated += OnLogisticsUpdated;
             Refresh();
         }
@@ -51,6 +57,7 @@ namespace Foreman.Mac.ViewModels {
         public LinkId Id { get; }
         public event EventHandler<LinkId>? ShowLinkRequested;
         public event EventHandler? Refreshed;
+        public event EventHandler<Network>? NetworkRequested;
 
         private IProductionGraphEditor Editor => session.Editor;
         private ProductionGraph Graph => session.Graph;
@@ -60,6 +67,20 @@ namespace Foreman.Mac.ViewModels {
         public string Subtitle { get; private set; } = "";
         public string AccessibleLabel { get; private set; } = "";
         public string RateText { get; private set; } = "";
+        public bool RateIsShort { get; private set; }
+
+        public Network? LinkedNetwork { get; private set; }
+        public bool IsNetworkLink => LinkedNetwork is not null;
+        public const string NetworkKindNote = "Set by the network node. Links into and out of a network node use its kind.";
+        public string NetworkGroupTitle { get; private set; } = "";
+        public string NetworkName { get; private set; } = "";
+        public string? ShortText { get; private set; }
+        public bool ShowsFigure { get; private set; }
+        public string FigureLabel { get; private set; } = "";
+        public string FigureText { get; private set; } = "";
+        public string FigureNote { get; private set; } = "";
+        public string FigureSpoken { get; private set; } = "";
+        public ICommand ShowNetworkCommand { get; }
 
         public IReadOnlyList<TransportKind> Kinds { get; private set; } = [];
         public IReadOnlyList<string> KindItems { get; private set; } = [];
@@ -240,13 +261,14 @@ namespace Foreman.Mac.ViewModels {
             Subtitle = $"Link · {supplier} → {consumer}";
             AccessibleLabel = $"{itemName}, link from {supplier} to {consumer}";
             RateText = LogisticsText.Rate(domain.ThroughputPerSec, unit);
+            BuildNetwork(itemName, unit);
 
             Kinds = TransportKinds.AllowedFor(item);
             KindItems = [.. Kinds.Select(KindName)];
             SelectedKind = domain.EffectiveTransport;
             TransportKind defaultKind = DefaultKind;
             IsKindOverridden = domain.Transport is TransportKind overridden && overridden != defaultKind;
-            KindNote = IsKindOverridden ? "Graph default: " + KindName(defaultKind) : null;
+            KindNote = IsNetworkLink ? NetworkKindNote : IsKindOverridden ? "Graph default: " + KindName(defaultKind) : null;
             KindHelp = "Graph default: " + KindName(defaultKind) + ".";
 
             DataCache? cache = item.Item?.Owner;
@@ -268,12 +290,40 @@ namespace Foreman.Mac.ViewModels {
             CountGroupTitle = SelectedKind switch { TransportKind.Belt => "Belts", TransportKind.Pumped => "Pumps", _ => "Pipeline" };
             ShowsMode = hasUnits && hasData;
             ModeName = isPumped ? "Pump count" : "Belt count";
-            NoCountNote = SelectedKind switch {
-                TransportKind.Train => "Train links have no count yet. It comes with global nodes.",
-                TransportKind.Bots => "Bot links have no count yet. It comes with global nodes.",
-                _ => null,
-            };
+            NoCountNote = !IsNetworkLink && SelectedKind is TransportKind.Train or TransportKind.Bots ? NetworkText.OrdinaryLinkNote(SelectedKind) : null;
             BuildCount(count, unit, isBelt, isPumped);
+        }
+
+        private void BuildNetwork(string itemName, ProductionGraph.RateUnit unit) {
+            LinkedNetwork = domain.NetworkEnd?.Network;
+            RateIsShort = false;
+            ShortText = null;
+            ShowsFigure = false;
+            if (LinkedNetwork is not { } network)
+                return;
+            bool trains = network.Kind == NetworkKind.Train;
+            NetworkGroupTitle = trains ? "Train" : "Bots";
+            NetworkName = network.Name;
+            NetworkLinkCount? count = Graph.NetworkCounts.For(domain);
+            if (count is { ShortPerSec: > 0 }) {
+                double wanted = domain.ThroughputPerSec + count.ShortPerSec;
+                RateText = $"{NodeCardPainter.Number(domain.ThroughputPerSec * ProductionGraph.RateMultiplierFor(unit))} of {LogisticsText.Rate(wanted, unit)}";
+                RateIsShort = true;
+                ShortText = NetworkText.Shortage(Graph, Graph.NetworkCounts, network, domain.Item, unit);
+            }
+            if (trains && Graph.NetworkFigures.HasData && count is not null) {
+                ShowsFigure = true;
+                FigureLabel = "Loads";
+                FigureText = NetworkText.LoadsRate(count.LoadsPerMinute);
+                FigureNote = $"Wagon loads of {itemName} on this link.";
+                FigureSpoken = $"Loads, {NetworkText.SpokenLoadsRate(count.LoadsPerMinute)}";
+            } else if (!trains && count?.RobotsShare is int share && Graph.NetworkCounts.For(network)?.Robots is int robots) {
+                ShowsFigure = true;
+                FigureLabel = "Robots";
+                FigureText = $"about {share} of {robots}";
+                FigureNote = $"This link’s share of {network.Name}.";
+                FigureSpoken = $"Robots, about {share} of {robots}";
+            }
         }
 
         private void BuildEntity(DataCache? cache, ProductionGraph.RateUnit unit, bool isBelt, bool isPumped, bool hasData) {

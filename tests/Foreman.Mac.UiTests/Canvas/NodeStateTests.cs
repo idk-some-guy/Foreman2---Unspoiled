@@ -186,6 +186,8 @@ namespace Foreman.Mac.UiTests.Canvas {
             public bool IsOverproducing() => inner.IsOverproducing();
             public bool IsOverproducing(ItemQualityPair item) => inner.IsOverproducing(item);
             public bool ManualRateNotMet() => inner.ManualRateNotMet();
+            public bool CanTakeInput(ItemQualityPair item) => inner.CanTakeInput(item);
+            public bool CanGiveOutput(ItemQualityPair item) => inner.CanGiveOutput(item);
             public event EventHandler? NodeStateChanged;
             public event EventHandler? NodeValuesChanged { add => inner.NodeValuesChanged += value; remove => inner.NodeValuesChanged -= value; }
             public event PropertyChangedEventHandler? PropertyChanged { add => inner.PropertyChanged += value; remove => inner.PropertyChanged -= value; }

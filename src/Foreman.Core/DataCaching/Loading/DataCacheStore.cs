@@ -19,6 +19,12 @@ namespace Foreman.DataCaching.Loading {
         public Dictionary<string, IBelt> Belts { get; } = [];
         public Dictionary<string, IInserter> Inserters { get; } = [];
         public Dictionary<string, IPump> Pumps { get; } = [];
+        public Dictionary<string, IRocketSilo> RocketSilos { get; } = [];
+        public Dictionary<string, IRobot> Robots { get; } = [];
+        public Dictionary<string, IRoboport> Roboports { get; } = [];
+        public Dictionary<string, ICargoWagon> CargoWagons { get; } = [];
+        public Dictionary<string, IFluidWagon> FluidWagons { get; } = [];
+        public double? RocketLiftWeight { get; set; }
         public List<IItem> SciencePacks { get; } = [];
         public Dictionary<IItem, ICollection<IItem>> SciencePackPrerequisites { get; } = [];
 

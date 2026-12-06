@@ -2,12 +2,15 @@ using Foreman.DataCaching;
 using Foreman.Graph;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Foreman.Mac.Canvas.Elements {
+    public readonly record struct LinkDragInfo(ItemQualityPair Item, LinkType Origin);
+
     //Mirrors upstream's LOD enum (nested in ProductionGraphViewer). Low = names/icons only, Medium = adds
     //assembler/beacon icons, High = adds the percentage stat block. Only Spoil/Plant read this directly in
     //this task; Assembler/Beacon LOD gating lands with RecipeNodeElement.
@@ -44,6 +47,13 @@ namespace Foreman.Mac.Canvas.Elements {
         public Func<NodeId, BaseNode?>? DomainNodeLookup { get; set; }
         public Func<LinkElement, LinkElement?>? PartnerLookup { get; set; }
 
+        public Func<NetworkReport>? NetworksLookup { get; set; }
+        public NetworkReport Networks => NetworksLookup?.Invoke() ?? NetworkReport.Empty;
+        public Action<NetworkNode>? PullItemRequested { get; set; }
+        public Action<Network>? ShowNetworkRequested { get; set; }
+        public Func<TimeSpan>? MotionClock { get; set; }
+        public Action? MotionRequested { get; set; }
+
         public bool IsLogisticsLayerShown => ShowLogistics || LogisticsFade is > 0;
         public float LogisticsOpacity => LogisticsFade ?? 1f;
 
@@ -57,6 +67,9 @@ namespace Foreman.Mac.Canvas.Elements {
 
         public ItemTabElement? HoveredTab { get; set; }
         public ItemTabElement? ArmedTab { get; set; }
+        public BaseNodeElement? HoveredNode { get; set; }
+        public BaseNodeElement? DropTarget { get; set; }
+        public LinkDragInfo? LinkDrag { get; set; }
 
         public Func<ProductionGraph.RateUnit>? RateUnitLookup { get; set; }
         public ProductionGraph.RateUnit RateUnit => RateUnitLookup?.Invoke() ?? ProductionGraph.RateUnit.Per1Sec;

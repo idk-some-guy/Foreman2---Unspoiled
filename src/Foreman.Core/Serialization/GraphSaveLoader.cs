@@ -2,6 +2,7 @@
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using System;
@@ -14,10 +15,12 @@ namespace Foreman.Serialization {
         private sealed class GraphImportContext(
             Dictionary<string, IQuality?> qualityLinks,
             Dictionary<long, IRecipe> recipeLinks,
-            Dictionary<long, IPlantProcess> plantProcessLinks) {
+            Dictionary<long, IPlantProcess> plantProcessLinks,
+            Dictionary<int, Network> networkLinks) {
             public Dictionary<string, IQuality?> QualityLinks { get; } = qualityLinks;
             public Dictionary<long, IRecipe> RecipeLinks { get; } = recipeLinks;
             public Dictionary<long, IPlantProcess> PlantProcessLinks { get; } = plantProcessLinks;
+            public Dictionary<int, Network> NetworkLinks { get; } = networkLinks;
         }
 
         public static ProductionGraph.NewNodeBatch LoadProductionGraph(
@@ -39,13 +42,16 @@ namespace Foreman.Serialization {
                 if (applySolverSettings)
                     ApplyLogisticsDefaults(graph, cache, document);
 
+                foreach (NetworkSaveData network in document.Networks)
+                    import.NetworkLinks[network.Id] = graph.ResolveLoadedNetwork(network);
+
                 foreach (GraphNodeSaveData nodeData in document.Nodes) {
                     BaseNode? newNode = CreateNode(graph, cache, import, nodeData, newNodeCollection);
                     if (newNode is not null)
                         oldNodeIndices[nodeData.NodeId] = newNode;
                 }
 
-                foreach (GraphLinkSaveData link in document.Links) {
+                foreach (GraphLinkSaveData link in document.Links.OrderBy(l => oldNodeIndices.TryGetValue(l.ConsumerId, out BaseNode? target) && target is NetworkNode ? 0 : 1)) {
                     if (!oldNodeIndices.TryGetValue(link.SupplierId, out BaseNode? supplier)
                         || !oldNodeIndices.TryGetValue(link.ConsumerId, out BaseNode? consumer))
                         continue;
@@ -57,16 +63,18 @@ namespace Foreman.Serialization {
                         ? new ItemQualityPair(cache.Items[link.ItemName], quality)
                         : new ItemQualityPair(cache.MissingItems[link.ItemName], quality);
 
-                    if (LinkChecker.IsPossibleConnection(item, supplier, consumer)) {
-                        NodeLink created = graph.CreateLink(supplier, consumer, item, link.Routing ?? defaultLinkRouting);
+                    if (LinkChecker.IsPossibleConnection(item, supplier, consumer) || LinkChecker.IsRestorablePull(item, supplier, consumer)) {
+                        NodeLink created = graph.CreateLink(supplier, consumer, item, link.Routing ?? defaultLinkRouting, restoring: true);
                         created.Waypoints = [.. link.Waypoints];
                         ApplyLinkLogistics(created, cache, link);
                         newNodeCollection.NewLinks.Add(created);
                     }
                 }
 
+                ApplyCargoRates(document, cache, import, oldNodeIndices);
+
                 if (applyResearch)
-                    graph.Research = ReadResearch(document.Research);
+                    graph.Research = ReadResearch(document.Research, cache);
             } catch (Exception e) {
                 ErrorLogging.LogException(e, "Error loading nodes into production graph");
                 graph.DeleteNodes(newNodeCollection.NewNodes);
@@ -84,7 +92,7 @@ namespace Foreman.Serialization {
             cache.ProcessImportedBeaconsSet(document.IncludedBeacons);
             Dictionary<long, IRecipe> recipeLinks = cache.ProcessImportedRecipesSet(document.IncludedRecipes);
             Dictionary<long, IPlantProcess> plantProcessLinks = cache.ProcessImportedPlantProcessesSet(document.IncludedPlantProcesses);
-            return new GraphImportContext(qualityLinks, recipeLinks, plantProcessLinks);
+            return new GraphImportContext(qualityLinks, recipeLinks, plantProcessLinks, []);
         }
 
         private static void ApplySolverSettings(
@@ -127,6 +135,20 @@ namespace Foreman.Serialization {
             link.FixedPumps = data.FixedPumps is int pumps ? Math.Clamp(pumps, 1, 99) : null;
         }
 
+        private static void ApplyCargoRates(ProductionGraphSaveDocument document, DataCache cache, GraphImportContext import, Dictionary<int, BaseNode> nodes) {
+            foreach (RocketSiloNodeSaveData data in document.Nodes.OfType<RocketSiloNodeSaveData>()) {
+                if (!nodes.TryGetValue(data.NodeId, out BaseNode? node) || node is not RocketSiloNode silo)
+                    continue;
+                foreach (CargoSaveData cargo in data.Cargo) {
+                    if (!import.QualityLinks.TryGetValue(cargo.QualityName, out IQuality? quality) || quality is null)
+                        continue;
+                    ItemQualityPair item = silo.CargoItems.FirstOrDefault(i => i.Item?.Name == cargo.ItemName && i.Quality == quality);
+                    if (item)
+                        silo.StoreCargoRate(item, new CargoRate(cargo.RateType, cargo.DesiredPerSec));
+                }
+            }
+        }
+
         private static void ApplyInputLogistics(RecipeNode node, DataCache cache, RecipeNodeSaveData data) {
             foreach ((string itemName, InputLogisticsSaveData input) in data.Inputs) {
                 IInserter? inserter = input.InserterName is not null && cache.Inserters.TryGetValue(input.InserterName, out IInserter? found) ? found : null;
@@ -135,20 +157,20 @@ namespace Foreman.Serialization {
             }
         }
 
-        private static ResearchState ReadResearch(ResearchSaveData? data) {
+        private static ResearchState ReadResearch(ResearchSaveData? data, DataCache cache) {
             if (data is null)
                 return ResearchState.None;
 
             ResearchSource? source = data.SaveName is not null && data.SavePath is not null && data.SyncedAtUtc is DateTime syncedAt
                 ? new ResearchSource(data.SaveName, data.SavePath, data.TicksPlayed, syncedAt)
                 : null;
-            return new ResearchState(
+            return ResearchStateMapper.MoveRocketPart(new ResearchState(
                 source,
                 ReadFields(data.Values),
                 ReadFields(data.SyncedValues),
                 data.RecipeProductivity,
                 data.SyncedRecipeProductivity,
-                data.Technologies);
+                data.Technologies), cache);
         }
 
         private static Dictionary<ResearchField, double> ReadFields(IReadOnlyDictionary<string, double> values) {
@@ -171,6 +193,7 @@ namespace Foreman.Serialization {
                 PassthroughNodeSaveData passthrough => CreatePassthroughNode(graph, cache, import, passthrough, newNodeCollection),
                 SpoilNodeSaveData spoil => CreateSpoilNode(graph, cache, import, spoil, newNodeCollection),
                 PlantNodeSaveData plant => CreatePlantNode(graph, cache, import, plant, newNodeCollection),
+                NetworkNodeSaveData network => CreateNetworkNode(graph, cache, import, network, newNodeCollection),
                 RecipeNodeSaveData recipe => CreateRecipeNode(graph, cache, import, recipe, newNodeCollection),
                 _ => null
             };
@@ -278,6 +301,22 @@ namespace Foreman.Serialization {
             return TrackCreatedNode(newNodeCollection, node);
         }
 
+        private static BaseNode? CreateNetworkNode(
+            ProductionGraph graph,
+            DataCache cache,
+            GraphImportContext import,
+            NetworkNodeSaveData data,
+            ProductionGraph.NewNodeBatch newNodeCollection) {
+            NetworkNode node = import.NetworkLinks.TryGetValue(data.NetworkId, out Network? network)
+                ? graph.CreateNetworkNode(network, data.Location)
+                : graph.CreateDetachedNetworkNode(data.Location);
+            node.StationInserter = data.StationInserterName is not null && cache.Inserters.TryGetValue(data.StationInserterName, out IInserter? inserter) ? inserter : null;
+            node.InsertersPerWagon = Math.Clamp(data.InsertersPerWagon, 1, 12);
+            node.StationPump = data.StationPumpName is not null && cache.Pumps.TryGetValue(data.StationPumpName, out IPump? pump) ? pump : null;
+            node.PumpsPerWagon = Math.Clamp(data.PumpsPerWagon, 1, 3);
+            return TrackCreatedNode(newNodeCollection, node);
+        }
+
         private static BaseNode? CreateRecipeNode(
             ProductionGraph graph,
             DataCache cache,
@@ -289,6 +328,7 @@ namespace Foreman.Serialization {
             if (!import.RecipeLinks.TryGetValue(data.RecipeId, out IRecipe? recipe))
                 return null;
 
+            IRocketSilo? silo = data is RocketSiloNodeSaveData ? cache.SiloFor(recipe) : null;
             BaseNode? newNode = null;
             graph.CreateRecipeNodeWithSetup(new RecipeQualityPair(recipe, recipeQuality), data.Location, rNode => {
                 var rNodeController = (RecipeNodeController)rNode.Controller;
@@ -341,8 +381,11 @@ namespace Foreman.Serialization {
                 }
 
                 newNodeCollection.NewNodes.Add(rNode);
+                if (rNode is RocketSiloNode siloNode && data is RocketSiloNodeSaveData siloData)
+                    siloNode.TypedLaunchSeconds = siloData.LaunchSeconds is double seconds ? Math.Clamp(seconds, 1, 600) : null;
+
                 newNode = rNode;
-            });
+            }, silo);
 
             return newNode;
         }

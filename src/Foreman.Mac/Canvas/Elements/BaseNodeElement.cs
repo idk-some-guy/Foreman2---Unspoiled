@@ -47,10 +47,10 @@ namespace Foreman.Mac.Canvas.Elements {
         protected static int PassthroughNodeWidth => WidthD * 3;
         protected static int MinWidth => WidthD * 6;
 
-        protected List<ItemTabElement> InputTabs { get; set; }
-        protected List<ItemTabElement> OutputTabs { get; set; }
+        protected internal List<ItemTabElement> InputTabs { get; set; }
+        protected internal List<ItemTabElement> OutputTabs { get; set; }
 
-        internal IReadOnlyList<ItemTabElement> ItemTabs => [.. OutputTabs, .. InputTabs];
+        internal virtual IReadOnlyList<ItemTabElement> ItemTabs => [.. OutputTabs, .. InputTabs];
 
         private bool nodeStateRequiresUpdate;
         private bool nodeValuesRequireUpdate;
@@ -101,9 +101,9 @@ namespace Foreman.Mac.Canvas.Elements {
         protected virtual void UpdateValues() {
             bool shortOfSupply = FlowUndersupplied;
             foreach (ItemTabElement tab in InputTabs)
-                tab.UpdateValues(ViewModel.GetConsumeRate(tab.Item), 0, false, shortOfSupply);
+                tab.UpdateValues(ViewModel.GetConsumeRate(tab.Item), 0, false, InputTabShort(tab.Item, shortOfSupply));
             foreach (ItemTabElement tab in OutputTabs)
-                tab.UpdateValues(ViewModel.GetSupplyRate(tab.Item), ViewModel.GetSupplyUsedRate(tab.Item), ViewModel.IsOverproducing(tab.Item), false);
+                tab.UpdateValues(ViewModel.GetSupplyRate(tab.Item), ViewModel.GetSupplyUsedRate(tab.Item), ViewModel.IsOverproducing(tab.Item), OutputTabShort(tab.Item));
             LayoutNode();
         }
 
@@ -117,6 +117,11 @@ namespace Foreman.Mac.Canvas.Elements {
             new(ViewModel.RateType, ViewModel.KeyNode, ViewModel.KeyNodeTitle, ViewModel.DesiredRate, ViewModel.DesiredSetValue, ViewModel.NodeDirection, Context.RateUnit, SimpleDraw, Context.RoundAssemblerCount, BadgeKind(), SolveState, Context.IconsOnly, Context.IsTextLegible(TokenBridge.Current.CanvasFontSize), InserterSignature);
 
         protected virtual bool SimpleDraw => false;
+        protected virtual bool OutputTabShort(ItemQualityPair item) => false;
+        protected virtual bool InputTabShort(ItemQualityPair item, bool nodeShort) => nodeShort;
+        protected virtual bool TabsStale => false;
+        protected virtual bool ShowsShortBadge => Context.FlagOUSuppliedNodes && FlowUndersupplied;
+        internal virtual bool ShowsDropTarget => false;
         protected virtual int InserterSignature => 0;
         private IReadOnlyList<NodeText> texts = [];
         private SKRect titleIconRect;
@@ -192,7 +197,7 @@ namespace Foreman.Mac.Canvas.Elements {
                 return NodeBadgeKind.Unavailable;
             if (ViewModel.State == NodeState.Error)
                 return NodeBadgeKind.Error;
-            if (Context.FlagOUSuppliedNodes && FlowUndersupplied)
+            if (ShowsShortBadge)
                 return NodeBadgeKind.Undersupplied;
             if (ViewModel.State == NodeState.Warning)
                 return NodeBadgeKind.Warning;
@@ -337,7 +342,10 @@ namespace Foreman.Mac.Canvas.Elements {
             bool up = ViewModel.NodeDirection == NodeDirection.Up;
             PlaceTabs(OutputTabs, up);
             PlaceTabs(InputTabs, !up);
+            AfterTabsPlaced(up);
         }
+
+        protected virtual void AfterTabsPlaced(bool outputsOnTop) { }
 
         private void PlaceTabs(List<ItemTabElement> tabs, bool topEdge) {
             CanvasTokens tokens = TokenBridge.Current;
@@ -363,18 +371,43 @@ namespace Foreman.Mac.Canvas.Elements {
         }
 
         //Resolves a tab by item for LinkElement's endpoint lookup (upstream BaseNodeElement.cs:156-168).
-        public ItemTabElement GetOutputLineItemTab(ItemQualityPair item) {
-            if (nodeStateRequiresUpdate)
-                UpdateState();
-            nodeStateRequiresUpdate = false;
-            return OutputTabs.First(it => it.Item == item);
+        public virtual ItemTabElement GetOutputLineItemTab(ItemQualityPair item) {
+            RefreshState();
+            return OutputTabs.FirstOrDefault(it => it.Item == item) ?? MissingTab(LinkType.Output, item);
         }
 
-        public ItemTabElement GetInputLineItemTab(ItemQualityPair item) {
-            if (nodeStateRequiresUpdate)
+        public virtual ItemTabElement GetInputLineItemTab(ItemQualityPair item) {
+            RefreshState();
+            return InputTabs.FirstOrDefault(it => it.Item == item) ?? MissingTab(LinkType.Input, item);
+        }
+
+        private readonly Dictionary<(LinkType, ItemQualityPair), ItemTabElement> missingTabs = [];
+
+        private protected virtual ItemTabElement MissingTab(LinkType type, ItemQualityPair item) {
+            if (!missingTabs.TryGetValue((type, item), out ItemTabElement? tab)) {
+                tab = new ItemTabElement(item, type, Context, this) { Preview = true };
+                SubElements.Remove(tab);
+                missingTabs[(type, item)] = tab;
+            }
+            CanvasTokens tokens = TokenBridge.Current;
+            bool topEdge = (type == LinkType.Output) == (ViewModel.NodeDirection == NodeDirection.Up);
+            float y = topEdge ? Top - tokens.NodeTabOverhang + (tokens.NodeTabHeight / 2) : -Top + tokens.NodeTabOverhang - (tokens.NodeTabHeight / 2);
+            tab.Location = new Point(0, (int)Math.Round(y));
+            return tab;
+        }
+
+        public override void Dispose() {
+            foreach (ItemTabElement tab in missingTabs.Values)
+                tab.Dispose();
+            missingTabs.Clear();
+            base.Dispose();
+            GC.SuppressFinalize(this);
+        }
+
+        private protected void RefreshState() {
+            if (nodeStateRequiresUpdate || TabsStale)
                 UpdateState();
             nodeStateRequiresUpdate = false;
-            return InputTabs.First(it => it.Item == item);
         }
 
         public override void UpdateVisibility(Rectangle graphZone, int xborder = 0, int yborder = 0) {
@@ -394,7 +427,7 @@ namespace Foreman.Mac.Canvas.Elements {
         }
 
         public override void PrePaint() {
-            if (!ReferenceEquals(layoutTokens, TokenBridge.Current) || layoutDetail != Context.LevelOfDetail || layoutInputs != CurrentInputs())
+            if (!ReferenceEquals(layoutTokens, TokenBridge.Current) || layoutDetail != Context.LevelOfDetail || layoutInputs != CurrentInputs() || TabsStale)
                 nodeStateRequiresUpdate = true;
             if (nodeStateRequiresUpdate)
                 UpdateState();
@@ -414,7 +447,7 @@ namespace Foreman.Mac.Canvas.Elements {
 
         internal string NodeName => DisplayName;
 
-        internal string AutomationName {
+        internal virtual string AutomationName {
             get {
                 var parts = new List<string> { DisplayName, TypeWord };
                 if (SolveState != NodeSolveState.NeverSolved && AutomationBuilding() is string building)
@@ -430,7 +463,7 @@ namespace Foreman.Mac.Canvas.Elements {
             }
         }
 
-        internal string AutomationHelpText => "Actions: Delete, Flip, Auto-connect, Show Inspector" + (ViewModel.State == NodeState.Error ? ", Fix Errors" : "");
+        internal virtual string AutomationHelpText => "Actions: Delete, Flip, Auto-connect, Show Inspector" + (ViewModel.State == NodeState.Error ? ", Fix Errors" : "");
 
         private string TypeWord => ViewModel.NodeType switch {
             NodeType.Supplier => "source",
@@ -438,6 +471,8 @@ namespace Foreman.Mac.Canvas.Elements {
             NodeType.Passthrough => "passthrough",
             NodeType.Recipe => "recipe",
             NodeType.Spoil => "spoil",
+            NodeType.Network => "network",
+            NodeType.RocketSilo => "recipe",
             _ => "plant",
         };
 
@@ -461,7 +496,7 @@ namespace Foreman.Mac.Canvas.Elements {
             return rest.StartsWith(' ') ? rest[1..] : rest;
         }
 
-        private IEnumerable<string> StateWords() {
+        private protected IEnumerable<string> StateWords() {
             if (Unavailable)
                 yield return "unavailable";
             if (ViewModel.State == NodeState.Error)
@@ -489,11 +524,13 @@ namespace Foreman.Mac.Canvas.Elements {
 
         private bool ShowsSelection => Highlighted && !Context.IsExporting;
 
-        private bool BorderIsStateMark => ShowsSelection || FlowUndersupplied || ViewModel.State == NodeState.Error || ViewModel.IsOverproducing();
+        private bool BorderIsStateMark => ShowsDropTarget || ShowsSelection || FlowUndersupplied || ViewModel.State == NodeState.Error || ViewModel.IsOverproducing();
 
         public RingGeometry BorderRing() {
             CanvasTokens tokens = Tokens;
             (SKRect bounds, float radius) = RingBase();
+            if (ShowsDropTarget)
+                return new RingGeometry(bounds, radius, FlowStroke, tokens.Accent, null);
             if (ShowsSelection)
                 return new RingGeometry(bounds, radius, FlowStroke, tokens.NodeSelected, null);
             float half = NodeCardPainter.CardStrokeWidth / 2;
@@ -601,6 +638,7 @@ namespace Foreman.Mac.Canvas.Elements {
 
             CanvasTokens tokens = Tokens;
             NodeCardPainter.DrawCard(canvas, CardGeometry(), tokens);
+            DrawCardWash(canvas, tokens);
             NodeCardPainter.DrawStrip(canvas, TypeStripRect(), TypeStripColor, tokens.NodeTypeStripRadius);
 
             if (style == NodeDrawingStyle.Regular || style == NodeDrawingStyle.PrintStyle)
@@ -608,15 +646,19 @@ namespace Foreman.Mac.Canvas.Elements {
             else if (style == NodeDrawingStyle.Simple) {
                 SKRect icon = titleIconRect;
                 icon.Offset(trans.X, trans.Y);
-                NodeCardPainter.DrawIcon(canvas, TitleIcon, icon);
+                DrawTitleIcon(canvas, icon);
             }
         }
+
+        private protected virtual void DrawCardWash(SKCanvas canvas, CanvasTokens tokens) { }
+
+        private protected virtual void DrawTitleIcon(SKCanvas canvas, SKRect icon) => NodeCardPainter.DrawIcon(canvas, TitleIcon, icon);
 
         protected virtual void DetailsDraw(SKCanvas canvas, Point trans) {
             CanvasTokens tokens = Tokens;
             SKRect icon = titleIconRect;
             icon.Offset(trans.X, trans.Y);
-            NodeCardPainter.DrawIcon(canvas, TitleIcon, icon);
+            DrawTitleIcon(canvas, icon);
             if (!keyGlyphRect.IsEmpty) {
                 SKRect key = keyGlyphRect;
                 key.Offset(trans.X, trans.Y);
@@ -675,7 +717,7 @@ namespace Foreman.Mac.Canvas.Elements {
         public void Dragged(Point graphPoint, GridManager grid) {
             if (!dragStarted) {
                 ItemTabElement? tabHit = SubElements.OfType<ItemTabElement>().FirstOrDefault(tab => tab.ContainsPoint(mouseDownLocation));
-                if (tabHit is null)
+                if (tabHit is null || tabHit.IsPull)
                     dragStarted = true;
                 else
                     Context.StartLinkDrag?.Invoke(this, tabHit.LinkType, tabHit.Item);
@@ -714,13 +756,17 @@ namespace Foreman.Mac.Canvas.Elements {
         //reference §8), matching EditNode's own node-type dispatch (Context.EditNode, wired by
         //GraphCanvasControl).
         public void MouseUpLeft(Point graphPoint) {
-            if (SubElements.OfType<ItemTabElement>().Any(tab => tab.ContainsPoint(graphPoint)))
+            if (SubElements.OfType<ItemTabElement>().FirstOrDefault(tab => tab.ContainsPoint(graphPoint)) is { } clicked) {
+                TabClicked(clicked);
                 return;
+            }
             if (ErrorNotice.ContainsPoint(graphPoint))
                 ErrorNotice.Autoresolve();
             else
                 Context.EditNode?.Invoke(this);
         }
+
+        protected virtual void TabClicked(ItemTabElement tab) { }
 
         public async Task<List<MenuEntry>> MouseUpRightAsync(Point graphPoint) =>
             IsBodyPoint(graphPoint) ? await BuildRightClickMenuAsync() : MouseUpRight(graphPoint);

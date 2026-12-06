@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Foreman.Graph;
 using Foreman.Mac.Canvas.Automation;
 using Foreman.Mac.Canvas.Elements;
 using Foreman.Mac.Kit.Composites;
@@ -11,6 +12,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using AvaloniaPoint = Avalonia.Point;
 using DrawingPoint = System.Drawing.Point;
+using DrawingRectangle = System.Drawing.Rectangle;
 
 namespace Foreman.Mac.Canvas {
     public sealed partial class GraphCanvasControl {
@@ -131,6 +133,23 @@ namespace Foreman.Mac.Canvas {
             Viewer.SetSelection([node]);
             FocusNode(node);
             PanIntoView(CanvasTraversal.WorldBounds(node), FindPanMargin);
+        }
+
+        internal event EventHandler<Foreman.Models.Networks.Network>? NetworkRequested;
+
+        internal void ShowNode(NodeId id) {
+            if (Viewer.NodeElementDictionary.TryGetValue(id, out BaseNodeElement? element))
+                SelectAndFocus(element);
+        }
+
+        internal void SelectNodes(IReadOnlyList<NodeId> ids) {
+            List<BaseNodeElement> elements = [.. ids.Select(id => Viewer.NodeElementDictionary.TryGetValue(id, out BaseNodeElement? element) ? element : null).OfType<BaseNodeElement>()];
+            if (elements.Count == 0)
+                return;
+            Viewer.SetSelection(elements);
+            DrawingRectangle bounds = elements.Select(CanvasTraversal.WorldBounds).Aggregate(DrawingRectangle.Union);
+            Viewport.FitToBounds(DrawingRectangle.Inflate(bounds, 40, 40), Viewer.Graph.Bounds);
+            RequestRedraw();
         }
 
         internal void RestoreKeyboardFocus() => Focus(NavigationMethod.Tab);

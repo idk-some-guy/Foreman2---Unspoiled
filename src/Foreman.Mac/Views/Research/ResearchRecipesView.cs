@@ -166,8 +166,9 @@ namespace Foreman.Mac.Views.Research {
         private IReadOnlyList<RecipeChoice> Candidates() {
             if (cache() is not DataCache data)
                 return [];
+            HashSet<string> siloRecipes = [.. data.RocketSilos.Values.Select(s => s.FixedRecipe)];
             return [.. data.Recipes.Values
-                .Where(r => !r.IsMissing && !r.Name.StartsWith("§§", StringComparison.Ordinal) && !viewModel.State.RecipeProductivity.ContainsKey(r.Name))
+                .Where(r => !r.IsMissing && !r.Name.StartsWith("§§", StringComparison.Ordinal) && !viewModel.State.RecipeProductivity.ContainsKey(r.Name) && !siloRecipes.Contains(r.Name))
                 .OrderBy(r => r.FriendlyName, StringComparer.OrdinalIgnoreCase)
                 .Select(r => new RecipeChoice(r.Name, r.FriendlyName, IconFor(r)))];
         }

@@ -2,6 +2,7 @@
 using Foreman.DataCaching.DataTypes;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
 using Foreman.Models.Research;
 using Foreman.Models.Solver;
@@ -13,7 +14,7 @@ using System.Drawing;
 using System.Linq;
 
 namespace Foreman {
-    public enum NodeType { Supplier, Consumer, Passthrough, Recipe, Spoil, Plant }
+    public enum NodeType { Supplier, Consumer, Passthrough, Recipe, Spoil, Plant, Network, RocketSilo }
     public enum LinkType { Input, Output }
 
     public class NodeEventArgs(BaseNode node) : EventArgs {
@@ -73,16 +74,17 @@ namespace Foreman {
         public IEnumerable<NodeLink> NodeLinks => nodeLinks;
         public HashSet<int>? SerializeNodeIdSet { get; set; } //if this isnt null then the serialized production graph will only contain these nodes (and links between them)
 
-        internal (IReadOnlyCollection<BaseNode> nodes, IReadOnlyCollection<NodeLink> links) GetFragmentForSerialization() {
+        internal (IReadOnlyCollection<BaseNode> nodes, IReadOnlyCollection<NodeLink> links, IReadOnlyCollection<Network> networks) GetFragmentForSerialization() {
             if (SerializeNodeIdSet is null)
-                return (nodes, nodeLinks);
+                return (nodes, nodeLinks, networks);
             var includedNodes = new HashSet<BaseNode>(nodes.Where(node => SerializeNodeIdSet.Contains(node.NodeID)));
             var includedLinks = new HashSet<NodeLink>();
             foreach (NodeLink link in nodeLinks) {
                 if (includedNodes.Contains(link.ConsumerNode) && includedNodes.Contains(link.SupplierNode))
                     includedLinks.Add(link);
             }
-            return (includedNodes, includedLinks);
+            Network[] referenced = [.. includedNodes.OfType<NetworkNode>().Select(n => n.Network).OfType<Network>().Distinct().OrderBy(n => n.Id)];
+            return (includedNodes, includedLinks, referenced);
         }
 
         //editing this value will require the entire graph to be updated as any recipe nodes on it will possibly change the number of products and possibly cause a cascade of removed links
@@ -109,6 +111,7 @@ namespace Foreman {
         public event EventHandler<NodeLinkEventArgs>? LinkDeleted;
         public event EventHandler<EventArgs>? NodeValuesUpdated;
         public event EventHandler? GraphCleared;
+        public event EventHandler? NetworksChanged;
 
         internal event EventHandler? NodeMutated;
         internal void NotifyNodeMutated() {
@@ -130,6 +133,9 @@ namespace Foreman {
                     link.SupplierNode.UpdateState();
                     link.ConsumerNode.UpdateState();
                 }
+                foreach (BaseNode node in nodes)
+                    if (node is NetworkNode { Network.FixedCount: not null } or RocketSiloNode { HasCargo: true, RateType: RateType.Manual })
+                        node.UpdateState();
                 NotifyNodeMutated();
                 UpdateNodeValues();
             }
@@ -205,12 +211,18 @@ namespace Foreman {
             defaultPump = pump is not null && cache.Pumps.TryGetValue(pump, out IPump? p) ? p : LogisticsMath.Slowest(cache.Pumps.Values);
             defaultFluidTransport = fluid;
             (seededBelt, seededInserter, seededPump, seededFluid) = (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport);
+            NetworkFigures = NetworkFigures.From(cache);
         }
+
+        public NetworkFigures NetworkFigures { get; internal set; } = NetworkFigures.None;
 
         public LogisticsReport Logistics { get; private set; } = LogisticsReport.Empty;
 
+        public NetworkReport NetworkCounts { get; private set; } = NetworkReport.Empty;
+
         internal void RecomputeLogistics() {
             Logistics = LogisticsReport.Compute(this);
+            NetworkCounts = NetworkReport.Compute(this);
             LogisticsUpdated?.Invoke(this, EventArgs.Empty);
         }
 
@@ -285,7 +297,9 @@ namespace Foreman {
 
         private readonly HashSet<BaseNode> nodes;
         private readonly HashSet<NodeLink> nodeLinks;
+        private readonly List<Network> networks = [];
         private int lastNodeID;
+        private int lastNetworkID;
 
         public ProductionGraph() {
             DefaultNodeDirection = NodeDirection.Up;
@@ -330,16 +344,31 @@ namespace Foreman {
         public PlantNode CreatePlantNode(IPlantProcess plantProcess, IQuality quality, Point location) =>
             (PlantNode)SetupNodeOfType(new PlantNode(this, lastNodeID++, plantProcess, quality), location);
 
+        public NetworkNode CreateNetworkNode(Network network, Point location) {
+            RequireNetwork(network);
+            return AddNetworkNode(network, location);
+        }
+
+        internal NetworkNode CreateDetachedNetworkNode(Point location) => AddNetworkNode(null, location);
+
+        private NetworkNode AddNetworkNode(Network? network, Point location) {
+            var node = (NetworkNode)SetupNodeOfType(new NetworkNode(this, lastNodeID++, network), location);
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return node;
+        }
+
         public RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location) =>
             CreateRecipeNode(recipe, location, null);
 
-        private RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location, Action<RecipeNode>? nodeSetupAction) {
+        public RocketSiloNode CreateRocketSiloNode(RecipeQualityPair recipe, IRocketSilo silo, Point location) =>
+            (RocketSiloNode)CreateRecipeNode(recipe, location, null, silo);
+
+        private RecipeNode CreateRecipeNode(RecipeQualityPair recipe, Point location, Action<RecipeNode>? nodeSetupAction, IRocketSilo? silo = null) {
             if (DefaultAssemblerQuality is null)
                 throw new InvalidOperationException(nameof(DefaultAssemblerQuality));
-            var node = new RecipeNode(this, lastNodeID++, recipe, DefaultAssemblerQuality) {
-                Location = location,
-                NodeDirection = DefaultNodeDirection
-            };
+            RecipeNode node = silo is null ? new RecipeNode(this, lastNodeID++, recipe, DefaultAssemblerQuality) : new RocketSiloNode(this, lastNodeID++, recipe, DefaultAssemblerQuality, silo);
+            node.Location = location;
+            node.NodeDirection = DefaultNodeDirection;
             nodeSetupAction?.Invoke(node);
             if (nodeSetupAction == null) {
                 var rnController = (RecipeNodeController)node.Controller;
@@ -353,8 +382,14 @@ namespace Foreman {
             return node;
         }
 
-        public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) {
-            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplier.Outputs.Contains(item) || !consumer.Inputs.Contains(item))
+        public NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing = LinkRouting.Rounded) =>
+            CreateLink(supplier, consumer, item, routing, restoring: false);
+
+        internal NodeLink CreateLink(BaseNode supplier, BaseNode consumer, ItemQualityPair item, LinkRouting routing, bool restoring) {
+            if (supplier is NetworkNode && consumer is NetworkNode)
+                throw new ArgumentException("Network nodes cannot link to each other.", nameof(consumer));
+            bool supplierGives = supplier.CanGiveOutput(item) || (restoring && LinkChecker.IsRestorablePull(item, supplier, consumer));
+            if (!nodes.Contains(supplier) || !nodes.Contains(consumer) || !supplierGives || !consumer.CanTakeInput(item))
                 Trace.Fail(string.Format(CultureInfo.InvariantCulture, "Node link creation called with invalid parameters! consumer:{0}. supplier:{1}. item:{2}.", consumer, supplier, item));
             if (supplier.OutputLinks.Any(l => l.Item == item && l.ConsumerNode == consumer))
                 return supplier.OutputLinks.First(l => l.Item == item && l.ConsumerNode == consumer);
@@ -368,11 +403,14 @@ namespace Foreman {
             nodeLinks.Add(link);
             Bump();
             LinkAdded?.Invoke(this, new NodeLinkEventArgs(link));
+            NotifyNetworksIfNetworkLink(link);
             return link;
         }
 
         internal NodeReplacement ReplaceRecipeNodeQuality(RecipeNode old, IQuality quality) {
             RecipeNode copy = CreateRecipeNode(new RecipeQualityPair(old.BaseRecipe.Recipe!, quality), old.Location, node => {
+                if (node is RocketSiloNode silo && old is RocketSiloNode oldSilo)
+                    silo.CopyCargoSettingsFrom(oldSilo);
                 node.NodeDirection = old.NodeDirection;
                 node.SelectedAssembler = old.SelectedAssembler;
                 node.Fuel = old.Fuel;
@@ -391,12 +429,12 @@ namespace Foreman {
                 node.DesiredSetValue = old.DesiredSetValue;
                 node.KeyNode = old.KeyNode;
                 node.KeyNodeTitle = old.KeyNodeTitle;
-            });
+            }, (old as RocketSiloNode)?.Silo);
             int removed = 0;
             foreach (NodeLink link in old.InputLinks.Concat(old.OutputLinks).Distinct().ToList()) {
                 BaseNode supplier = link.SupplierNode == old ? copy : link.SupplierNode;
                 BaseNode consumer = link.ConsumerNode == old ? copy : link.ConsumerNode;
-                if (supplier.Outputs.Contains(link.Item) && consumer.Inputs.Contains(link.Item))
+                if (LinkChecker.IsPossibleConnection(link.Item, supplier, consumer))
                     CreateLink(supplier, consumer, link.Item, link.Routing).Waypoints = [.. link.Waypoints];
                 else
                     removed++;
@@ -419,6 +457,8 @@ namespace Foreman {
             nodes.Remove(node);
             Bump();
             NodeDeleted?.Invoke(this, new NodeEventArgs(node));
+            if (node is NetworkNode)
+                NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void DeleteNodes(IEnumerable<BaseNode> nodesToDelete) {
@@ -438,6 +478,12 @@ namespace Foreman {
             nodeLinks.Remove(link);
             Bump();
             LinkDeleted?.Invoke(this, new NodeLinkEventArgs(link));
+            NotifyNetworksIfNetworkLink(link);
+        }
+
+        private void NotifyNetworksIfNetworkLink(NodeLink link) {
+            if (link.NetworkEnd is not null)
+                NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void ClearGraph() {
@@ -448,8 +494,11 @@ namespace Foreman {
             (defaultBelt, defaultInserter, defaultPump, defaultFluidTransport) = (seededBelt, seededInserter, seededPump, seededFluid);
             SerializeNodeIdSet = null;
             lastNodeID = 0;
+            networks.Clear();
+            lastNetworkID = 0;
             Bump();
             GraphCleared?.Invoke(this, EventArgs.Empty);
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void UpdateNodeMaxQualities() {
@@ -509,6 +558,11 @@ namespace Foreman {
                         if (unvisitedNodes.Contains(link.ConsumerNode))
                             toVisitNext.Add(link.ConsumerNode);
 
+                    if (currentNode is NetworkNode { Network: { } network })
+                        foreach (NetworkNode member in MembersOf(network))
+                            if (unvisitedNodes.Contains(member))
+                                toVisitNext.Add(member);
+
                     newSet.Add(currentNode);
                     toVisitNext.Remove(currentNode);
                     unvisitedNodes.Remove(currentNode);
@@ -518,6 +572,138 @@ namespace Foreman {
                     connectedComponents.Add(newSet);
             }
             return connectedComponents;
+        }
+
+        public IReadOnlyList<Network> Networks => networks;
+
+        public Network CreateNetwork(NetworkKind kind, string? name = null) {
+            string trimmed = name?.Trim() ?? "";
+            if (trimmed.Length == 0) {
+                string prefix = kind == NetworkKind.Train ? "Train network " : "Bot network ";
+                int n = 1;
+                while (NetworkNameTaken(kind, prefix + n.ToString(CultureInfo.InvariantCulture)))
+                    n++;
+                trimmed = prefix + n.ToString(CultureInfo.InvariantCulture);
+            } else if (NetworkNameTaken(kind, trimmed)) {
+                int n = 2;
+                while (NetworkNameTaken(kind, trimmed + " " + n.ToString(CultureInfo.InvariantCulture)))
+                    n++;
+                trimmed += " " + n.ToString(CultureInfo.InvariantCulture);
+            }
+            var network = new Network(lastNetworkID++, kind, trimmed);
+            networks.Add(network);
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return network;
+        }
+
+        public bool RenameNetwork(Network network, string name) {
+            RequireNetwork(network);
+            string trimmed = name.Trim();
+            if (trimmed.Length == 0 || networks.Any(x => x != network && x.Kind == network.Kind && string.Equals(x.Name, trimmed, StringComparison.OrdinalIgnoreCase)))
+                return false;
+            if (network.Name == trimmed)
+                return true;
+            network.Name = trimmed;
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+
+        public void DeleteNetwork(Network network) {
+            RequireNetwork(network);
+            DeleteNodes(MembersOf(network));
+            networks.Remove(network);
+            NotifyNodeMutated();
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void SetNetworkFigure(Network network, double? value) {
+            RequireNetwork(network);
+            double? clamped = ClampFigure(network.Kind, value);
+            if (network.Figure == clamped)
+                return;
+            if (network.Kind == NetworkKind.Train)
+                network.RoundTripSeconds = clamped;
+            else
+                network.FlightDistanceTiles = clamped;
+            NotifyNetworkLogisticsChanged(network, network.FixedCount is not null);
+        }
+
+        public void SetNetworkLayout(Network network, int locomotives, int wagons) {
+            RequireNetwork(network);
+            int clampedLocomotives = ClampLocomotives(locomotives), clampedWagons = ClampWagons(wagons);
+            if (network.Locomotives == clampedLocomotives && network.Wagons == clampedWagons)
+                return;
+            network.Locomotives = clampedLocomotives;
+            network.Wagons = clampedWagons;
+            NotifyNetworkLogisticsChanged(network, network.FixedCount is not null);
+        }
+
+        public void SetNetworkFixed(Network network, int? count) {
+            RequireNetwork(network);
+            int? clamped = ClampFixed(network.Kind, count);
+            if (network.FixedCount == clamped)
+                return;
+            bool fixedBefore = network.FixedCount is not null;
+            if (network.Kind == NetworkKind.Train)
+                network.FixedTrains = clamped;
+            else
+                network.FixedRobots = clamped;
+            NotifyNetworkLogisticsChanged(network, fixedBefore || clamped is not null);
+        }
+
+        private static double? ClampFigure(NetworkKind kind, double? value) => value is double v ? Math.Clamp(v, 1, kind == NetworkKind.Train ? 3600 : 10000) : null;
+        private static int? ClampFixed(NetworkKind kind, int? count) => count is int n ? Math.Clamp(n, 1, kind == NetworkKind.Train ? 999 : 99999) : null;
+        private static int ClampLocomotives(int locomotives) => Math.Clamp(locomotives, 1, 20);
+        private static int ClampWagons(int wagons) => Math.Clamp(wagons, 1, 50);
+
+        internal Network ResolveLoadedNetwork(NetworkSaveData data) {
+            Network? existing = networks.FirstOrDefault(x => x.Kind == data.Kind && string.Equals(x.Name, data.Name.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (existing is not null)
+                return existing;
+            Network network = CreateNetwork(data.Kind, data.Name);
+            if (network.Kind == NetworkKind.Train) {
+                network.RoundTripSeconds = ClampFigure(network.Kind, data.RoundTripSeconds);
+                network.FixedTrains = ClampFixed(network.Kind, data.FixedTrains);
+            } else {
+                network.FlightDistanceTiles = ClampFigure(network.Kind, data.FlightDistanceTiles);
+                network.FixedRobots = ClampFixed(network.Kind, data.FixedRobots);
+            }
+            network.Locomotives = ClampLocomotives(data.Locomotives);
+            network.Wagons = ClampWagons(data.Wagons);
+            return network;
+        }
+
+        public IEnumerable<NetworkNode> MembersOf(Network network) =>
+            nodes.OfType<NetworkNode>().Where(n => n.Network == network).OrderBy(n => n.NodeID);
+
+        public IReadOnlyList<ItemQualityPair> ItemsOn(Network network) =>
+            [.. MembersOf(network).SelectMany(n => n.InputLinks).Select(l => l.Item).Distinct()];
+
+        public void MoveToNetwork(NetworkNode node, Network network) {
+            RequireNetwork(network);
+            Network? old = node.Network;
+            if (old is not null && old.Kind != network.Kind)
+                throw new ArgumentException("A node can only move between networks of the same kind.", nameof(network));
+            if (old == network)
+                return;
+            node.Network = network;
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            NotifyLogisticsChanged(true, node);
+        }
+
+        private bool NetworkNameTaken(NetworkKind kind, string name) =>
+            networks.Any(x => x.Kind == kind && string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        private void NotifyNetworkLogisticsChanged(Network network, bool affectsSolve) {
+            NetworksChanged?.Invoke(this, EventArgs.Empty);
+            NotifyLogisticsChanged(affectsSolve, MembersOf(network));
+        }
+
+        private void RequireNetwork(Network network) {
+            if (!networks.Contains(network))
+                throw new ArgumentException("The network is not part of this graph.", nameof(network));
         }
 
         public void UpdateNodeValues() {
@@ -587,7 +773,8 @@ namespace Foreman {
         internal RecipeNode CreateRecipeNodeWithSetup(
             RecipeQualityPair recipe,
             Point location,
-            Action<RecipeNode>? nodeSetupAction) =>
-            CreateRecipeNode(recipe, location, nodeSetupAction);
+            Action<RecipeNode>? nodeSetupAction,
+            IRocketSilo? silo = null) =>
+            CreateRecipeNode(recipe, location, nodeSetupAction, silo);
     }
 }

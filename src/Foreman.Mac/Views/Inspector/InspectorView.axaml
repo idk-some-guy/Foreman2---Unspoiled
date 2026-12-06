@@ -4,6 +4,7 @@
              xmlns:composites="using:Foreman.Mac.Kit.Composites"
              xmlns:ctrl="using:Foreman.Mac.Kit.Controls"
              xmlns:insp="using:Foreman.Mac.Views.Inspector"
+             xmlns:net="using:Foreman.Mac.Views.Networks"
              x:Class="Foreman.Mac.Views.Inspector.InspectorView"
              x:DataType="vm:InspectorViewModel">
   <Border Width="{Binding Width}"
@@ -15,8 +16,8 @@
       <Grid Grid.Column="1" RowDefinitions="Auto,*">
         <insp:IdentityRow Grid.Row="0" Name="IdentityRow" Padding="12,11" IsVisible="{Binding HasSegment}"
                 BorderBrush="{DynamicResource Foreman.Color.Border}" BorderThickness="0,0,0,1">
-          <Grid ColumnDefinitions="Auto,10,*">
-            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="7"
+          <Grid Name="IdentityGrid" ColumnDefinitions="Auto,10,*">
+            <Border Name="IdentityBox" Grid.Column="0" Width="32" Height="32" CornerRadius="7"
                     Background="{DynamicResource Foreman.Color.ControlBackground}"
                     BorderBrush="{DynamicResource Foreman.Color.BorderStrong}" BorderThickness="1"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -38,10 +39,7 @@
         <ScrollViewer Grid.Row="1" Name="InspectorScroller">
           <ContentControl Name="SegmentHost" IsVisible="{Binding HasSegment}" />
         </ScrollViewer>
-        <composites:StatePanel Grid.Row="1" Name="EmptyState" Theme="{StaticResource Kit.StatePanel}"
-                                Shape="Empty" Headline="No node selected"
-                                Sentence="Select a node on the canvas to edit its recipe, building and modules."
-                                IsVisible="{Binding ShowsEmpty}" />
+        <net:NetworksListView Grid.Row="1" Name="NetworksList" IsVisible="{Binding ShowsNetworksList}" />
         <TextBlock Grid.Row="1" Name="SeveralLinksState" Theme="{StaticResource Kit.Text}" Classes="headline"
                    Text="{Binding SeveralLinksText}" IsVisible="{Binding ShowsSeveralLinks}"
                    HorizontalAlignment="Center" VerticalAlignment="Center" />

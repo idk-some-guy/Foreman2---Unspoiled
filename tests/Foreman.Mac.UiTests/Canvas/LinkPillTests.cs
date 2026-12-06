@@ -8,7 +8,9 @@ using Foreman.Mac.UiTests.support;
 using Foreman.Mac.UiTests.Views;
 using Foreman.Models;
 using Foreman.Models.Logistics;
+using Foreman.Models.Networks;
 using Foreman.Models.Nodes;
+using Foreman.Mac.Views.Networks;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
@@ -435,6 +437,104 @@ namespace Foreman.Mac.UiTests.Canvas {
             Assert.Same(link, asked);
             Assert.Same(link, Assert.Single(rig.Viewer.SelectedLinks));
         }
+
+        private static (NetworkRig Rig, LinkElement Supply, LinkElement Pull) ShortRig(NetworkKind kind = NetworkKind.Train, bool trainData = true) {
+            NetworkRig rig = trainData ? NetworkRig.CreateWithTrainData() : NetworkRig.Create();
+            Network network = kind == NetworkKind.Train ? rig.Train("Main") : rig.Bots("Air");
+            NetworkNodeElement loader = rig.Node(network, new Point(-300, 0));
+            NetworkNodeElement puller = rig.Node(network, new Point(300, 0));
+            LinkElement supply = rig.Supply(loader, "iron-plate", new Point(-300, 450), 6);
+            LinkElement pull = rig.Pull(puller, "iron-plate", new Point(300, -450), 6);
+            rig.WantManual(pull, 10);
+            rig.Settle();
+            rig.Layout();
+            return (rig, supply, pull);
+        }
+
+        [AvaloniaTheory]
+        [InlineData(NetworkKind.Train, "Kit.Glyph.Train")]
+        [InlineData(NetworkKind.Bots, "Kit.Glyph.Bots")]
+        public void Network_LinksKeepTheMarkWhenNothingIsShort(NetworkKind kind, string glyph) {
+            (NetworkRig rig, LinkElement supply, _) = ShortRig(kind);
+            using (rig) {
+                Assert.True(supply.Pill.IsMark);
+                Assert.False(supply.Pill.IsShort);
+                Assert.Equal(glyph, supply.Pill.IconKey);
+                Assert.Null(supply.Pill.Text);
+                Assert.Equal(16f, supply.Pill.Bounds.Width);
+            }
+        }
+
+        [AvaloniaFact]
+        public void Network_ShortPullDrawsTheShortPillEvenWithTheLayerOff() {
+            (NetworkRig rig, _, LinkElement pull) = ShortRig();
+            using (rig) {
+                rig.Control.SetShowLogistics(false);
+                rig.Layout();
+                CanvasTokens tokens = TokenBridge.Current;
+
+                Assert.True(pull.Pill.IsShort);
+                Assert.False(pull.Pill.IsMark);
+                Assert.Equal("Short by 4/s", pull.Pill.Text);
+                Assert.True(pull.Pill.IsVisible);
+                Assert.Equal(16f, pull.Pill.Bounds.Height);
+                Assert.Equal(MathF.Ceiling(3 + 10 + 4 + 10 + 4 + NodeCardPainter.Measure("Short by 4/s", 10, tokens.CanvasEmphasizedWeight) + 6), pull.Pill.Bounds.Width);
+
+                SKRect bounds = pull.Pill.Bounds;
+                using SKSurface surface = rig.Paint();
+                PixelColors.AssertClose(tokens.Error, rig.Pixel(surface, bounds.MidX, bounds.Top));
+                PixelColors.AssertClose(tokens.WellBackground, rig.Pixel(surface, bounds.Right - 3, bounds.MidY));
+            }
+        }
+
+        [AvaloniaFact]
+        public void Network_ShortPullIsAnErrorDotBelowHalfZoom() {
+            (NetworkRig rig, _, LinkElement pull) = ShortRig();
+            using (rig) {
+                rig.Control.Viewport.ViewScale = 0.4f;
+                rig.Layout();
+
+                Assert.True(pull.Pill.IsDot);
+                Assert.True(pull.Pill.IsShort);
+                Assert.Equal(10f, pull.Pill.Bounds.Width);
+                using SKSurface surface = rig.Paint();
+                PixelColors.AssertClose(TokenBridge.Current.Error, rig.Pixel(surface, pull.Pill.Bounds.MidX, pull.Pill.Bounds.MidY));
+            }
+        }
+
+        [AvaloniaFact]
+        public void Network_TooltipsReadTheDesignerLines() {
+            (NetworkRig rig, LinkElement supply, LinkElement pull) = ShortRig();
+            using (rig) {
+                NetworkLinkCount count = rig.Graph.NetworkCounts.For(rig.DomainLink(supply))!;
+                string loads = NetworkText.LoadsNumber(count.LoadsPerMinute);
+                Assert.Equal($"Iron plate by train, Main\n6/s · {loads} wagon loads/min", ToolTip(supply));
+                Assert.Equal(
+                    $"Iron plate by train, Main\n6/s · {NetworkText.LoadsNumber(rig.Graph.NetworkCounts.For(rig.DomainLink(pull))!.LoadsPerMinute)} wagon loads/min\n"
+                    + "Main takes in 6/s of Iron plate, but its nodes pull 10/s. Feed more Iron plate into the network, or pull less.",
+                    ToolTip(pull));
+            }
+
+            (NetworkRig bots, LinkElement botSupply, _) = ShortRig(NetworkKind.Bots, trainData: false);
+            using (bots)
+                Assert.Equal("Iron plate by bots, Air\n6/s", ToolTip(botSupply));
+        }
+
+        [AvaloniaFact]
+        public void Network_OrdinaryTrainAndBotsLinksSayNothingIsCounted() {
+            using LogisticsRig rig = LogisticsRig.Create();
+            LinkElement train = rig.Link("iron-plate", new Point(-300, 200), new Point(-300, -200), 3);
+            rig.Domain(train).Transport = TransportKind.Train;
+            LinkElement bots = rig.Link("iron-plate", new Point(300, 200), new Point(300, -200), 3);
+            rig.Domain(bots).Transport = TransportKind.Bots;
+            rig.Recompute();
+            Layout(rig);
+
+            Assert.Equal("Iron plate by train\nNot on a network, so nothing is counted.", ToolTip(train));
+            Assert.Equal("Iron plate by bots\nNot on a network, so nothing is counted.", ToolTip(bots));
+        }
+
+        private static string ToolTip(LinkElement link) => string.Join("\n", link.GetToolTips(new Point(0, 0)).Select(t => t.Text));
 
         [AvaloniaFact]
         public void Contrast_ErrorOnWellAndAccentTextOnTheFixedPillMeetFourAndAHalf() {
