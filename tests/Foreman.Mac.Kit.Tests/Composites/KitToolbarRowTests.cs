@@ -534,10 +534,34 @@ namespace Foreman.Mac.Kit.Tests.Composites {
             using var fixture = new KitFixture();
             ToolbarRow row = NewRow();
             Window window = Shown(row, 900);
+            AnimationClock.Settle(600);
             var panel = row.GetVisualDescendants().OfType<ToolbarRowPanel>().Single();
 
             Assert.All(AllItems(row), i => Assert.Contains("icon-only", i.Classes));
             Assert.All(AllItems(row), i => Assert.Equal(panel.IconOnlyWidthOf(i), i.Bounds.Width, 0.5));
+            double right = RootLeft(row.ZoomStepper, row) + row.ZoomStepper.Bounds.Width;
+            Assert.True(right <= row.Bounds.Width, $"zoom stepper right {right} past row {row.Bounds.Width}");
+            window.Close();
+        }
+
+        [AvaloniaTheory]
+        [InlineData(1.0)]
+        public void NarrowingToIconOnly_AfterTheLabelFadeEnds_KeepsTheZoomStepperInsideTheRow(double scale) {
+            using var fixture = new KitFixture();
+            Foreman.Mac.Kit.Appearance.ScaleContract.Apply(scale);
+            ToolbarRow row = NewRow();
+            Window window = Shown(row, 1700);
+            Assert.All(AllItems(row), i => Assert.DoesNotContain("icon-only", i.Classes));
+
+            window.Width = 900;
+            Dispatcher.UIThread.RunJobs();
+            AnimationClock.Settle(800);
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = row.GetVisualDescendants().OfType<ToolbarRowPanel>().Single();
+            Assert.All(AllItems(row), i => Assert.Contains("icon-only", i.Classes));
+            Assert.All(AllItems(row).Where(i => i.IsEffectivelyVisible), i => Assert.Equal(panel.IconOnlyWidthOf(i), i.Bounds.Width, 0.5));
             double right = RootLeft(row.ZoomStepper, row) + row.ZoomStepper.Bounds.Width;
             Assert.True(right <= row.Bounds.Width, $"zoom stepper right {right} past row {row.Bounds.Width}");
             window.Close();

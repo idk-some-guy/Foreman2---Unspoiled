@@ -75,7 +75,6 @@
     </Style>
     <Style Selector="^.icon-only /template/ TextBlock#PART_Label">
       <Setter Property="Opacity" Value="0" />
-      <Setter Property="MaxWidth" Value="0" />
     </Style>
 
     <Style Selector="^.gallery-hover /template/ Border#PART_HoverFill">
