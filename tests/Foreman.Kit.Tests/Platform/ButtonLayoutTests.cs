@@ -31,6 +31,8 @@ namespace Foreman.Kit.Tests.Platform {
         [InlineData("close", "", "Close")]
         [InlineData(": close , minimize", "", "Close,Minimize")]
         [InlineData("close,close:", "Close", "")]
+        [InlineData("close:close", "Close", "")]
+        [InlineData("minimize,close:maximize,close", "Minimize,Close", "Maximize")]
         public void Parse(string value, string leading, string trailing) {
             ButtonLayout layout = ButtonLayout.Parse(value);
             Assert.Equal(leading, Names(layout.Leading));
@@ -89,6 +91,44 @@ namespace Foreman.Kit.Tests.Platform {
                 Assert.Equal(ButtonLayout.Parse("close:"), ButtonLayout.Current);
             }
             Assert.Equal(before, ButtonLayout.Current);
+        }
+
+        [Fact]
+        public async Task CurrentDoesNotWaitForThePortalAndRaisesChangedWhenItAnswers() {
+            using var host = Chrome.UseOverride(UiChrome.Gnome, hostIsMac: false);
+            var answer = new TaskCompletionSource<ButtonLayout>();
+            using IDisposable reader = ButtonLayout.UseStartupReader(() => answer.Task);
+            var changed = new TaskCompletionSource();
+            void OnChanged() => changed.TrySetResult();
+            ButtonLayout.CurrentChanged += OnChanged;
+            try {
+                Assert.Equal(ButtonLayout.Resolve(null, Environment.GetEnvironmentVariable), ButtonLayout.Current);
+                Assert.False(changed.Task.IsCompleted);
+
+                answer.SetResult(ButtonLayout.Parse("close:minimize"));
+                await changed.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+                Assert.Equal(ButtonLayout.Parse("close:minimize"), ButtonLayout.Current);
+            } finally {
+                ButtonLayout.CurrentChanged -= OnChanged;
+            }
+        }
+
+        [Fact]
+        public async Task CurrentFallsBackWhenThePortalReadFails() {
+            using var host = Chrome.UseOverride(UiChrome.Gnome, hostIsMac: false);
+            var changed = new TaskCompletionSource();
+            void OnChanged() => changed.TrySetResult();
+            ButtonLayout.CurrentChanged += OnChanged;
+            using IDisposable reader = ButtonLayout.UseStartupReader(() => Task.FromException<ButtonLayout>(new InvalidOperationException("no portal")));
+            try {
+                _ = ButtonLayout.Current;
+                await changed.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+                Assert.Equal(ButtonLayout.Resolve(null, Environment.GetEnvironmentVariable), ButtonLayout.Current);
+            } finally {
+                ButtonLayout.CurrentChanged -= OnChanged;
+            }
         }
 
         [Fact]

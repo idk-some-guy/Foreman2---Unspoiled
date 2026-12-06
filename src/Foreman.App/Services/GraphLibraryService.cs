@@ -66,6 +66,10 @@ namespace Foreman.App.Services {
                 Enqueue();
         }
 
+        public bool HasPendingChanges => Volatile.Read(ref pending);
+
+        public bool WaitForWrites() => Drain();
+
         public bool FlushAndWait() {
             FlushNow();
             return Drain();

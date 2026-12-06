@@ -61,6 +61,28 @@ namespace Foreman.App.Tests.Views {
         }
 
         [AvaloniaFact]
+        public async Task GnomeHeaderBarFollowsTheButtonLayoutWhenTheDeferredPortalReadAnswers() {
+            using IDisposable chrome = Chrome.UseOverride(UiChrome.Gnome, hostIsMac: false);
+            Avalonia.Markup.Xaml.Styling.ResourceInclude? tokens = ((App)Application.Current!).MergeChromeTokens(UiChrome.Gnome);
+            var answer = new TaskCompletionSource<ButtonLayout>();
+            using IDisposable reader = ButtonLayout.UseStartupReader(() => answer.Task);
+            AddBrowserWindow window = Shown(NewBrowser());
+            HeaderBar bar = Assert.IsType<HeaderBar>(Bar(window));
+            Assert.Equal(ButtonLayout.Resolve(null, Environment.GetEnvironmentVariable), bar.Layout);
+
+            answer.SetResult(ButtonLayout.Parse("close:"));
+            for (int i = 0; i < 600 && bar.Layout != ButtonLayout.Parse("close:"); i++) {
+                Settle();
+                await Task.Delay(50, TestContext.Current.CancellationToken);
+            }
+
+            Assert.Equal(ButtonLayout.Parse("close:"), bar.Layout);
+            window.Close();
+            if (tokens is not null)
+                Application.Current!.Resources.MergedDictionaries.Remove(tokens);
+        }
+
+        [AvaloniaFact]
         public void AddToGraphKdeKeepsTheServerFrameAndTheFixedTitle() {
             using var scope = ChromeScope.Open(UiChrome.Kde);
             AddBrowserWindow window = Shown(NewBrowser());

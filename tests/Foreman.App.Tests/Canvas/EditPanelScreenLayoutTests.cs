@@ -3,7 +3,7 @@ using System.Drawing;
 using Xunit;
 
 namespace Foreman.App.Tests.Canvas {
-    //Ports upstream/Foreman.Core.Tests/EditPanelScreenLayoutTests.cs verbatim (docs/panels-reference.md §7): the
+    //Ports upstream/ForemanTest/EditPanelScreenLayoutTests.cs verbatim (docs/panels-reference.md §7): the
     //math this exercises has no WinForms coupling, so it carries over as the layout's parity anchor.
     public class EditPanelScreenLayoutTests {
         private const int ViewerW = 1200;

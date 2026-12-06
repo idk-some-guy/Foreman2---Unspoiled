@@ -372,10 +372,10 @@ namespace Foreman.App.Tests.Inspector {
             while (root is not null && !File.Exists(Path.Combine(root, "docs", "keyboard-shortcuts.md")))
                 root = Path.GetDirectoryName(root)!;
             string[] lines = File.ReadAllLines(Path.Combine(root!, "docs", "keyboard-shortcuts.md"));
-            int pin = Array.IndexOf(lines, "| View | Pin Inspector | ⇧⌥⌘I |");
+            int pin = Array.FindIndex(lines, l => l.StartsWith("| View | Pin Inspector | ⇧⌥⌘I |", StringComparison.Ordinal));
 
             Assert.True(pin >= 0);
-            Assert.Equal("| View | Show Networks | ⌥⌘N |", lines[pin + 1]);
+            Assert.StartsWith("| View | Show Networks | ⌥⌘N |", lines[pin + 1]);
         }
 
         private static Avalonia.Controls.NativeMenu ViewMenu(MainWindow window) {

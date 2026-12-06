@@ -102,6 +102,7 @@ namespace Foreman.App {
             headerBar = this.FindControl<HeaderBar>("MainHeaderBar")!;
             headerBar.IsVisible = true;
             headerBar.Layout = ButtonLayout.Current;
+            WindowFrame.FollowCurrentLayout(headerBar, closeOnly: false);
             graphNameButton = BuildGraphNameButton();
             headerEndStack = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
             headerEndStack.Children.Add(titleBarSolveStatus);
@@ -172,12 +173,12 @@ namespace Foreman.App {
             item.TrailingClicked += (_, _) => ShowPopup(Menus.LoadMenu, item, PlacementMode.BottomEdgeAlignedLeft);
         }
 
-        private void ShowPopup(NativeMenu? menu, Control anchor, PlacementMode placement) {
+        private void ShowPopup(NativeMenu? menu, Control anchor, PlacementMode placement, Action<ContextMenu>? configure = null) {
             if (menu is null)
                 return;
             openPopup?.Menu.Close();
             RefreshMenuTree(menu);
-            openPopup = NativeMenuPopup.Show(menu, anchor, placement, OnMenuBarSubmenuOpening);
+            openPopup = NativeMenuPopup.Show(menu, anchor, placement, OnMenuBarSubmenuOpening, configure);
         }
 
         private void RefreshMenuTree(NativeMenu menu) {

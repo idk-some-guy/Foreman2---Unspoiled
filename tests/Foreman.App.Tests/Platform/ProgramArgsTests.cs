@@ -22,6 +22,15 @@ namespace Foreman.App.Tests.Platform {
         }
 
         [Fact]
+        public void ChromeKeepsTheNextArgumentWhenItIsNotAChromeName() {
+            Assert.Equal(["/tmp/g.fjson"], ProgramArgs.Parse(["--chrome", "/tmp/g.fjson"]).Files);
+            Assert.Empty(ProgramArgs.Parse(["--chrome", "MAC"]).Files);
+            var lines = new List<string>();
+            Assert.Equal(UiChrome.Mac, Chrome.Resolve(["--chrome", "/tmp/g.fjson"], _ => null, true, lines.Add));
+            Assert.Equal(["Ignoring chrome override '/tmp/g.fjson'."], lines);
+        }
+
+        [Fact]
         public void NoArgumentsMeansNoGalleryAndNoFiles() {
             ProgramArgs a = ProgramArgs.Parse([]);
             Assert.False(a.Gallery);

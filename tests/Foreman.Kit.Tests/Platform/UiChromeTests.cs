@@ -59,7 +59,7 @@ namespace Foreman.Kit.Tests.Platform {
 
         [Fact]
         public void BareCurrentOnAMacHostIsMac() {
-            Assert.True(OperatingSystem.IsMacOS());
+            Assert.SkipUnless(OperatingSystem.IsMacOS() && Environment.GetEnvironmentVariable("FOREMAN_CHROME") is null, "A bare Current is the Mac chrome only on a Mac with no chrome override.");
             Assert.Equal(UiChrome.Mac, Chrome.Current);
             Assert.True(Chrome.HostIsMac);
         }

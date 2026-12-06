@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.App.Views;
+using Foreman.DataCaching;
 using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
@@ -179,9 +180,24 @@ namespace Foreman.App.Services {
 
         internal static void FlushForQuit() => Context?.Library.FlushAndWait();
 
+        internal static void FlushForProcessExit() {
+            if (Context?.Library is not { } library)
+                return;
+            if (Dispatcher.UIThread.CheckAccess()) {
+                library.FlushAndWait();
+                return;
+            }
+            if (library.HasPendingChanges) {
+                Task queued = Dispatcher.UIThread.InvokeAsync(library.FlushNow).GetTask();
+                if (!queued.Wait(GraphLibraryService.FlushWait))
+                    ErrorLogging.LogLine("Exit flush skipped: the UI thread did not answer in time.");
+            }
+            library.WaitForWrites();
+        }
+
         internal static void InstallQuitFlush(Action<EventHandler<ShutdownRequestedEventArgs>> onShutdownRequested, Action<Action> onProcessExit) {
             onShutdownRequested((_, _) => FlushForQuit());
-            onProcessExit(FlushForQuit);
+            onProcessExit(FlushForProcessExit);
         }
 
         internal static void WindowClosed() {

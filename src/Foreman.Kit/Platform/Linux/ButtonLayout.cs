@@ -16,6 +16,8 @@ namespace Foreman.Kit.Platform.Linux {
         private static readonly Lock gate = new();
         private static ButtonLayout? startup;
         private static ButtonLayout? overridden;
+        private static bool startupRequested;
+        private static Func<Task<ButtonLayout>> startupReader = ReadStartupLayoutAsync;
 
         public static readonly ButtonLayout Fallback = Parse(":close");
 
@@ -25,8 +27,28 @@ namespace Foreman.Kit.Platform.Linux {
                     return forced;
                 if (Chrome.HostIsMac)
                     return Resolve(null, Environment.GetEnvironmentVariable);
-                lock (gate)
-                    return startup ??= ReadStartupLayout();
+                lock (gate) {
+                    if (startup is not null)
+                        return startup;
+                    if (!startupRequested) {
+                        startupRequested = true;
+                        _ = LoadStartupAsync(startupReader);
+                    }
+                }
+                return Resolve(null, Environment.GetEnvironmentVariable);
+            }
+        }
+
+        public static event Action? CurrentChanged;
+
+        public static IDisposable UseStartupReader(Func<Task<ButtonLayout>> reader) {
+            lock (gate) {
+                var restorer = new StartupRestorer(startupReader, startup, startupRequested, overridden);
+                startupReader = reader;
+                overridden = null;
+                startup = null;
+                startupRequested = false;
+                return restorer;
             }
         }
 
@@ -42,7 +64,8 @@ namespace Foreman.Kit.Platform.Linux {
             int colon = value.IndexOf(':');
             string leading = colon < 0 ? "" : value[..colon];
             string trailing = colon < 0 ? value : value[(colon + 1)..];
-            return new ButtonLayout(Kinds(leading), Kinds(trailing));
+            List<WindowButtonKind> leadingKinds = Kinds(leading);
+            return new ButtonLayout(leadingKinds, Kinds(trailing, leadingKinds));
         }
 
         public static ButtonLayout Resolve(string? portalValue, Func<string, string?> env) {
@@ -76,23 +99,32 @@ namespace Foreman.Kit.Platform.Linux {
             return hash.ToHashCode();
         }
 
-        private static ButtonLayout ReadStartupLayout() {
+        private static async Task<ButtonLayout> ReadStartupLayoutAsync() {
+            DBusPortalSettings? portal = await DBusPortalSettings.TryConnectAsync().ConfigureAwait(false);
             try {
-                return Task.Run(async () => {
-                    DBusPortalSettings? portal = await DBusPortalSettings.TryConnectAsync().ConfigureAwait(false);
-                    try {
-                        return await ReadAsync(portal, Environment.GetEnvironmentVariable).ConfigureAwait(false);
-                    } finally {
-                        if (portal is not null)
-                            await portal.DisposeAsync().ConfigureAwait(false);
-                    }
-                }).WaitAsync(PortalTimeout).GetAwaiter().GetResult();
-            } catch (Exception) {
-                return Resolve(null, Environment.GetEnvironmentVariable);
+                return await ReadAsync(portal, Environment.GetEnvironmentVariable).ConfigureAwait(false);
+            } finally {
+                if (portal is not null)
+                    await portal.DisposeAsync().ConfigureAwait(false);
             }
         }
 
-        private static List<WindowButtonKind> Kinds(string names) {
+        private static async Task LoadStartupAsync(Func<Task<ButtonLayout>> reader) {
+            ButtonLayout layout;
+            try {
+                layout = await Task.Run(reader).WaitAsync(PortalTimeout).ConfigureAwait(false);
+            } catch (Exception) {
+                layout = Resolve(null, Environment.GetEnvironmentVariable);
+            }
+            lock (gate) {
+                if (!ReferenceEquals(reader, startupReader))
+                    return;
+                startup = layout;
+            }
+            CurrentChanged?.Invoke();
+        }
+
+        private static List<WindowButtonKind> Kinds(string names, List<WindowButtonKind>? taken = null) {
             List<WindowButtonKind> kinds = [];
             foreach (string name in names.Split(',', StringSplitOptions.TrimEntries)) {
                 WindowButtonKind? kind = name switch {
@@ -101,10 +133,21 @@ namespace Foreman.Kit.Platform.Linux {
                     "maximize" => WindowButtonKind.Maximize,
                     _ => null,
                 };
-                if (kind is { } known && !kinds.Contains(known))
+                if (kind is { } known && !kinds.Contains(known) && !(taken?.Contains(known) ?? false))
                     kinds.Add(known);
             }
             return kinds;
+        }
+
+        private sealed class StartupRestorer(Func<Task<ButtonLayout>> reader, ButtonLayout? layout, bool requested, ButtonLayout? forced) : IDisposable {
+            public void Dispose() {
+                lock (gate) {
+                    startupReader = reader;
+                    startup = layout;
+                    startupRequested = requested;
+                    overridden = forced;
+                }
+            }
         }
 
         private sealed class Restorer(ButtonLayout? previous) : IDisposable {

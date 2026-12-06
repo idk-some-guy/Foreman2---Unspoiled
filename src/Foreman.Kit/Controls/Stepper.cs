@@ -15,6 +15,8 @@ namespace Foreman.Kit.Controls {
     public class Stepper : TemplatedControl {
         protected override Type StyleKeyOverride => typeof(Stepper);
 
+        private const int PageSteps = 10;
+
         public static readonly StyledProperty<double> ValueProperty =
             AvaloniaProperty.Register<Stepper, double>(nameof(Value), coerce: CoerceValue);
 
@@ -243,7 +245,7 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
         private void OnValueBoxLostFocus(object? sender, RoutedEventArgs e) => CommitText();
 
         private void OnValueBoxKeyDown(object? sender, KeyEventArgs e) {
-            if (e.Key is Key.Up or Key.Down && Chrome.Current != UiChrome.Mac && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            if (e.Key is Key.Up or Key.Down && Chrome.Current != UiChrome.Mac && e.KeyModifiers.HasFlag(Chrome.Current.PrimaryModifier()))
                 return;
             switch (e.Key) {
                 case Key.Up:
@@ -252,6 +254,14 @@ IsEmptyProperty.Changed.AddClassHandler<Stepper>((s, _) => s.RefreshValueDisplay
                     break;
                 case Key.Down:
                     Step(-StepAmount(e.KeyModifiers));
+                    e.Handled = true;
+                    break;
+                case Key.PageUp when Chrome.Current != UiChrome.Mac:
+                    Step(Increment * PageSteps);
+                    e.Handled = true;
+                    break;
+                case Key.PageDown when Chrome.Current != UiChrome.Mac:
+                    Step(-Increment * PageSteps);
                     e.Handled = true;
                     break;
                 case Key.Enter:

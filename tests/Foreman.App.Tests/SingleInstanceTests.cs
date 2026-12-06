@@ -72,6 +72,29 @@ namespace Foreman.App.Tests {
         }
 
         [Fact]
+        public void Listener_IgnoresAProbeThatConnectsAndCloses() {
+            var calls = new List<IReadOnlyList<string>>();
+            using var arrived = new ManualResetEventSlim();
+            using SingleInstance? listener = SingleInstance.Listen(Socket, received => {
+                lock (calls)
+                    calls.Add(received);
+                if (received.Count > 0)
+                    arrived.Set();
+            });
+            using (var probe = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Unspecified)) {
+                probe.Connect(new System.Net.Sockets.UnixDomainSocketEndPoint(Socket));
+                probe.Shutdown(System.Net.Sockets.SocketShutdown.Send);
+                Assert.Equal(0, probe.Receive(new byte[1]));
+            }
+
+            Assert.True(SingleInstance.TrySend(Socket, ["/tmp/a.fjson"]));
+
+            Assert.True(arrived.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+            lock (calls)
+                Assert.Equal([["/tmp/a.fjson"]], calls);
+        }
+
+        [Fact]
         public void TrySend_WithNoListener_ReturnsFalse() {
             Assert.False(SingleInstance.TrySend(Socket, ["/tmp/a.fjson"]));
         }

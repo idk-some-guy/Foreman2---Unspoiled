@@ -39,6 +39,9 @@ namespace Foreman.Kit.Platform {
                 : UiChrome.Kde;
         }
 
+        public static bool IsOverrideName(string value) =>
+            value.Equals("kde", StringComparison.OrdinalIgnoreCase) || value.Equals("gnome", StringComparison.OrdinalIgnoreCase) || value.Equals("mac", StringComparison.OrdinalIgnoreCase);
+
         private static string? SwitchValue(string[] args) {
             for (int i = 0; i < args.Length; i++) {
                 if (args[i] == "--chrome")

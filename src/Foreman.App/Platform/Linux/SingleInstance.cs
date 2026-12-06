@@ -2,6 +2,7 @@ using Foreman.DataCaching;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
@@ -36,7 +37,7 @@ namespace Foreman.App.Platform.Linux {
                     ReceiveTimeout = (int)IoTimeout.TotalMilliseconds,
                 };
                 client.Connect(new UnixDomainSocketEndPoint(socketPath));
-                client.Send(Encoding.UTF8.GetBytes(string.Join('\n', absolutePaths)));
+                client.Send(Encoding.UTF8.GetBytes(string.Join('\n', absolutePaths) + '\n'));
                 client.Shutdown(SocketShutdown.Send);
                 return client.Receive(new byte[1]) == 1;
             } catch (Exception ex) when (ex is SocketException or IOException or ArgumentException or ObjectDisposedException) {
@@ -96,7 +97,8 @@ namespace Foreman.App.Platform.Linux {
                         continue;
                     using Socket connection = listener.Accept();
                     connection.ReceiveTimeout = (int)IoTimeout.TotalMilliseconds;
-                    IReadOnlyList<string> paths = ReadMessage(connection);
+                    if (ReadMessage(connection) is not { } paths)
+                        continue;
                     connection.Send(Ack);
                     try {
                         onPaths(paths);
@@ -110,14 +112,13 @@ namespace Foreman.App.Platform.Linux {
             }
         }
 
-        private static List<string> ReadMessage(Socket connection) {
+        private static List<string>? ReadMessage(Socket connection) {
             using var stream = new NetworkStream(connection, ownsSocket: false);
             using var reader = new StreamReader(stream, Encoding.UTF8);
-            List<string> paths = [];
-            while (reader.ReadLine() is { } line)
-                if (line.Length > 0)
-                    paths.Add(line);
-            return paths;
+            string text = reader.ReadToEnd();
+            if (text.Length == 0)
+                return null;
+            return [.. text.Split('\n').Where(line => line.Length > 0)];
         }
     }
 }

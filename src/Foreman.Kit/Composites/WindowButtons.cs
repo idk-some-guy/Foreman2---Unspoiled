@@ -64,6 +64,7 @@ namespace Foreman.Kit.Composites {
             string name = kind.ToString();
             var button = new Button {
                 Name = "PART_" + name,
+                Focusable = false,
                 Theme = (Avalonia.Styling.ControlTheme)this.FindResource(kind switch {
                     WindowButtonKind.Close => "Kit.WindowButton.Close",
                     WindowButtonKind.Minimize => "Kit.WindowButton.Minimize",

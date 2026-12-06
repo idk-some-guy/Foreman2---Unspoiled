@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Input;
 using CommunityToolkit.Mvvm.Input;
 using Foreman.App.Menus;
@@ -122,8 +123,13 @@ namespace Foreman.App {
         private void OpenMainMenu() {
             if (Chrome.Current == UiChrome.Kde && menuBarRow is { IsVisible: true })
                 menuBarRow.OpenFirstMenu();
-            else if (Chrome.Current == UiChrome.Kde && mainMenuItem is not null)
+            else if (Chrome.Current == UiChrome.Kde && mainMenuItem is { IsEffectivelyVisible: true })
                 ShowPopup(Menus.MainMenu, mainMenuItem, PlacementMode.BottomEdgeAlignedRight);
+            else if (Chrome.Current == UiChrome.Kde)
+                ShowPopup(Menus.MainMenu, this, PlacementMode.AnchorAndGravity, menu => {
+                    menu.PlacementAnchor = PopupAnchor.TopLeft;
+                    menu.PlacementGravity = PopupGravity.BottomRight;
+                });
             else
                 MainMenuRequested?.Invoke(this, EventArgs.Empty);
         }

@@ -42,6 +42,13 @@ namespace Foreman.Kit.Tests.Composites {
             }
         }
 
+        [AvaloniaFact]
+        public void TheButtonsAreNotTabStops() {
+            using var rig = new Rig(WindowButtonKind.Minimize, WindowButtonKind.Maximize, WindowButtonKind.Close);
+
+            Assert.All(rig.Buttons.GetVisualDescendants().OfType<Button>(), b => Assert.False(b.Focusable));
+        }
+
         private static Color ColorOf(IBrush? brush) => ((ISolidColorBrush)brush!).Color;
 
         [AvaloniaTheory]

@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -138,6 +139,73 @@ namespace Foreman.App.Tests.Services {
             processExit!();
 
             Assert.Equal(2, StoredNodeCount());
+        }
+
+        private List<int> RecordSnapshotThreads() {
+            var threads = new List<int>();
+            Func<GraphSnapshot?>? original = library.Service.Snapshot;
+            library.Service.Snapshot = () => {
+                lock (threads)
+                    threads.Add(Environment.CurrentManagedThreadId);
+                return original!();
+            };
+            return threads;
+        }
+
+        private static void OnAnotherThread(Action action) {
+            var thread = new Thread(() => action());
+            thread.Start();
+            thread.Join();
+        }
+
+        [AvaloniaFact]
+        public void ProcessExitOffTheUiThread_TakesTheSnapshotOnTheUiThread() {
+            MainWindow window = Open(welcomeAtLaunch: false);
+            Action? processExit = null;
+            ShellHost.InstallQuitFlush(_ => { }, action => processExit = action);
+            AddSupplier(window);
+            List<int> threads = RecordSnapshotThreads();
+
+            Task exit = Task.Run(() => processExit!());
+            while (!exit.IsCompleted) {
+                Dispatcher.UIThread.RunJobs();
+                Thread.Sleep(5);
+            }
+            exit.GetAwaiter().GetResult();
+
+            Assert.Equal(1, StoredNodeCount());
+            Assert.Equal([Environment.CurrentManagedThreadId], threads);
+        }
+
+        [AvaloniaFact]
+        public void ProcessExitWithTheUiThreadBlocked_GivesUpAfterTheFlushBound_WithoutASnapshot() {
+            MainWindow window = Open(welcomeAtLaunch: false);
+            Action? processExit = null;
+            ShellHost.InstallQuitFlush(_ => { }, action => processExit = action);
+            AddSupplier(window);
+            List<int> threads = RecordSnapshotThreads();
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            OnAnotherThread(processExit!);
+            watch.Stop();
+
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), watch.Elapsed.ToString());
+            Assert.Empty(threads);
+            Assert.Equal(0, StoredNodeCount());
+        }
+
+        [AvaloniaFact]
+        public void ProcessExitWithNothingPending_DoesNotWaitForTheUiThread() {
+            MainWindow window = Open(welcomeAtLaunch: false);
+            Action? processExit = null;
+            ShellHost.InstallQuitFlush(_ => { }, action => processExit = action);
+            window.Library!.FlushAndWait();
+
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            OnAnotherThread(processExit!);
+            watch.Stop();
+
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1), watch.Elapsed.ToString());
         }
 
         [AvaloniaFact]

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Primitives.PopupPositioning;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -144,6 +145,40 @@ namespace Foreman.App.Tests.Views {
             Settle();
 
             Assert.True(window.OpenPopup!.Menu.IsOpen);
+            window.OpenPopup.Menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void F10AnchorsTheMainMenuToTheToolbarButtonWhenTheMenuBarIsOff() {
+            using var rig = LinuxFrameRig.Open(UiChrome.Kde);
+            MainWindow window = rig.Window;
+            window.ResolveMenuCommand(MenuCommand.ShowMenubar)!.Execute(null);
+            Settle();
+
+            window.ResolveMenuCommand(MenuCommand.MainMenu)!.Execute(null);
+            Settle();
+
+            Assert.Same(window.MainMenuItem, window.OpenPopup!.Anchor);
+            window.OpenPopup.Menu.Close();
+        }
+
+        [AvaloniaFact]
+        public void F10AnchorsTheMainMenuToTheWindowTopLeftWhenTheMenuBarAndToolbarAreHidden() {
+            using var rig = LinuxFrameRig.Open(UiChrome.Kde);
+            MainWindow window = rig.Window;
+            window.ResolveMenuCommand(MenuCommand.ShowMenubar)!.Execute(null);
+            window.ResolveMenuCommand(MenuCommand.ShowToolbar)!.Execute(null);
+            Settle();
+            Assert.False(window.MainMenuItem!.IsEffectivelyVisible);
+
+            window.ResolveMenuCommand(MenuCommand.MainMenu)!.Execute(null);
+            Settle();
+
+            Assert.True(window.OpenPopup!.Menu.IsOpen);
+            Assert.Same(window, window.OpenPopup.Anchor);
+            Assert.Equal(PlacementMode.AnchorAndGravity, window.OpenPopup.Menu.Placement);
+            Assert.Equal(PopupAnchor.TopLeft, window.OpenPopup.Menu.PlacementAnchor);
+            Assert.Equal(PopupGravity.BottomRight, window.OpenPopup.Menu.PlacementGravity);
             window.OpenPopup.Menu.Close();
         }
 

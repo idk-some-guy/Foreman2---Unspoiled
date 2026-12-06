@@ -44,6 +44,31 @@ namespace Foreman.Kit.Tests.Controls {
             }
         }
 
+        [AvaloniaTheory]
+        [InlineData(UiChrome.Kde)]
+        [InlineData(UiChrome.Gnome)]
+        public void PageUpAndPageDownStepByTenIncrementsOnLinux(UiChrome chrome) {
+            using IDisposable scope = Chrome.UseOverride(chrome, hostIsMac: false);
+            (Stepper stepper, TextBox box, KitFixture fixture) = Show();
+            using (fixture) {
+                Press(box, Key.PageUp, KeyModifiers.None);
+                Assert.Equal(15, stepper.Value);
+                Press(box, Key.PageDown, KeyModifiers.None);
+                Assert.Equal(5, stepper.Value);
+            }
+        }
+
+        [AvaloniaFact]
+        public void PageUpAndPageDownStillDoNothingOnTheMac() {
+            using IDisposable scope = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);
+            (Stepper stepper, TextBox box, KitFixture fixture) = Show();
+            using (fixture) {
+                Press(box, Key.PageUp, KeyModifiers.None);
+                Press(box, Key.PageDown, KeyModifiers.None);
+                Assert.Equal(5, stepper.Value);
+            }
+        }
+
         [AvaloniaFact]
         public void CommandUpStillStepsOnTheMac() {
             using IDisposable scope = Chrome.UseOverride(UiChrome.Mac, hostIsMac: true);

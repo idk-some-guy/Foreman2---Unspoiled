@@ -34,8 +34,8 @@ Packaging scripts live under `packaging/`:
 
 - `packaging/mac/build-app.sh <output-dir>` builds and ad-hoc-signs the macOS `.app` bundle.
 - `packaging/mac/build-dmg.sh <app-path> <dmg-path>` wraps a built `.app` into a distributable dmg.
-- `packaging/linux/build-linux.sh [output-dir]` publishes self-contained for `linux-x64` and packages a `tar.gz`.
-- `packaging/build-all.sh [output-dir]` runs the macOS pipeline end to end (publish, bundle, dmg, structural verification).
+- `packaging/linux/build-linux.sh [output-dir]` publishes self-contained for `linux-x64` and `linux-arm64` and packages a `tar.gz` for each.
+- `packaging/build-all.sh [output-dir]` runs the macOS pipeline only (publish, bundle, dmg, structural verification); the Linux tarballs come from `build-linux.sh`.
 - `packaging/mac/verify-bundle.sh` and `packaging/linux/verify-linux-package.sh` run structural checks against a built bundle or tarball without needing a signed release or a Linux host.
 
 ## Documenting divergence from upstream

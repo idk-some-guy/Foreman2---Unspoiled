@@ -6,11 +6,11 @@ namespace Foreman.App.Platform.Linux {
         private const string DocumentsKey = "XDG_DOCUMENTS_DIR";
 
         public static string DocumentsRoot(Func<string, string?> env, string home, Func<string, string?> readFile) {
-            if (env(DocumentsKey) is { Length: > 0 } fromEnv)
-                return fromEnv;
             string configHome = env("XDG_CONFIG_HOME") is { Length: > 0 } cfg ? cfg : Path.Combine(home, ".config");
             if (readFile(Path.Combine(configHome, "user-dirs.dirs")) is { } text && FromUserDirs(text, home) is { } fromFile)
                 return fromFile;
+            if (env(DocumentsKey) is { Length: > 0 } fromEnv)
+                return fromEnv;
             return Path.Combine(home, "Documents");
         }
 

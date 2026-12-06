@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Foreman.App.Services;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
@@ -31,10 +32,11 @@ namespace Foreman.App.Platform {
             HeaderBar bar = new() {
                 Theme = Application.Current!.TryGetResource("Kit.HeaderBar", null, out object? theme) ? (ControlTheme)theme! : null,
                 Kind = HeaderBarKind.Secondary,
-                Layout = closeOnly ? CloseOnly(ButtonLayout.Current) : ButtonLayout.Current,
+                Layout = ButtonLayoutFor(closeOnly),
                 Title = headerTitle,
                 ShowWindowButtons = showButtons,
             };
+            FollowCurrentLayout(bar, closeOnly);
             var frame = new Grid { RowDefinitions = RowDefinitions.Parse("Auto,*") };
             frame.Children.Add(bar);
             if (window.Content is Control content) {
@@ -74,6 +76,17 @@ namespace Foreman.App.Platform {
                 window.Height += HeaderExtra;
             if (window.MinHeight > 0)
                 window.MinHeight += HeaderBarHeight;
+        }
+
+        internal static ButtonLayout ButtonLayoutFor(bool closeOnly) => closeOnly ? CloseOnly(ButtonLayout.Current) : ButtonLayout.Current;
+
+        internal static void FollowCurrentLayout(HeaderBar bar, bool closeOnly) {
+            void Apply() => Dispatcher.UIThread.Post(() => bar.Layout = ButtonLayoutFor(closeOnly));
+            bar.AttachedToVisualTree += (_, _) => {
+                ButtonLayout.CurrentChanged += Apply;
+                bar.Layout = ButtonLayoutFor(closeOnly);
+            };
+            bar.DetachedFromVisualTree += (_, _) => ButtonLayout.CurrentChanged -= Apply;
         }
 
         private static ButtonLayout CloseOnly(ButtonLayout layout) {

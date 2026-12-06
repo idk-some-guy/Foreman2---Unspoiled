@@ -22,6 +22,7 @@ macOS support targets Apple Silicon (`osx-arm64`); there is currently no Intel M
 
 Linux support is cross-compiled from a Mac and has not been runtime-verified on a real Linux install yet. If you hit a problem, an issue report with what actually happened is useful. Still unchecked against a real host:
 
+- End-to-end runtime behavior: app launch, windowing, and Avalonia/SkiaSharp native rendering.
 - The Factorio user-data path resolution (`~/.factorio`), sourced from a Factorio forums user report and the wiki's stated default location, not from a real engine install.
 - The Steam-on-Linux library path variants (`~/.local/share/Steam`, `~/.steam/steam`, `~/.steam/root`), implemented from common knowledge of Steam's Linux layout, not checked against a real Steam install.
 
@@ -39,7 +40,7 @@ Foreman runs on X11 or under XWayland. It has no native Wayland backend. On a Wa
 
 Releases ship two tarballs, `Foreman2-<version>-linux-x64.tar.gz` and `Foreman2-<version>-linux-arm64.tar.gz`. Extract one and run `foreman2`. To add Foreman to your application menu, run `install-desktop-entry.sh` from the extracted folder. It installs the desktop entry, the `.fjson` file type and the icons under `$XDG_DATA_HOME` (`~/.local/share`) and can be re-run.
 
-To see the Linux look on a Mac, start the app with `--chrome kde` or `--chrome gnome` (or set `FOREMAN_CHROME`). The preview changes the menus, shortcuts, dialogs and layout, and leaves the system's own parts alone: the window frame, file pickers, paths and quit rules stay macOS.
+To see the Linux look on a Mac, start the app with `--chrome kde` or `--chrome gnome` (or set `FOREMAN_CHROME`). The preview changes the menus, shortcuts, dialogs and layout, and leaves the system's own parts alone: file pickers, paths and quit rules stay macOS. The KDE preview keeps the Mac window frame, and the GNOME preview draws its own header bar.
 
 See [docs/keyboard-shortcuts.md](docs/keyboard-shortcuts.md) for the KDE and GNOME shortcut columns.
 
@@ -53,7 +54,7 @@ The `parity` branch is a straight port of upstream Foreman2: it aims to stay fun
 
 The in-app version string reads `v 1.0.0 based on 2.4.0`: `1.0.0` is this port's own version, `2.4.0` is the upstream Foreman2 release it currently tracks.
 
-**How to get it:** build from source (see [CONTRIBUTING.md](CONTRIBUTING.md) for the build/packaging commands) or use the packaged macOS dmg / Linux tarballs once a release is published. Releases are cut from tagged commits on `parity` and attach both artifacts.
+**How to get it:** build from source (see [CONTRIBUTING.md](CONTRIBUTING.md) for the build/packaging commands) or use the packaged macOS dmg / Linux tarballs once a release is published. Releases are cut from tagged commits on `parity` and attach the dmg and the two Linux tarballs.
 
 ### Unspoiled (`main` branch)
 
