@@ -149,6 +149,9 @@ namespace Foreman.Kit.Appearance {
             "Foreman.Metrics.SheetWidthStandard",
             "Foreman.Metrics.SheetWidthWide",
             "Foreman.Metrics.SheetSlide",
+            "Foreman.Size.HeaderBar",
+            "Foreman.Size.MenuBar",
+            "Foreman.Size.SpinButton",
         ];
 
         //Remove-then-resolve keeps repeated calls from compounding.

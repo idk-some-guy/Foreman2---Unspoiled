@@ -18,6 +18,7 @@ using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.Kit.Gallery;
+using Foreman.Kit.Platform;
 using Foreman.App.Services;
 using Foreman.Models;
 using Foreman.Models.Solver;
@@ -45,6 +46,7 @@ namespace Foreman.App.Views {
         public GalleryRegistry Registry => registry;
 
         public GalleryWindow(DataCache cache, AppSettings settings) {
+            ChromeClasses.Apply(this);
             this.cache = cache;
             registry = BuildRegistry();
             Title = "Foreman Gallery";

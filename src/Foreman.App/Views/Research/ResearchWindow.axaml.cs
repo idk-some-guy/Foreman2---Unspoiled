@@ -13,6 +13,7 @@ using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models.Research;
+using Foreman.Kit.Platform;
 using System;
 using System.Linq;
 
@@ -43,6 +44,7 @@ namespace Foreman.App.Views.Research {
 
         public ResearchWindow() {
             InitializeComponent();
+            ChromeClasses.Apply(this);
             segmentControl = this.FindControl<Segmented>("SegmentControl")!;
             toolbarRow = this.FindControl<Border>("ToolbarRow")!;
             bodyHost = this.FindControl<Border>("BodyHost")!;

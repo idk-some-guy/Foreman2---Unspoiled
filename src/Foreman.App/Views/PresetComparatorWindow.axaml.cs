@@ -14,6 +14,7 @@ using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.Models;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -105,6 +106,7 @@ namespace Foreman.App.Views {
 
         public PresetComparatorWindow(IReadOnlyList<Preset> presets) {
             InitializeComponent();
+            ChromeClasses.Apply(this);
             this.presets = presets;
 
             leftPresetPopUp = this.FindControl<PopUp>("LeftPresetPopUp")!;

@@ -13,6 +13,7 @@ using Foreman.Kit.Composites;
 using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -48,6 +49,7 @@ namespace Foreman.App.Views {
 
         public AddBrowserWindow() {
             InitializeComponent();
+            ChromeClasses.Apply(this);
 
             modeSwitch = this.FindControl<Segmented>("ModeSwitch")!;
             searchBox = this.FindControl<SearchField>("SearchBox")!;

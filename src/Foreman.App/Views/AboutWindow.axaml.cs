@@ -1,3 +1,4 @@
+using Foreman.Kit.Platform;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
@@ -17,6 +18,7 @@ namespace Foreman.App.Views {
             VersionLabel = versionLabel;
             DataContext = this;
             InitializeComponent();
+            ChromeClasses.Apply(this);
             appIconImage = this.FindControl<Image>("AppIconImage")!;
             appNameTextBlock = this.FindControl<TextBlock>("AppNameTextBlock")!;
             versionTextBlock = this.FindControl<TextBlock>("VersionTextBlock")!;

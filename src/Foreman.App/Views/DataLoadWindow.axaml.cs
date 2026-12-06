@@ -11,6 +11,7 @@ using Foreman.Kit.Appearance;
 using Foreman.Kit.Composites;
 using Foreman.App.Services;
 using Foreman.App.Views.Sheets;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -92,6 +93,7 @@ namespace Foreman.App.Views {
                 Func<Preset, DataCache, IProgress<KeyValuePair<int, string>>, CancellationToken, Task>? load,
                 Func<Window, string, string, Task>? showAlert, Func<TimeSpan>? clock = null, Func<TimeSpan, Action, IDisposable>? schedule = null) {
             InitializeComponent();
+            ChromeClasses.Apply(this);
             this.load = load ?? ((p, cache, progress, ct) => cache.LoadAllData(p, progress, cancellationToken: ct));
             this.showAlert = showAlert ?? Dialogs.ShowWarningAsync;
             this.filterRecipes = filterRecipes;

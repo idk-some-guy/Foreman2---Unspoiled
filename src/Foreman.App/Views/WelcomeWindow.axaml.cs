@@ -21,6 +21,7 @@ using Foreman.Kit.Controls;
 using Foreman.App.Services;
 using Foreman.App.ViewModels;
 using Foreman.App.Views.Sheets;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -63,6 +64,7 @@ namespace Foreman.App.Views {
         internal WelcomeWindow(WelcomeHost host) {
             this.host = host;
             InitializeComponent();
+            ChromeClasses.Apply(this);
             ViewModel = new WelcomeViewModel(host);
             leftPane = this.FindControl<Border>("LeftPane")!;
             newGraphButton = this.FindControl<Button>("NewGraphButton")!;
@@ -201,7 +203,7 @@ namespace Foreman.App.Views {
 
             var name = new TextBlock { Theme = KitTheme("Kit.Text"), Text = label, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 0, 0) };
             name.Classes.Add("body");
-            string chord = OperatingSystem.IsMacOS() ? "⌘" + key : "Ctrl+" + key;
+            string chord = Chrome.Current.ShortcutText() == ShortcutTextStyle.MacGlyphs ? "⌘" + key : "Ctrl+" + key;
             var shortcut = new TextBlock { Theme = KitTheme("Kit.Text"), Text = chord, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
             shortcut.Classes.Add("caption");
             shortcut.Classes.Add("tertiary");

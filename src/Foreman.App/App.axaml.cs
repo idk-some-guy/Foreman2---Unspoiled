@@ -8,6 +8,8 @@ using Foreman;
 using Foreman.DataCaching;
 using Foreman.App.Canvas.KitSkia;
 using Foreman.Kit.Appearance;
+using Foreman.Kit.Platform;
+using Avalonia.Markup.Xaml.Styling;
 using Foreman.App.Services;
 using Foreman.App.Views;
 using System;
@@ -56,8 +58,17 @@ namespace Foreman.App {
         //The native menu exporter reads NativeMenu once, before OnFrameworkInitializationCompleted; set it here or it is never seen
         public override void Initialize() {
             AvaloniaXamlLoader.Load(this);
+            MergeChromeTokens(Chrome.Current);
             Hub.Refresh();
             NativeMenu.SetMenu(this, MainWindow.BuildAppMenu());
+        }
+
+        internal ResourceInclude? MergeChromeTokens(UiChrome chrome) {
+            if (chrome == UiChrome.Mac)
+                return null;
+            var tokens = new ResourceInclude(new Uri("avares://Foreman.Kit/")) { Source = new Uri("avares://Foreman.Kit/Themes/Tokens.Linux.axaml") };
+            Resources.MergedDictionaries.Add(tokens);
+            return tokens;
         }
 
         public override void OnFrameworkInitializationCompleted() {

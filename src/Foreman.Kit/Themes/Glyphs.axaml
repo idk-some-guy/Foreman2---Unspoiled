@@ -325,4 +325,10 @@
 
   <StreamGeometry x:Key="Kit.Glyph.Clear.16">M1.2,8 A6.8,6.8 0 1,1 14.8,8 A6.8,6.8 0 1,1 1.2,8 Z</StreamGeometry>
   <StreamGeometry x:Key="Kit.Glyph.Clear.Knockout.16">M5.28,5.28 L10.72,10.72 M10.72,5.28 L5.28,10.72</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Menu.20">M4,5.5 h12 M4,10 h12 M4,14.5 h12</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Window.Maximize.20">M5.5,5.5 h9 v9 h-9 Z</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Window.Restore.20">M4.5,7.5 h8 v8 h-8 Z M7.5,7.5 v-3 h8 v8 h-3</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Clear.12">M0.9,6 A5.1,5.1 0 1,1 11.1,6 A5.1,5.1 0 1,1 0.9,6 Z</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Clear.Knockout.12">M3.96,3.96 L8.04,8.04 M8.04,3.96 L3.96,8.04</StreamGeometry>
+  <StreamGeometry x:Key="Kit.Glyph.Open.12">M1.8,3.9 a0.9,0.9 0 0,1 0.9,-0.9 h1.8 l0.9,1.02 H9.6 a0.9,0.9 0 0,1 0.9,0.9 v3.78 A0.9,0.9 0 0,1 9.6,9.6 H2.7 A0.9,0.9 0 0,1 1.8,8.7 Z</StreamGeometry>
 </ResourceDictionary>

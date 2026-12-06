@@ -35,6 +35,7 @@ using Foreman.Models;
 using Foreman.Models.Research;
 using Foreman.Serialization;
 using SkiaSharp;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -189,6 +190,7 @@ namespace Foreman.App {
 
         public MainWindow() {
             InitializeComponent();
+            ChromeClasses.Apply(this);
             WindowState = WindowState.Maximized;
             GraphViewerHost = this.FindControl<ContentControl>("GraphViewerHost")!;
             GraphCanvas = new GraphCanvasControl();

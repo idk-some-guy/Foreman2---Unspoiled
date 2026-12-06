@@ -21,6 +21,7 @@ using Foreman.App.ViewModels;
 using Foreman.App.Views.Sheets;
 using Foreman.Models;
 using SkiaSharp;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -100,6 +101,7 @@ namespace Foreman.App.Views {
 
         public SettingsWindow(SettingsWindowOptions options) {
             InitializeComponent();
+            ChromeClasses.Apply(this);
             Options = options;
             ViewModel = new SettingsViewModel();
             DataContext = ViewModel;

@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using Foreman.App;
 using Foreman.App.Tests.support;
 using Foreman.App.Views.Sheets;
+using Foreman.Kit.Platform;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -35,6 +36,18 @@ namespace Foreman.App.Tests {
                     Assert.Equal(KeyModifiers.Control, PlatformModifiers.Primary);
 
                 Assert.Equal(KeyModifiers.Meta, PlatformModifiers.Primary);
+            }
+        }
+
+        [Fact]
+        public void UseIsMacOs_MapsOntoTheChromeOverride() {
+            using (PlatformModifiers.UseIsMacOs(true)) {
+                Assert.Equal(UiChrome.Mac, Chrome.Current);
+                Assert.True(Chrome.HostIsMac);
+            }
+            using (PlatformModifiers.UseIsMacOs(false)) {
+                Assert.Equal(UiChrome.Kde, Chrome.Current);
+                Assert.False(Chrome.HostIsMac);
             }
         }
 
