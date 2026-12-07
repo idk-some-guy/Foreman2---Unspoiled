@@ -299,6 +299,35 @@ namespace Foreman.App.Tests.Sheets {
         }
 
         [AvaloniaFact]
+        public async Task AnAlertRaisedFromAnotherThreadKeepsTheChromeItWasRequestedUnder() {
+            Assert.SkipUnless(OperatingSystem.IsMacOS(), "The fixture lays out a macOS Factorio install.");
+            Enter(UiChrome.Kde);
+            PresetImportSheet sheet = MacPins.ValidatedUpdateSheet();
+            sheet.ProcessPresetStub = (_, _, _, name, _, _, confirm, _) => {
+                Task<bool> answer = confirm(3, 400);
+                return answer.ContinueWith(_ => new PresetImporter.Result { Outcome = PresetImportOutcome.Ok, NewPresetName = name }, TaskScheduler.Default);
+            };
+            (AvaloniaWindow window, SheetHost host, _) = Present(sheet);
+            Task run = sheet.RunImportAsync();
+            DateTime end = DateTime.UtcNow + Timeout;
+            while (!host.GetVisualDescendants().OfType<AlertSheet>().Any() && DateTime.UtcNow < end) {
+                using (Chrome.UseOverride(UiChrome.Gnome, false))
+                    Dispatcher.UIThread.RunJobs();
+                await Task.Delay(5);
+            }
+            AlertSheet alert = host.GetVisualDescendants().OfType<AlertSheet>().Single();
+            Shown shown = Settled(window, alert.Buttons!, async () => {
+                alert.NoButtonControl.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Dispatcher.UIThread.RunJobs();
+                await run.WaitAsync(Timeout);
+            });
+
+            Assert.Equal("_Continue,Cancel", string.Join(",", ButtonLabels(shown.Row)));
+
+            await shown.Dismiss();
+        }
+
+        [AvaloniaFact]
         public async Task MacLabelsCarryNoUnderscore() {
             Enter(UiChrome.Mac, hostIsMac: true);
             Shown shown = await OpenAsync("DeleteGraph");

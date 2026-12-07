@@ -45,6 +45,8 @@ namespace Foreman.Kit.Composites {
             IsFilledProperty.Changed.AddClassHandler<ButtonRow>((r, _) => r.ApplyRoles());
         }
 
+        internal UiChrome RowChrome { get; } = Chrome.Current;
+
         public ButtonRow() {
             AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
             if (Items is INotifyCollectionChanged incc)
@@ -79,7 +81,7 @@ namespace Foreman.Kit.Composites {
 
         private ((int? Default, int? Cancel, int? InitialFocus) Keys, Button[] Buttons) Resolve() {
             Button[] buttons = [.. Items.OfType<Button>()];
-            return (ButtonRowPanel.Keys([.. buttons.Select(GetRole)], Chrome.Current.ButtonOrder()), buttons);
+            return (ButtonRowPanel.Keys([.. buttons.Select(GetRole)], RowChrome.ButtonOrder()), buttons);
         }
 
         private static Button? At(Button[] buttons, int? index) => index is { } i ? buttons[i] : null;
@@ -135,7 +137,7 @@ namespace Foreman.Kit.Composites {
         }
 
         private void OnKeyDown(object? sender, KeyEventArgs e) {
-            if (Chrome.Current.ConfirmDestructiveChord() is { } confirm && confirm.Matches(e)) {
+            if (RowChrome.ConfirmDestructiveChord() is { } confirm && confirm.Matches(e)) {
                 if (TryInvokeDestructive())
                     e.Handled = true;
                 return;
@@ -149,7 +151,7 @@ namespace Foreman.Kit.Composites {
                     if (TryInvokeCancel())
                         e.Handled = true;
                     break;
-                case Key.OemPeriod when e.KeyModifiers == Chrome.Current.PrimaryModifier():
+                case Key.OemPeriod when e.KeyModifiers == RowChrome.PrimaryModifier():
                     if (TryInvokeCancel())
                         e.Handled = true;
                     break;

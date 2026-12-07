@@ -338,7 +338,8 @@ namespace Foreman.App.Views.Sheets {
             var tcs = new TaskCompletionSource<bool>();
             string message = string.Create(DisplayCulture.Format,
                 $"{failedCount} of {totalCount} icon images weren’t found, so some icons may be wrong or empty.");
-            Dispatcher.UIThread.Post(async () => tcs.SetResult(await ShowConfirmAsync(updating ? "Continue updating with missing icons?" : "Continue importing with missing icons?", message, "_Continue").ConfigureAwait(true)));
+            ExecutionContext context = ExecutionContext.Capture() ?? throw new InvalidOperationException("The execution context cannot be captured.");
+            Dispatcher.UIThread.Post(() => ExecutionContext.Run(context, async _ => tcs.SetResult(await ShowConfirmAsync(updating ? "Continue updating with missing icons?" : "Continue importing with missing icons?", message, "_Continue").ConfigureAwait(true)), null));
             return tcs.Task;
         }
 

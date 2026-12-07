@@ -86,7 +86,7 @@ namespace Foreman.Kit.Composites {
         private bool IsFilled => (TemplatedParent as ButtonRow)?.IsFilled ?? false;
 
         private List<Control> Sequenced() {
-            ButtonRowOrder order = Chrome.Current.ButtonOrder();
+            ButtonRowOrder order = ((TemplatedParent as ButtonRow)?.RowChrome ?? Chrome.Current).ButtonOrder();
             Control[] children = order == ButtonRowOrder.Mac ? [.. Children] : [.. Children.Where(c => c.IsVisible)];
             return [.. Sequence([.. children.Select(RoleOf)], order).Select(i => children[i])];
         }
