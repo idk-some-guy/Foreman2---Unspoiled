@@ -11,9 +11,9 @@ namespace Foreman.DataCaching {
     //Ports SaveFileLoadForm.LoadSaveFile's synchronous body (reference io-reference.md §5, upstream
     //SavefileLoadForm.cs:104-197) as a UI-independent pipeline: exe discovery from the save's own
     //factorio-current.log, the foremansavereader mod copy/enable, the benchmark run, and the P0 export
-    //parse. Kept out of Foreman.Mac so it can be driven against StubFactorioHarness under plain MSTest,
+    //parse. Kept out of Foreman.App so it can be driven against StubFactorioHarness under plain MSTest,
     //the same way FactorioBenchmarkRunner/FactorioInstallValidator already are (reference §4). SaveFileLoadWindow
-    //(Foreman.Mac) wraps this with the file picker and the dialogs it can't show from here.
+    //(Foreman.App) wraps this with the file picker and the dialogs it can't show from here.
     internal static class SaveFileReader {
         public sealed class Result {
             public required SaveFileLoadOutcome Outcome { get; init; }
@@ -123,16 +123,16 @@ namespace Foreman.DataCaching {
         //candidate path to its "saves" folder, then one level further to the actual user-data directory,
         //trusting it only if that directory still has a factorio-current.log next to it - a stale/moved
         //install falls back to auto-detecting the first installed Factorio's saves folder instead.
-        public static string ResolveDefaultSaveFileLocation(string? lastSaveFileLocation, string? factorioHomeOverride = null) {
+        public static string ResolveDefaultSaveFileLocation(string? lastSaveFileLocation, string? factorioHomeOverride = null, bool? isMacOsOverride = null) {
             string location = lastSaveFileLocation ?? "";
             string? userDataPath = FindUserDataDirectory(location);
             if (!File.Exists(Path.Combine(userDataPath ?? "", "factorio-current.log")))
                 location = "";
 
             if (string.IsNullOrEmpty(location)) {
-                List<string> installs = FactorioPathsProcessor.GetFactorioInstallLocations(factorioHomeOverride);
+                List<string> installs = FactorioPathsProcessor.GetFactorioInstallLocations(factorioHomeOverride, isMacOsOverride);
                 if (installs.Count > 0) {
-                    string userPath = FactorioPathsProcessor.GetFactorioUserPath(installs[0], false, factorioHomeOverride);
+                    string userPath = FactorioPathsProcessor.GetFactorioUserPath(installs[0], false, factorioHomeOverride, isMacOsOverride);
                     if (!string.IsNullOrEmpty(userPath))
                         location = Path.Combine(userPath, "saves");
                 }

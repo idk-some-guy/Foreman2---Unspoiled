@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="using:Foreman.Kit.Composites">
+
+  <ControlTheme x:Key="Kit.NoticeBlock" TargetType="kit:NoticeBlock">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Foreman.Color.WarningSoft}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Foreman.Radius.Control}" />
+    <Setter Property="Padding" Value="6,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="{DynamicResource Foreman.Space.Space2}">
+            <Viewbox Grid.Column="0" Width="{DynamicResource Foreman.Size.Glyph16}" Height="{DynamicResource Foreman.Size.Glyph16}"
+                     Stretch="Uniform" VerticalAlignment="Top">
+              <Path x:Name="PART_Glyph" Theme="{StaticResource Kit.Glyph}" Data="{StaticResource Kit.Glyph.Alert.16}"
+                    Stroke="{DynamicResource Foreman.Color.Warning}" Width="16" Height="16" Stretch="None"
+                    AutomationProperties.AccessibilityView="Raw" />
+            </Viewbox>
+            <TextBlock x:Name="PART_Text" Grid.Column="1" Theme="{StaticResource Kit.Text}" Classes="callout"
+                       TextWrapping="Wrap" Text="{TemplateBinding Text}" />
+            <ContentPresenter Grid.Row="1" Grid.Column="1" Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:error">
+      <Setter Property="Background" Value="{DynamicResource Foreman.Color.ErrorSoft}" />
+    </Style>
+    <Style Selector="^:error /template/ Path#PART_Glyph">
+      <Setter Property="Stroke" Value="{DynamicResource Foreman.Color.Error}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

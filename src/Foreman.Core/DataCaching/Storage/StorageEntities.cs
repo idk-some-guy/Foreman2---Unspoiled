@@ -86,6 +86,13 @@ namespace Foreman.DataCaching.Storage {
         public string? DefaultInserter { get; set; }
         public string? DefaultPump { get; set; }
         public int DefaultFluidTransport { get; set; } = 1;
+
+        public const double DefaultLinuxSettingsWidth = 688;
+        public const double DefaultLinuxSettingsHeight = 480;
+
+        public bool ShowMenuBar { get; set; } = true;
+        public double LinuxSettingsWidth { get; set; } = DefaultLinuxSettingsWidth;
+        public double LinuxSettingsHeight { get; set; } = DefaultLinuxSettingsHeight;
     }
 
     public sealed class PresetDataRow {

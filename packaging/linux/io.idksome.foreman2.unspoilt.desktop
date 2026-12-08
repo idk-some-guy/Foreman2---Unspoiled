@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Foreman 2
+Comment=A Factorio production-chain planner
+Exec="@INSTALL_DIR@/foreman2" %F
+Icon=io.idksome.foreman2.unspoilt
+Terminal=false
+Type=Application
+Categories=Game;Utility;
+MimeType=application/x-foreman2-graph;
+StartupWMClass=io.idksome.foreman2.unspoilt

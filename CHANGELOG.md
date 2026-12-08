@@ -7,6 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Foreman takes the look of the Linux desktop it runs on: KDE Plasma first, GNOME second, and every other desktop gets the KDE look.
+- KDE has a menu bar inside the window. GNOME has a header bar with a Main Menu and a graph menu, and Settings becomes Preferences.
+- Linux shortcuts per desktop, listed in the KDE and GNOME columns of the keyboard shortcuts page, and access keys on menu and dialog buttons.
+- Dialog buttons follow each desktop's order, and Settings uses a sidebar.
+- Linux file dialogs, and a drop target: dragging `.fjson` files onto a graph or Welcome window opens them.
+- Open With and a second launch hand their files to the running Foreman.
+- Documents, settings and the error log follow the XDG folders, including a localized Documents folder.
+- Increase Contrast and Reduce Motion follow the desktop settings where available.
+- An arm64 Linux tarball next to the x64 one, with a desktop entry, a `.fjson` file type and icons that `install-desktop-entry.sh` installs.
+- `--chrome kde` and `--chrome gnome` preview the Linux look on a Mac.
+
+### Changed
+
+- The projects Foreman.Mac and Foreman.Mac.Kit are now Foreman.App and Foreman.Kit, and the test projects are renamed to match.
+
 ## [2.1.6] - 2026-12-06
 
 A small release for what 2.1.5 users hit first: the preset picker, inserter counts for a

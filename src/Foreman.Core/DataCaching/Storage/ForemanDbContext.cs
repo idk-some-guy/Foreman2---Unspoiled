@@ -25,7 +25,7 @@ namespace Foreman.DataCaching.Storage {
         private static readonly object BootstrapLock = new();
 
         //EnsureCreated never alters an existing file's schema, so each bump needs its own step in MigrateToCurrent.
-        private const int CurrentSchemaVersion = 8;
+        private const int CurrentSchemaVersion = 9;
 
         public static ForemanDbContext Open(string dbPath) {
             string? directory = Path.GetDirectoryName(dbPath);
@@ -71,6 +71,9 @@ namespace Foreman.DataCaching.Storage {
             }
             if (versionRow.Version < 8) {
                 MigrateToV8(context);
+            }
+            if (versionRow.Version < 9) {
+                MigrateToV9(context);
             }
 
             context.SchemaVersions.Remove(versionRow);
@@ -147,6 +150,16 @@ namespace Foreman.DataCaching.Storage {
 
         private static void MigrateToV8(ForemanDbContext context) {
             AddSettingsColumns(context, V8AddedColumns);
+        }
+
+        private static readonly (string Column, string Definition)[] V9AddedColumns = [
+            ("ShowMenuBar", "INTEGER NOT NULL DEFAULT 1"),
+            ("LinuxSettingsWidth", FormattableString.Invariant($"REAL NOT NULL DEFAULT {SettingsRow.DefaultLinuxSettingsWidth}")),
+            ("LinuxSettingsHeight", FormattableString.Invariant($"REAL NOT NULL DEFAULT {SettingsRow.DefaultLinuxSettingsHeight}")),
+        ];
+
+        private static void MigrateToV9(ForemanDbContext context) {
+            AddSettingsColumns(context, V9AddedColumns);
         }
 
         private static void AddSettingsColumns(ForemanDbContext context, (string Column, string Definition)[] columns) {

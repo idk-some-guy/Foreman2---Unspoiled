@@ -3,7 +3,7 @@
 Source of truth: `upstream/Foreman/ProductionGraphView/` (30 files, ~6075 LOC) +
 its host `upstream/Foreman/Forms/MainForm.cs`. Every file was read in full.
 Phase 1-2 already ported `Foreman.Core` (Models/DataCaching/Serialization,
-icons as `SKBitmap`) and an Avalonia shell (`Foreman.Mac`) with a
+icons as `SKBitmap`) and an Avalonia shell (`Foreman.App`) with a
 `GraphViewerHost` `ContentControl` placeholder in `MainWindow.axaml` (line 90)
 awaiting the canvas built here.
 
@@ -504,7 +504,7 @@ edit panels).
 | `Cursor`/`Cursors.X` | Avalonia `Cursor`/`StandardCursorType` | P4/annotation-resize only; P3 doesn't change cursor. |
 | `MouseEventArgs`/`MouseButtons`/`Control.ModifierKeys` | Avalonia `PointerPressedEventArgs`/`PointerEventArgs` + `KeyModifiers` | P3 needs pointer-move (for hover/tooltip) and pointer-press+drag (for pan/zoom) at minimum; full click/drag semantics for node interaction are P4. |
 | `AdjustableArrowCap` (line-end arrow shape) | `SKPath`-based custom arrowhead (draw a small triangle at the endpoint oriented along the tangent) — Skia/Avalonia have no built-in adjustable arrow cap. | Needed for `ArrowsOnLinks`, a P3-visible feature. |
-| `Properties.Settings.Default.*` (WinForms user-scoped settings) | Whatever settings/persistence mechanism `Foreman.Mac` already uses (check `Services/` in `src/Foreman.Mac`) | Several element static fields read settings directly at class-init time (e.g. `TextAnnotationElement`'s default font/color statics) — these need a working settings source before annotation defaults render correctly, even read-only. |
+| `Properties.Settings.Default.*` (WinForms user-scoped settings) | Whatever settings/persistence mechanism `Foreman.App` already uses (check `Services/` in `src/Foreman.App`) | Several element static fields read settings directly at class-init time (e.g. `TextAnnotationElement`'s default font/color statics) — these need a working settings source before annotation defaults render correctly, even read-only. |
 
 ## 8. Porting sequence for P3
 

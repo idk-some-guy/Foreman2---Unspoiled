@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 namespace Foreman {
-    //Central sink for the fire-and-forget "_ = SomeAsync()" call sites scattered across Foreman.Mac's
+    //Central sink for the fire-and-forget "_ = SomeAsync()" call sites scattered across Foreman.App's
     //toolbar/menu/window handlers: none of them observed a faulted or canceled task, so an exception (or a
     //silent cancellation) thrown deep inside one just vanished instead of reaching errorlog.txt.
     //ExecuteSynchronously matters for tests - it lets a caller that completes the task itself (e.g. a

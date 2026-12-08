@@ -1,0 +1,61 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="using:Foreman.Kit.Composites">
+
+  <ControlTheme x:Key="Kit.HeaderBar" TargetType="kit:HeaderBar">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource Foreman.Color.TitlebarMaterial}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Root"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{DynamicResource Foreman.Color.Border}"
+                BorderThickness="0,0,0,1">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border x:Name="PART_Sidebar" Grid.Column="0"
+                    Width="{TemplateBinding SidebarWidth}"
+                    IsVisible="False"
+                    Background="{DynamicResource Foreman.Color.SidebarBackground}"
+                    BorderBrush="{DynamicResource Foreman.Color.Border}"
+                    BorderThickness="0,0,1,0">
+              <TextBlock x:Name="PART_SidebarTitle" Theme="{StaticResource Kit.Text}" Classes="headline"
+                         Text="{TemplateBinding SidebarTitle}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"
+                         TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <Grid x:Name="PART_Content" Grid.Column="1" Background="Transparent" ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+              <kit:WindowButtons x:Name="PART_Leading" Grid.Column="0" Theme="{StaticResource Kit.WindowButtons}" />
+              <ContentPresenter x:Name="PART_Start" Grid.Column="1" VerticalAlignment="Center"
+                                Content="{TemplateBinding StartContent}" />
+              <ContentPresenter x:Name="PART_Center" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                                Content="{TemplateBinding CenterContent}" />
+              <ContentPresenter x:Name="PART_End" Grid.Column="3" VerticalAlignment="Center"
+                                Content="{TemplateBinding EndContent}" />
+              <kit:WindowButtons x:Name="PART_Trailing" Grid.Column="4" Theme="{StaticResource Kit.WindowButtons}" />
+              <Panel x:Name="PART_TitleBox" Grid.Column="0" Grid.ColumnSpan="5" Margin="80,0"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                <StackPanel>
+                  <TextBlock x:Name="PART_Title" Theme="{StaticResource Kit.Text}" Classes="headline"
+                             Text="{TemplateBinding Title}"
+                             HorizontalAlignment="Center" TextAlignment="Center"
+                             TextWrapping="NoWrap" TextTrimming="PrefixCharacterEllipsis" />
+                  <TextBlock x:Name="PART_Subtitle" Theme="{StaticResource Kit.Text}" Classes="caption secondary"
+                             Text="{TemplateBinding Subtitle}" IsVisible="False"
+                             HorizontalAlignment="Center" TextAlignment="Center"
+                             TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Panel>
+            </Grid>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:main">
+      <Setter Property="Height" Value="{DynamicResource Foreman.Size.ToolbarRowHeight}" />
+    </Style>
+    <Style Selector="^:secondary">
+      <Setter Property="Height" Value="{DynamicResource Foreman.Size.HeaderBar}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

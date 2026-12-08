@@ -51,7 +51,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Build (warnings are errors)
-        run: dotnet build ForemanMac.slnx --no-incremental -v q
+        run: dotnet build Foreman.slnx --no-incremental -v q
 
       - name: Test
-        run: dotnet test ForemanMac.slnx -v minimal
+        run: dotnet test Foreman.slnx -v minimal

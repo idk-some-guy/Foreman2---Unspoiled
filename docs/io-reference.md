@@ -8,21 +8,21 @@ Source of truth: `upstream/Foreman/Forms/{MainForm,ImageExportForm,PresetImportF
 
 | Class/file | LOC | Responsibility | Port status |
 |---|---|---|---|
-| `MainForm.cs` Save/Load/Import/New region | ~200 of 662 (`:137-353`) | Save/SaveAs/Load/Import/New handlers, dirty-tracking, title-bar text, `SettingsButton_Click`'s preset-reload cascade | `Save`/`SaveAs`/`Import` are disabled `ShellCommand` stubs (`src/Foreman.Mac/ShellCommands.cs:28-30`); `Load`/`New` are wired but skip dirty-check/title-bar bookkeeping (`src/Foreman.Mac/MainWindow.axaml.cs:253-279`) |
+| `MainForm.cs` Save/Load/Import/New region | ~200 of 662 (`:137-353`) | Save/SaveAs/Load/Import/New handlers, dirty-tracking, title-bar text, `SettingsButton_Click`'s preset-reload cascade | `Save`/`SaveAs`/`Import` are disabled `ShellCommand` stubs (`src/Foreman.App/ShellCommands.cs:28-30`); `Load`/`New` are wired but skip dirty-check/title-bar bookkeeping (`src/Foreman.App/MainWindow.axaml.cs:253-279`) |
 | `ImageExportForm.cs`+`.Designer.cs` | 124+156=280 | PNG export dialog: scale selector, transparency/view-limit toggles, file picker, bitmap render | `ExportImage` is a disabled stub (`ShellCommands.cs:31`); the render math it calls (`GraphExportBounds`, `Viewer.Paint(canvas, fullGraph:)`) is already ported — see §3 |
-| `PresetImportForm.cs`+`.designer.cs` | 445+442=887 | Import-preset-from-Factorio dialog + the whole export pipeline orchestration | Not started — `SettingsWindow`'s `ImportPresetButton` shows a placeholder (`src/Foreman.Mac/Views/SettingsWindow.axaml.cs:624-628`) |
+| `PresetImportForm.cs`+`.designer.cs` | 445+442=887 | Import-preset-from-Factorio dialog + the whole export pipeline orchestration | Not started — `SettingsWindow`'s `ImportPresetButton` shows a placeholder (`src/Foreman.App/Views/SettingsWindow.axaml.cs:624-628`) |
 | `SavefileLoadForm.cs`+`.Designer.cs` | 280+111=391 | Load-from-Factorio-save dialog: runs Factorio with a reader mod, parses enabled recipes/mods | Not started — `SettingsWindow`'s `LoadEnabledFromSaveButton` shows a placeholder (`:526-530`) |
 | `SciencePacksLoadForm.cs`+`.Designer.cs` | 163+137=300 | Science-pack picker grid → enabled-object derivation via tech unlocks | Not started — `SetEnabledFromSciencePacksButton` shows a placeholder (`:532-536`) |
 | `PresetSelectionForm.cs`+`.Designer.cs` | 80+214=294 | "No exact preset match" picker, shown when a loaded save's preset can't be resolved | Not started — no equivalent dialog exists in the port at all |
 | `FactorioBenchmarkRunner.cs` | 56 | Launches `factorio.exe` as a hidden headless process, captures stdout, detects crash/another-instance | Not started (Windows `Process`/`ProcessWindowStyle.Hidden`, portable to mac's `Process` API but needs re-verification) |
 | `FactorioInstallValidator.cs` | 37 | Validates a Factorio executable's version via `FileVersionInfo` (must be 2.0.7 – 2.x) | Not started — `FileVersionInfo.GetVersionInfo` is Windows-PE-resource-only, no mac equivalent |
 | `FactorioModListHelper.cs` | 36 | Enable/disable/remove one mod entry in `mod-list.json` | Not started, but trivially portable (pure JSON edit, no OS dependency) |
-| `FactorioBundledModHelper.cs` | 12 | Copies a bundled Lua mod folder (from the app's own `Mods/` dir) into the Factorio mods folder | Not started; the bundled Lua mod sources (`foremanexport_2.0.0/`, `foremansavereader_2.0.0/`) exist under `upstream/Foreman/Mods/` and need to ship as Content in `Foreman.Mac`/`Foreman.Core` the same way `Graphics/*.png` already does (`docs/upstream-divergences.md:28`) |
+| `FactorioBundledModHelper.cs` | 12 | Copies a bundled Lua mod folder (from the app's own `Mods/` dir) into the Factorio mods folder | Not started; the bundled Lua mod sources (`foremanexport_2.0.0/`, `foremansavereader_2.0.0/`) exist under `upstream/Foreman/Mods/` and need to ship as Content in `Foreman.App`/`Foreman.Core` the same way `Graphics/*.png` already does (`docs/upstream-divergences.md:28`) |
 | `DataCaching/FactorioPathsProcessor.cs` | 134 | Auto-detects Factorio install/user-data paths (Windows registry Steam lookup, `config-path.cfg` parsing) | Not started; port already has a macOS-native equivalent per the task brief (executable-based detection, `~/Library/Application Support/factorio`, Steam `.app` path) — this file's *logic shape* (parse `config-path.cfg`'s `write-data=` line, resolve `.factorio`/`__PATH__executable__`/`__PATH__system-write-data__` tokens) still needs porting for the save-reader/import flows even though the *install-location* half is superseded |
 | `DataCaching/PresetProcessor.cs` `TestPreset`+friends | ~205 of 289 (`:50-263`) | Loads a "light" preset (items/recipes/mods/qualities as strings only) and diffs it against a saved graph's included-set, producing a `PresetErrorPackage` | **Already ported verbatim** — `src/Foreman.Core/DataCaching/PresetProcessor.cs:49-262` |
 | `DataCaching/InfoPackageClasses.cs` `PresetErrorPackage` | 48 of 66 (`:18-65`) | Error/severity counters + `IComparable` sort for ranking candidate presets | **Already ported verbatim** — `src/Foreman.Core/DataCaching/InfoPackageClasses.cs` |
 | `Serialization/GraphSaveCodec.cs` | 75 | Domain↔JSON pipeline facade | Ported minus two overloads that took the WinForms `ProductionGraphViewer` type directly (`BuildViewer`, `WriteViewerToString(viewer, ...)`) — see §2 |
-| `ProductionGraphView/Annotations/GraphExportBounds.cs` | 69 | Export-rectangle math: `IsExportable`, `ScaledWidth`/`ScaledHeight`, view-limit clamping | **Already ported verbatim** — `src/Foreman.Mac/Canvas/GraphExportBounds.cs` |
+| `ProductionGraphView/Annotations/GraphExportBounds.cs` | 69 | Export-rectangle math: `IsExportable`, `ScaledWidth`/`ScaledHeight`, view-limit clamping | **Already ported verbatim** — `src/Foreman.App/Canvas/GraphExportBounds.cs` |
 
 ## 2. Graph save/save-as/load/import (MainForm.cs:137-353, 509-515, 533-537)
 
@@ -61,7 +61,7 @@ return true;
 
 - `LoadGraphButton_Click` → `LoadGraph()` (`:198-212`): calls `TestGraphSavedStatus()` first (returns early if the user cancels), then `OpenFileDialog` (`Filter="Foreman files (*.fjson)|*.fjson|Old Foreman files (*.json)|*.json"`, same `Saved Graphs` `InitialDirectory`, `CheckFileExists=true`) → `LoadGraph(path)`.
 - `LoadGraph(path)` (`:214-225`, async): `await GraphViewer.LoadFromJson(text, useFirstPreset: false, setEnablesFromJson: true)`, then on success `ApplyLoadedGraphUiState(path)` (`:227-241`) sets `savefilePath`, calls `CaptureSaveBaseline()`, re-syncs `RateOptionsDropDown` + 5 `Properties.Settings.Default.Default*` fields from the now-loaded graph, and rewrites the title bar. On any exception: `"This save file is too old or corrupt. Try opening it in the previous Foreman release and saving it again, then open the new file here."`
-- **Port's `LoadGraphAsync`** (`src/Foreman.Mac/MainWindow.axaml.cs:256-279`) already reproduces the file-picker + `GraphViewer.LoadDocument` + same error message, but its own doc comment (`:253-255`) says it deliberately skips the dirty-check prompt and the title-bar/`savefilePath` bookkeeping "since Save/SaveAs stay stubbed disabled this phase." It also always calls `LoadDocument` against the **currently-booted** `DataCache` — no preset-mismatch detection (§8) and no `setEnablesFromJson` handling (the loaded save's `Ui.EnabledRecipes`/etc. lists are read into the document model but never applied to the live `DCache`'s `.Enabled` flags — compare upstream `ApplySaveUi`, not present anywhere in `GraphViewer.LoadDocument`).
+- **Port's `LoadGraphAsync`** (`src/Foreman.App/MainWindow.axaml.cs:256-279`) already reproduces the file-picker + `GraphViewer.LoadDocument` + same error message, but its own doc comment (`:253-255`) says it deliberately skips the dirty-check prompt and the title-bar/`savefilePath` bookkeeping "since Save/SaveAs stay stubbed disabled this phase." It also always calls `LoadDocument` against the **currently-booted** `DataCache` — no preset-mismatch detection (§8) and no `setEnablesFromJson` handling (the loaded save's `Ui.EnabledRecipes`/etc. lists are read into the document model but never applied to the live `DCache`'s `.Enabled` flags — compare upstream `ApplySaveUi`, not present anywhere in `GraphViewer.LoadDocument`).
 
 ### Import Graph — merge into current graph (MainForm.cs:271-296, ProductionGraphViewer.cs:1311-1363)
 
@@ -74,7 +74,7 @@ return true;
   4. Every new node's controller gets `SetLocation(savedLocation + offset)`.
   5. `ClearSelection()`, then every newly-imported node becomes selected + `Highlighted = true` (visual feedback for "here's what just landed").
   6. `UpdateGraphBounds()` + `Graph.UpdateNodeValues()`.
-- This is the exact same code path `ImportNodesFromFragment` (clipboard paste, `:1311-1323`) uses after `ReadGraphPayload` — Import Graph is architecturally "paste from a file" rather than a separate merge algorithm, which matters for the port since `src/Foreman.Mac/Canvas/NodeClipboard.cs` already implements the paste half (`ToSaveDocument`/clipboard round-trip) and `ImportNodesFromDocument`'s centroid-offset-selection logic likely already exists there in some form worth reusing rather than re-deriving.
+- This is the exact same code path `ImportNodesFromFragment` (clipboard paste, `:1311-1323`) uses after `ReadGraphPayload` — Import Graph is architecturally "paste from a file" rather than a separate merge algorithm, which matters for the port since `src/Foreman.App/Canvas/NodeClipboard.cs` already implements the paste half (`ToSaveDocument`/clipboard round-trip) and `ImportNodesFromDocument`'s centroid-offset-selection logic likely already exists there in some form worth reusing rather than re-deriving.
 - **Port status**: `ShellCommands.Import` is a disabled stub (`ShellCommands.cs:30`); `GraphViewer` has no `ImportNodesFromDocument`/`InsertNodesFromDocument` equivalent yet (only full-graph `LoadDocument`, which clears the existing graph rather than merging into it).
 
 ### Cmd+S / key path (already logged in `docs/upstream-divergences.md:141-142`)
@@ -83,7 +83,7 @@ return true;
 
 ### What's missing to build a `GraphViewerSaveDocument` from the live Mac viewer
 
-Upstream's `GraphSaveCodec.WriteViewerToString`/`BuildViewer` (`GraphSaveCodec.cs:18-22,66-67`) delegate to `GraphSaveWriter.WriteViewer(ProductionGraphViewer, DataCache)` (upstream `GraphSaveWriter.cs:33-58`), which the port's `Foreman.Core.Serialization.GraphSaveWriter` does **not** carry — it can't, since `ProductionGraphViewer` is a WinForms UI type with no Core-layer equivalent. The port needs its own small assembly function in `Foreman.Mac` (not Core), built entirely from pieces that already exist:
+Upstream's `GraphSaveCodec.WriteViewerToString`/`BuildViewer` (`GraphSaveCodec.cs:18-22,66-67`) delegate to `GraphSaveWriter.WriteViewer(ProductionGraphViewer, DataCache)` (upstream `GraphSaveWriter.cs:33-58`), which the port's `Foreman.Core.Serialization.GraphSaveWriter` does **not** carry — it can't, since `ProductionGraphViewer` is a WinForms UI type with no Core-layer equivalent. The port needs its own small assembly function in `Foreman.App` (not Core), built entirely from pieces that already exist:
 ```
 GraphViewerSaveDocument {
     Version = GraphSaveFormat.SaveFormatVersion,
@@ -125,7 +125,7 @@ Modal `Form`, opened manual-positioned at owner+50/+50 (`MainForm.cs:509-515`, m
 
 ### Port status
 
-`GraphExportBounds` (bounds math, `IsExportable`, `ScaledWidth`/`ScaledHeight`) is **already ported verbatim** to `src/Foreman.Mac/Canvas/GraphExportBounds.cs`, and `Foreman.Mac.Canvas.GraphViewer.Paint(SKCanvas, bool fullGraph = false, ...)` (`GraphViewer.cs:295`) already matches the exact call shape `graphViewer.Paint(graphics, FullGraph: true)` needs (SkiaSharp `SKCanvas` standing in for GDI+ `Graphics`, same `fullGraph` bypass-culling flag). What's missing is purely the **dialog itself** — a new Avalonia window with the four fields above, wired to `SKBitmap`/`SKSurface` construction + `SKImage.Encode(SKEncodedImageFormat.Png)` + a `StorageProvider` save-file picker in place of `SaveFileDialog`. `ShellCommands.ExportImage` is currently a disabled stub (`ShellCommands.cs:31`).
+`GraphExportBounds` (bounds math, `IsExportable`, `ScaledWidth`/`ScaledHeight`) is **already ported verbatim** to `src/Foreman.App/Canvas/GraphExportBounds.cs`, and `Foreman.App.Canvas.GraphViewer.Paint(SKCanvas, bool fullGraph = false, ...)` (`GraphViewer.cs:295`) already matches the exact call shape `graphViewer.Paint(graphics, FullGraph: true)` needs (SkiaSharp `SKCanvas` standing in for GDI+ `Graphics`, same `fullGraph` bypass-culling flag). What's missing is purely the **dialog itself** — a new Avalonia window with the four fields above, wired to `SKBitmap`/`SKSurface` construction + `SKImage.Encode(SKEncodedImageFormat.Png)` + a `StorageProvider` save-file picker in place of `SaveFileDialog`. `ShellCommands.ExportImage` is currently a disabled stub (`ShellCommands.cs:31`).
 
 ## 4. PresetImportForm + the Factorio export pipeline (PresetImportForm.cs, full file)
 
@@ -162,7 +162,7 @@ Modal `Form`. Fields (`PresetImportForm.designer.cs`, captions verbatim): `Facto
 
 ### Bundled Lua mods that must ship with the mac build
 
-`upstream/Foreman/Mods/foremanexport_2.0.0/` (info.json, data-final-fixes.lua, instrument-after-data.lua, instrument-control.lua) and `upstream/Foreman/Mods/foremansavereader_2.0.0/` (info.json, instrument-control.lua) are the only two folders this phase's pipelines need (the `_1.0.0` folders are pre-2.0-Factorio legacy, out of scope per `FactorioInstallValidator`'s 2.x-only gate). These need to become `Content`/`PreserveNewest` items in `Foreman.Mac.csproj` (or `Foreman.Core.csproj`, matching how `Graphics/*.png` was added — `docs/upstream-divergences.md:28`), read relative to `AppPaths.ExecutableDirectory` rather than `Application.StartupPath`.
+`upstream/Foreman/Mods/foremanexport_2.0.0/` (info.json, data-final-fixes.lua, instrument-after-data.lua, instrument-control.lua) and `upstream/Foreman/Mods/foremansavereader_2.0.0/` (info.json, instrument-control.lua) are the only two folders this phase's pipelines need (the `_1.0.0` folders are pre-2.0-Factorio legacy, out of scope per `FactorioInstallValidator`'s 2.x-only gate). These need to become `Content`/`PreserveNewest` items in `Foreman.App.csproj` (or `Foreman.Core.csproj`, matching how `Graphics/*.png` was added — `docs/upstream-divergences.md:28`), read relative to `AppPaths.ExecutableDirectory` rather than `Application.StartupPath`.
 
 ## 5. SaveFileLoadForm — enabled objects from a Factorio save (SavefileLoadForm.cs, full file)
 
@@ -175,7 +175,7 @@ Not modal-styled like the others — `ProgressForm_Load` fires immediately on sh
 3. Copy `foremansavereader_2.0.0` mod in (same `FactorioBundledModHelper` call as §4's export mod, different bundled folder), enable it via `FactorioModListHelper.SetModState(modsPath, "foremansavereader", enabled:true)`.
 4. Run: `--instrument-mod foremansavereader --benchmark "{saveFileName}" --benchmark-ticks 1 --benchmark-runs 1` (note: passes the save's **file name only**, not a full path — Factorio resolves it against its own `saves/` folder). Same crash/another-instance detection as §4; a **missing `<<<END-EXPORT-P0>>>` marker** (mod didn't complete) is the specific trigger for `DialogResult.Abort`, which `SettingsWindow.LoadEnabledFromSaveButton_Click`'s caller (`SettingsForm.cs:544-545`) turns into: **`"Error while reading save file. Try running factorio, opening the save game, saving again, and retrying?"`** — this is the exact "re-save in Factorio" message `docs/panels-reference.md` §5 flags without showing its text; now captured verbatim.
 5. Parse the single `<<<START/END-EXPORT-P0>>>` section into `SaveFileInfo { Mods, Technologies, Recipes }` (name→version / name→enabled-bool dictionaries).
-6. On success, `Properties.Settings.Default.LastSaveFileLocation` is updated to the save's containing folder (the memory the next dialog open reads back in step 1) — **already present in the port** as `AppSettings.LastSaveFileLocation` (`src/Foreman.Mac/Services/AppSettings.cs:22`), just unused so far.
+6. On success, `Properties.Settings.Default.LastSaveFileLocation` is updated to the save's containing folder (the memory the next dialog open reads back in step 1) — **already present in the port** as `AppSettings.LastSaveFileLocation` (`src/Foreman.App/Services/AppSettings.cs:22`), just unused so far.
 
 ### `ProcessSaveData()` (`:199-271`) — the actual enabled-objects derivation, runs only on `DialogResult.OK`
 
@@ -207,7 +207,7 @@ Non-modal-styled like §5: a grid of science-pack icon buttons populates immedia
 ### `ResolveChosenPresetAsync` (`ProductionGraphViewer.cs:1434-1507`) — the orchestration upstream's `LoadFromSaveDocument` runs before touching the graph
 
 1. Pull `modSet`/`itemNames`/`assemblerNames`/`qualityNames`/`recipeShorts`/`plantShorts` straight off the save document's `Included*` fields (all already-ported types).
-2. `allPresets = MainForm.GetValidPresetsList()` — the port's `PresetResolver.BuildPresetList` (`src/Foreman.Mac/Services/PresetResolver.cs:30-42`) is the direct equivalent, already exists.
+2. `allPresets = MainForm.GetValidPresetsList()` — the port's `PresetResolver.BuildPresetList` (`src/Foreman.App/Services/PresetResolver.cs:30-42`) is the direct equivalent, already exists.
 3. **Fast path**: if the save's `SavedPresetName` matches an installed preset by name, run `TestPreset` against *just that one* preset; if `errors.ErrorCount == 0`, use it directly with no dialog. Otherwise that preset is dropped from the candidate list and its errors are kept for the slow path below.
 4. **Slow path** (no exact name match, or the name match had errors): run `TestPreset` against **every** remaining installed preset (parallel-safe, all `async`/pure-read), collect one `PresetErrorPackage` per preset, then show `PresetSelectionForm` with the full list. Returns `null` (abort the load) if the user cancels.
 5. **Silent-switch path**: exact name match with zero errors, but that name isn't the *currently active* preset (`Properties.Settings.Default.CurrentPresetName`) — no dialog at all, just an info message: `string.Format("Loaded graph uses a different Preset.\nPreset switched from \"{0}\" to \"{1}\"", previousPresetName, newPresetName)`, then the setting is updated and saved. **This is the common case for "load a graph you saved under this same preset yesterday, but you've since switched presets in the app"** — worth calling out since it's silent/automatic, not a dialog.
@@ -221,7 +221,7 @@ Non-modal-styled like §5: a grid of science-pack icon buttons populates immedia
 
 ### Port status
 
-Nothing exists yet: no `ResolveChosenPresetAsync` equivalent (the port's `GraphViewer.LoadDocument`, `src/Foreman.Mac/Canvas/GraphViewer.cs:115-147`, loads straight into whatever `DataCache` is already booted — see its own doc comment at `:111-114` acknowledging this is out of scope pending "a dialog"), and no `PresetSelectionForm` window. Given the matching engine is done, this is realistically a ~150-250 LOC task (orchestration method + one new Avalonia window), not the open-ended research item the "previously backlogged" framing might suggest.
+Nothing exists yet: no `ResolveChosenPresetAsync` equivalent (the port's `GraphViewer.LoadDocument`, `src/Foreman.App/Canvas/GraphViewer.cs:115-147`, loads straight into whatever `DataCache` is already booted — see its own doc comment at `:111-114` acknowledging this is out of scope pending "a dialog"), and no `PresetSelectionForm` window. Given the matching engine is done, this is realistically a ~150-250 LOC task (orchestration method + one new Avalonia window), not the open-ended research item the "previously backlogged" framing might suggest.
 
 ## 9. Cross-cutting: current port state summary
 
@@ -229,24 +229,24 @@ Nothing exists yet: no `ResolveChosenPresetAsync` equivalent (the port's `GraphV
 |---|---|---|
 | `GraphSaveCodec`/`GraphSaveWriter`/`GraphSaveLoader`/`GraphSaveReader`/`GraphSaveJson`/wire mapper | Ported (minus the two `ProductionGraphViewer`-typed overloads, §2) | `src/Foreman.Core/Serialization/` |
 | `PresetProcessor.TestPreset`, `PresetErrorPackage` | Ported verbatim | `src/Foreman.Core/DataCaching/{PresetProcessor,InfoPackageClasses}.cs` |
-| `GraphExportBounds` | Ported verbatim | `src/Foreman.Mac/Canvas/GraphExportBounds.cs` |
-| `GraphViewer.Paint(canvas, fullGraph:)` | Ported, matches upstream's export call shape | `src/Foreman.Mac/Canvas/GraphViewer.cs:295` |
-| `AnnotationElement.ToSaveData()`/`FromSaveData()` | Ported | `src/Foreman.Mac/Canvas/Elements/AnnotationElement.cs:296-300` |
-| `AppSettings.LastSaveFileLocation`/`CurrentPresetName` | Ported, fields exist, unused so far | `src/Foreman.Mac/Services/AppSettings.cs:10,22` |
-| Delete preset | Ported | `src/Foreman.Mac/Views/SettingsWindow.axaml.cs:599-616` |
-| Load graph (file picker + `LoadDocument`) | Ported, missing dirty-check + title-bar + preset-mismatch handling | `src/Foreman.Mac/MainWindow.axaml.cs:256-279` |
-| Save/SaveAs/Import/ExportImage/Help | Disabled `ShellCommand` stubs | `src/Foreman.Mac/ShellCommands.cs:28-31,37` |
+| `GraphExportBounds` | Ported verbatim | `src/Foreman.App/Canvas/GraphExportBounds.cs` |
+| `GraphViewer.Paint(canvas, fullGraph:)` | Ported, matches upstream's export call shape | `src/Foreman.App/Canvas/GraphViewer.cs:295` |
+| `AnnotationElement.ToSaveData()`/`FromSaveData()` | Ported | `src/Foreman.App/Canvas/Elements/AnnotationElement.cs:296-300` |
+| `AppSettings.LastSaveFileLocation`/`CurrentPresetName` | Ported, fields exist, unused so far | `src/Foreman.App/Services/AppSettings.cs:10,22` |
+| Delete preset | Ported | `src/Foreman.App/Views/SettingsWindow.axaml.cs:599-616` |
+| Load graph (file picker + `LoadDocument`) | Ported, missing dirty-check + title-bar + preset-mismatch handling | `src/Foreman.App/MainWindow.axaml.cs:256-279` |
+| Save/SaveAs/Import/ExportImage/Help | Disabled `ShellCommand` stubs | `src/Foreman.App/ShellCommands.cs:28-31,37` |
 | Cmd+S keybinding | Captured by WASD pan instead | `docs/upstream-divergences.md:141-142` |
-| `PresetImportForm`, `SaveFileLoadForm`, `SciencePacksLoadForm`, `PresetSelectionForm` | Not started; buttons show placeholders | `src/Foreman.Mac/Views/SettingsWindow.axaml.cs:526-536,624-628` |
+| `PresetImportForm`, `SaveFileLoadForm`, `SciencePacksLoadForm`, `PresetSelectionForm` | Not started; buttons show placeholders | `src/Foreman.App/Views/SettingsWindow.axaml.cs:526-536,624-628` |
 | `FactorioBenchmarkRunner`/`FactorioInstallValidator`/`FactorioModListHelper`/`FactorioBundledModHelper`/`FactorioPathsProcessor` (save/import halves) | Not started | n/a |
 | Recent-files list, autosave | **Upstream has neither** — negative finding, nothing to port | grep-confirmed absent from `MainForm.cs`/`.Designer.cs`/`Properties/Settings.cs` |
 
 ## 10. Porting sequence (dependency-ordered)
 
-1. **`GraphSaveWriter`-from-live-viewer glue** (~50 LOC new, `Foreman.Mac`) — the `BuildViewer`-equivalent assembly function from §2's spec, plus a `SortEnabled<T>` helper. Everything below that touches Save depends on this.
-2. **Save/SaveAs + dirty-tracking + title bar** (~150 LOC) — `savefilePath`/`savefileBaselineJson` fields on `MainWindow`, `SaveGraph`/`SaveGraphAs` (StorageProvider save-file picker, `.fjson` filter, `Saved Graphs`-equivalent default folder — pick a macOS-appropriate location per the task's never-Windows constraint, e.g. `~/Documents/Foreman` or Application Support, not next to the executable), `TestGraphSavedStatus` (needs a Yes/No/Cancel `Dialogs` variant — only Yes/No exists today, `src/Foreman.Mac/Services/Dialogs.cs`), title-bar format string, wiring `ShellCommands.Save`/`SaveAs` to `IsImplemented:true`, and un-panning Cmd+S per the existing divergence note.
+1. **`GraphSaveWriter`-from-live-viewer glue** (~50 LOC new, `Foreman.App`) — the `BuildViewer`-equivalent assembly function from §2's spec, plus a `SortEnabled<T>` helper. Everything below that touches Save depends on this.
+2. **Save/SaveAs + dirty-tracking + title bar** (~150 LOC) — `savefilePath`/`savefileBaselineJson` fields on `MainWindow`, `SaveGraph`/`SaveGraphAs` (StorageProvider save-file picker, `.fjson` filter, `Saved Graphs`-equivalent default folder — pick a macOS-appropriate location per the task's never-Windows constraint, e.g. `~/Documents/Foreman` or Application Support, not next to the executable), `TestGraphSavedStatus` (needs a Yes/No/Cancel `Dialogs` variant — only Yes/No exists today, `src/Foreman.App/Services/Dialogs.cs`), title-bar format string, wiring `ShellCommands.Save`/`SaveAs` to `IsImplemented:true`, and un-panning Cmd+S per the existing divergence note.
 3. **Wire `Load`'s dirty-check + title-bar bookkeeping** into the already-working `LoadGraphAsync` (~30 LOC) — small follow-up now that step 2 has the fields/format string to reuse.
-4. **Import Graph** (~120 LOC) — `ImportNodesFromDocument`'s centroid/offset/selection algorithm (§2) on `Foreman.Mac.Canvas.GraphViewer`, reusing whatever `NodeClipboard`'s paste path already has in common; wire `ShellCommands.Import` + the file picker.
+4. **Import Graph** (~120 LOC) — `ImportNodesFromDocument`'s centroid/offset/selection algorithm (§2) on `Foreman.App.Canvas.GraphViewer`, reusing whatever `NodeClipboard`'s paste path already has in common; wire `ShellCommands.Import` + the file picker.
 5. **PNG export dialog** (~250 LOC) — new Avalonia window reproducing §3's four fields, `SKBitmap`/`SKSurface` construction + PNG encode + StorageProvider save picker around the already-ported `GraphExportBounds`/`Viewer.Paint(fullGraph:)`. No dependency on steps 1-4; can run in parallel.
 6. **`FactorioPathsProcessor`'s config-path parsing** (~90 LOC, cross-platform-rewritten per §4) — shared prerequisite for steps 7 and 8's mods-folder/saves-folder auto-detection.
 7. **`FactorioBenchmarkRunner`/`FactorioModListHelper`/`FactorioBundledModHelper` + a macOS `FactorioInstallValidator`** (~150 LOC) — the shared process-launch/mod-list/version-check trio steps 8 and 9 both need. Bundle `Mods/foremanexport_2.0.0/` and `Mods/foremansavereader_2.0.0/` as Content per §4.

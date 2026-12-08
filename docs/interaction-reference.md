@@ -5,11 +5,11 @@ Source of truth: `upstream/Foreman/ProductionGraphView/` (same 30 files as
 `upstream/Foreman/Forms/MainForm.cs`, `ShapePropertiesForm.cs`/`.Designer.cs`,
 `TextPropertiesForm.cs`/`.Designer.cs`, and `upstream/Foreman/Graph/GraphAutoconnect.cs`.
 Every file below was read in full. Phases 1-3 ported `Foreman.Core` and the
-read-only canvas (`src/Foreman.Mac/Canvas/`); `GraphViewer`, `Viewport`, and
+read-only canvas (`src/Foreman.App/Canvas/`); `GraphViewer`, `Viewport`, and
 hit-testing already exist there, but every mouse-drag, key handler, and
 right-click menu inventoried here is still unported — a grep for
 `MouseDown|MouseUp|Dragged|RightClick|ContextMenu` across
-`src/Foreman.Mac/Canvas/` turns up nothing except a two-line comment in the
+`src/Foreman.App/Canvas/` turns up nothing except a two-line comment in the
 ported `BaseNodeElement.cs` saying those members are deferred, and the ported
 `AnnotationElement.cs` is 46 lines against upstream's 492.
 
