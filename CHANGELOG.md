@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.7] - 2026-12-08
+
+Foreman runs as a first-class Linux app. The Linux build takes the look of the desktop it runs on,
+KDE Plasma first and GNOME second, with the desktop's menus, shortcuts, dialog order and file
+dialogs, while the Mac build is unchanged.
+
 ### Added
 
 - Foreman takes the look of the Linux desktop it runs on: KDE Plasma first, GNOME second, and every other desktop gets the KDE look.
